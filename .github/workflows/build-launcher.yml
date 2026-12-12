@@ -58,18 +58,20 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: adminclient-launcher
-          path: launcher/dist/*.exe
+          path: launcher/dist/ADMINCLIENT-Launcher-*
           if-no-files-found: error
 
       - name: Publish launcher to website (direct download)
         shell: bash
         run: |
           exe=$(ls launcher/dist/*.exe | head -n 1)
+          zip=$(ls launcher/dist/*.zip | head -n 1)
           mkdir -p downloads
           cp "$exe" downloads/ADMINCLIENT-Launcher.exe
+          cp "$zip" downloads/ADMINCLIENT-Launcher.zip
           git config user.name "Vibe Nuage Agent"
           git config user.email "vibe@mistral.ai"
-          git add downloads/ADMINCLIENT-Launcher.exe
+          git add downloads/ADMINCLIENT-Launcher.exe downloads/ADMINCLIENT-Launcher.zip
           git diff --cached --quiet || (git commit -m "Update launcher on website [skip ci]" && git push)
 
       - name: Publish release
@@ -93,5 +95,7 @@ jobs:
             - Aktuell Offline-Profil (Spielername, kein Microsoft-Login) - Microsoft-Anmeldung kommt mit dem naechsten Update
             - Windows 10/11 (Mac & Linux kommen spaeter)
             - Nicht signiert: Windows SmartScreen zeigt beim ersten Start einen Hinweis ("Weitere Infos" > "Trotzdem ausfuehren")
-          files: launcher/dist/*.exe
+          files: |
+            launcher/dist/*.exe
+            launcher/dist/*.zip
           make_latest: true
