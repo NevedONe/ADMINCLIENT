@@ -40,6 +40,16 @@ jobs:
           path: client/build/libs/*.jar
           if-no-files-found: error
 
+      - name: Publish jar to website (direct download)
+        run: |
+          mkdir -p downloads
+          cp client/build/libs/adminclient-*.jar downloads/ADMINCLIENT.jar
+          git config user.name "Vibe Nuage Agent"
+          git config user.email "vibe@mistral.ai"
+          git add downloads/ADMINCLIENT.jar
+          git diff --cached --quiet || git commit -m "Update client jar on website [skip ci]"
+          git push
+
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
