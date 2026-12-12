@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import de.adminclient.AdminClient;
 import de.adminclient.client.gui.AdminScreen;
 import de.adminclient.client.gui.HudOverlay;
+import de.adminclient.client.gui.TitleScreenBranding;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -33,6 +34,7 @@ public class AdminClientClient implements ClientModInitializer {
         });
 
         HudOverlay.register();
+        TitleScreenBranding.register();
 
         AdminClient.LOGGER.info("Client-Module bereit: HUD, Mods-GUI, Config");
     }
