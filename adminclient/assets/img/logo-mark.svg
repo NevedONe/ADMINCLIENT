@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ADMINCLIENT logo">
+  <defs>
+    <linearGradient id="acRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff3347"/>
+      <stop offset=".55" stop-color="#e50924"/>
+      <stop offset="1" stop-color="#790014"/>
+    </linearGradient>
+    <linearGradient id="acRedDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a80018"/>
+      <stop offset="1" stop-color="#4d000b"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 3 L58 61 L45.5 61 L32 28.5 L18.5 61 L6 61 Z" fill="url(#acRed)"/>
+  <path d="M32 3 L58 61 L45.5 61 L32 28.5 Z" fill="url(#acRedDark)" opacity=".55"/>
+  <path d="M23.2 42.5 L40.8 42.5 L37.2 34.2 L26.8 34.2 Z" fill="#080808"/>
+  <path d="M25.4 37.6 L38.6 37.6 L37.2 34.2 L26.8 34.2 Z" fill="#e50924"/>
+  <path d="M39.5 6.5 L47.5 6.5 L30.5 47 L22.5 47 Z" fill="#080808" opacity=".92"/>
+  <path d="M41.2 10.4 L44.2 10.4 L29.4 45.2 L26.4 45.2 Z" fill="#e50924" opacity=".8"/>
+</svg>

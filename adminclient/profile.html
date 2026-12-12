@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profil &amp; Dashboard – ADMINCLIENT</title>
+  <meta name="description" content="Dein ADMINCLIENT Account: Spielerprofil, Cosmetics, Coin-Guthaben, Inventar und Einstellungen.">
+  <link rel="icon" type="image/svg+xml" href="assets/img/app-icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <header class="site-header" id="site-header"></header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Brotkrumen"><a href="index.html">Home</a><span class="sep">/</span><span>Profil</span></nav>
+        <h1>Mein <span class="accent">Account</span></h1>
+        <p class="section-sub">Dein Spielerprofil, deine Cosmetics und dein Coin-Guthaben – alles an einem Ort.</p>
+      </div>
+    </section>
+
+    <!-- ============ AUTH (Login / Register) ============ -->
+    <section class="section" id="auth-section" style="padding-top:20px">
+      <div class="container">
+        <div class="auth-wrap">
+          <div class="auth-card glass reveal">
+            <div class="auth-tabs">
+              <button class="auth-tab active" data-mode="login">Login</button>
+              <button class="auth-tab" data-mode="register">Registrieren</button>
+            </div>
+            <form id="auth-form" novalidate>
+              <input type="hidden" id="auth-mode" value="login">
+              <div class="field">
+                <label for="auth-username">Benutzername</label>
+                <input class="ac-input" type="text" id="auth-username" placeholder="z. B. RedstoneKing" autocomplete="username">
+              </div>
+              <div class="field">
+                <label for="auth-email">E-Mail</label>
+                <input class="ac-input" type="email" id="auth-email" placeholder="du@beispiel.de" autocomplete="email">
+              </div>
+              <div class="field">
+                <label for="auth-password">Passwort</label>
+                <input class="ac-input" type="password" id="auth-password" placeholder="Mindestens 6 Zeichen" autocomplete="current-password">
+              </div>
+              <p class="form-error" id="auth-error" role="alert"></p>
+              <button type="submit" class="btn btn-primary btn-block btn-lg" id="auth-submit">Einloggen</button>
+              <p class="auth-note">Demo-Modus: Daten werden lokal in deinem Browser gespeichert. Die echte Backend-Anbindung ist vorbereitet.</p>
+            </form>
+          </div>
+
+          <div class="reveal" style="--d:.1s">
+            <span class="eyebrow">Warum ein Account?</span>
+            <h2 style="font-size:clamp(24px,3.4vw,36px);text-transform:uppercase;margin-bottom:26px">Dein Look. <span class="accent">Überall.</span></h2>
+            <div class="perk-list">
+              <div class="perk">
+                <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 3l2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5L12 3Z"/></svg></div>
+                <div><h4>Cosmetics synchronisieren</h4><p>Deine gekauften Cosmetics sind auf jedem Gerät verfügbar – automatisch.</p></div>
+              </div>
+              <div class="perk">
+                <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+                <div><h4>Tägliche Coin-Boni</h4><p>Logge dich daily ein und sammle Coins für den Cosmetics Store.</p></div>
+              </div>
+              <div class="perk">
+                <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/></svg></div>
+                <div><h4>Social Hub &amp; Profile</h4><p>Freunde hinzufügen, Partys erstellen und dein Profil im Profile Studio gestalten.</p></div>
+              </div>
+              <div class="perk">
+                <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg></div>
+                <div><h4>Cloud-Backup</h4><p>HUD-Layouts, Themes und Profile werden verschlüsselt in der Cloud gesichert.</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DASHBOARD ============ -->
+    <section class="section" id="dashboard-section" style="padding-top:20px;display:none">
+      <div class="container">
+        <div class="dash-grid">
+          <!-- Left column -->
+          <div>
+            <div class="profile-card glass reveal">
+              <div class="profile-avatar" id="dash-avatar">A</div>
+              <h3 id="dash-username">Spieler</h3>
+              <p class="uid" id="dash-uid">UID: AC-000000</p>
+              <div class="profile-badges">
+                <span class="badge">Founder</span>
+                <span class="badge gold" id="dash-rarity">Epic</span>
+              </div>
+              <div style="margin-top:22px;display:grid;gap:10px">
+                <a class="btn btn-ghost btn-sm btn-block" href="store.html">Coins aufladen</a>
+                <button class="btn btn-ghost btn-sm btn-block" id="logout-btn">Ausloggen</button>
+              </div>
+            </div>
+
+            <div class="glass reveal" style="padding:26px;margin-top:22px;--d:.1s">
+              <h4 style="font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted-2);margin-bottom:16px">Einstellungen</h4>
+              <div class="setting-row"><span>E-Mail<small id="dash-email">—</small></span></div>
+              <div class="setting-row"><span>Update-Benachrichtigungen<small>Per E-Mail über neue Versionen</small></span><span class="switch on"></span></div>
+              <div class="setting-row"><span>Öffentliches Profil<small>Profil über UID teilbar</small></span><span class="switch on"></span></div>
+              <div class="setting-row"><span>Discord Rich Presence<small>Status im Discord anzeigen</small></span><span class="switch"></span></div>
+            </div>
+          </div>
+
+          <!-- Right column -->
+          <div>
+            <div class="stat-cards">
+              <div class="stat-card reveal"><b id="dash-coins">0</b><span>Coins</span></div>
+              <div class="stat-card reveal" style="--d:.05s"><b id="dash-owned-count">0</b><span>Cosmetics im Inventar</span></div>
+              <div class="stat-card reveal" style="--d:.1s"><b>7</b><span>Tage Login-Streak</span></div>
+            </div>
+
+            <div class="dash-section">
+              <h3>Ausgewählte Cosmetics</h3>
+              <div class="equipped-row" id="dash-equipped"></div>
+            </div>
+
+            <div class="dash-section">
+              <h3>Inventar</h3>
+              <div class="product-grid" id="dash-inventory" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+  <script src="assets/js/cosmetics.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

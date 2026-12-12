@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cosmetics Store – ADMINCLIENT</title>
+  <meta name="description" content="Der ADMINCLIENT Cosmetics Store: Capes, Animated Capes, Wings, Auras, Particles, Emotes, Nametags, Effects und Titles in 6 exklusiven Kollektionen. Ausschließlich Ingame-Cosmetics.">
+  <link rel="icon" type="image/svg+xml" href="assets/img/app-icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <header class="site-header" id="site-header"></header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Brotkrumen"><a href="index.html">Home</a><span class="sep">/</span><span>Cosmetics Store</span></nav>
+        <h1>Cosmetics <span class="accent">Store</span></h1>
+        <p class="section-sub">Ausschließlich ingame Cosmetics für deinen Minecraft-Look: Capes, Wings, Auren, Emotes und mehr – in 6 exklusiven Kollektionen.</p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:20px">
+      <div class="container">
+        <div class="store-layout">
+
+          <!-- Filters -->
+          <aside class="store-filters glass" id="store-filters" aria-label="Store-Filter">
+            <div class="filter-groups">
+              <div class="filter-group">
+                <h4>Kategorien</h4>
+                <label class="filter-option"><input type="checkbox" data-type="cat" value="capes"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Capes</span></label>
+                <label class="filter-option"><input type="checkbox" data-type="cat" value="animated-capes"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Animated Capes</span></label>
+                <label class="filter-option"><input type="checkbox" data-type="cat" value="wings"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Wings</span></label>
+                <label class="filter-option"><input type="checkbox" data-type="cat" value="auras"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Auras</span></label>
+                <label class="filter-option"><input type="checkbox" data-type="cat" value="particles"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Particles</span></label>
+                <label class="filter-option"><input type="checkbox" data-type="cat" value="emotes"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Emotes</span></label>
+                <label class="filter-option"><input type="checkbox" data-type="cat" value="nametags"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Nametags</span></label>
+                <label class="filter-option"><input type="checkbox" data-type="cat" value="effects"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Effects</span></label>
+                <label class="filter-option"><input type="checkbox" data-type="cat" value="titles"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Titles</span></label>
+              </div>
+
+              <div class="filter-group">
+                <h4>Seltenheit</h4>
+                <label class="filter-option"><input type="checkbox" data-type="rarity" value="common"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Common</span></label>
+                <label class="filter-option"><input type="checkbox" data-type="rarity" value="uncommon"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Uncommon</span></label>
+                <label class="filter-option"><input type="checkbox" data-type="rarity" value="rare"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Rare</span></label>
+                <label class="filter-option"><input type="checkbox" data-type="rarity" value="epic"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Epic</span></label>
+                <label class="filter-option"><input type="checkbox" data-type="rarity" value="legendary"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Legendary</span></label>
+                <label class="filter-option"><input type="checkbox" data-type="rarity" value="mythic"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Mythic</span></label>
+              </div>
+
+              <div class="filter-group">
+                <h4>Kollektionen</h4>
+                <label class="filter-option"><input type="checkbox" data-type="coll" value="admin-red"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Admin Red</span></label>
+                <label class="filter-option"><input type="checkbox" data-type="coll" value="void"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Void Collection</span></label>
+                <label class="filter-option"><input type="checkbox" data-type="coll" value="shadow"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Shadow Collection</span></label>
+                <label class="filter-option"><input type="checkbox" data-type="coll" value="royal"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Royal Collection</span></label>
+                <label class="filter-option"><input type="checkbox" data-type="coll" value="blood"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Blood Collection</span></label>
+                <label class="filter-option"><input type="checkbox" data-type="coll" value="inferno"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Inferno Collection</span></label>
+              </div>
+
+              <div class="filter-group">
+                <button class="btn btn-ghost btn-sm btn-block" id="clear-filters">Filter zurücksetzen</button>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Grid -->
+          <div>
+            <div class="store-toolbar">
+              <label class="store-search">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input type="search" id="store-search-input" placeholder="Cosmetic suchen …" aria-label="Cosmetic suchen">
+              </label>
+              <select class="ac-select" id="store-sort" aria-label="Sortierung">
+                <option value="featured">Sortieren: Featured</option>
+                <option value="price-asc">Preis aufsteigend</option>
+                <option value="price-desc">Preis absteigend</option>
+                <option value="name">Name A–Z</option>
+              </select>
+              <span class="store-count" id="store-count"><b>0</b> Cosmetics</span>
+            </div>
+
+            <div class="store-grid-wrap">
+              <div class="product-grid" id="store-grid"></div>
+
+              <aside class="store-preview glass" aria-label="Charakter-Vorschau">
+                <h4>Deine Vorschau</h4>
+                <div class="character-stage" id="character-preview"></div>
+                <p class="preview-label" id="character-preview-label"></p>
+                <p style="font-size:12px;color:var(--muted-2);margin-top:10px">Klicke auf <b style="color:#ffb9c1">Equip</b>, um Cosmetics an- und auszuziehen. Kaufe sie mit Coins.</p>
+              </aside>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+  <script src="assets/js/cosmetics.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

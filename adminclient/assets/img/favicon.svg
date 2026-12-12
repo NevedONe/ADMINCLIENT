@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="ADMINCLIENT app icon">
+  <defs>
+    <linearGradient id="icRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff3347"/>
+      <stop offset=".55" stop-color="#e50924"/>
+      <stop offset="1" stop-color="#790014"/>
+    </linearGradient>
+    <linearGradient id="icRedDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a80018"/>
+      <stop offset="1" stop-color="#4d000b"/>
+    </linearGradient>
+    <radialGradient id="icGlow" cx=".5" cy=".32" r=".85">
+      <stop offset="0" stop-color="#e50924" stop-opacity=".38"/>
+      <stop offset=".6" stop-color="#790014" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="icPlate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#141414"/>
+      <stop offset="1" stop-color="#050505"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#icPlate)"/>
+  <rect width="512" height="512" rx="116" fill="url(#icGlow)"/>
+  <rect x="10" y="10" width="492" height="492" rx="108" fill="none" stroke="#e50924" stroke-opacity=".35" stroke-width="4"/>
+  <g transform="translate(256 268) scale(6.4) translate(-32 -32)">
+    <path d="M32 3 L58 61 L45.5 61 L32 28.5 L18.5 61 L6 61 Z" fill="url(#icRed)"/>
+    <path d="M32 3 L58 61 L45.5 61 L32 28.5 Z" fill="url(#icRedDark)" opacity=".55"/>
+    <path d="M23.2 42.5 L40.8 42.5 L37.2 34.2 L26.8 34.2 Z" fill="#080808"/>
+    <path d="M25.4 37.6 L38.6 37.6 L37.2 34.2 L26.8 34.2 Z" fill="#e50924"/>
+    <path d="M39.5 6.5 L47.5 6.5 L30.5 47 L22.5 47 Z" fill="#080808" opacity=".92"/>
+    <path d="M41.2 10.4 L44.2 10.4 L29.4 45.2 L26.4 45.2 Z" fill="#e50924" opacity=".8"/>
+  </g>
+</svg>
