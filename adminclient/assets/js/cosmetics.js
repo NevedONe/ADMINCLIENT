@@ -105,9 +105,15 @@ const VOX = { half: 5.5, qh: 2.75, step: 8 };
 const GOLD_M = "#ffb020", GOLD_L = "#ffdd87";
 const DARK1 = "#232327", DARK2 = "#151518", STEEL = "#3a3a41", BONE = "#e8e0d0";
 
-function acShade(hex, f) {
-  const n = parseInt(hex.slice(1), 16);
-  let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+function acShade(col, f) {
+  let r, g, b;
+  if (col[0] === "#") {
+    const n = parseInt(col.slice(1), 16);
+    r = (n >> 16) & 255; g = (n >> 8) & 255; b = n & 255;
+  } else {
+    const m = col.match(/\d+/g) || [0, 0, 0];
+    r = +m[0]; g = +m[1]; b = +m[2];
+  }
   if (f >= 0) { r += (255 - r) * f; g += (255 - g) * f; b += (255 - b) * f; }
   else { r *= 1 + f; g *= 1 + f; b *= 1 + f; }
   return "rgb(" + Math.round(r) + "," + Math.round(g) + "," + Math.round(b) + ")";
@@ -219,27 +225,69 @@ function acVoxelModel(item) {
   };
 
   const goggles = () => {
-    put(0, 3, 1, STEEL);
+    box(0, 3, 0, 7, 3, 1, DARK1);
+    put(0, 2, 1, STEEL);
     box(1, 3, 1, 6, 3, 1, STEEL);
-    put(7, 3, 1, STEEL);
+    put(7, 2, 1, STEEL);
     box(1, 1, 1, 2, 2, 2, DARK1);
     box(5, 1, 1, 6, 2, 2, DARK1);
     put(1, 2, 2, "#e50924");
     put(2, 2, 2, "#e50924");
     put(5, 2, 2, "#e50924");
     put(6, 2, 2, "#e50924");
+    put(1, 1, 2, "#ff8a96");
+    put(5, 1, 2, "#ff8a96");
   };
 
   const vikingHelm = () => {
     box(1, 0, 1, 6, 1, 4, STEEL);
     box(2, 2, 2, 5, 2, 3, STEEL);
     box(3, 3, 2, 4, 3, 3, STEEL);
+    box(3, 1, 4, 4, 2, 4, acShade(STEEL, .18));
     put(0, 2, 2, BONE);
     put(0, 3, 2, BONE);
     put(0, 4, 1, BONE);
     put(7, 2, 2, BONE);
     put(7, 3, 2, BONE);
     put(7, 4, 1, BONE);
+  };
+
+  const angelWings = () => {
+    const colH = [[0, 2], [1, 3], [2, 5], [5, 5], [6, 3], [7, 2]];
+    for (const [x, h] of colH) {
+      for (let y = 0; y < h; y++) put(x, y, 0, BONE);
+      put(x, h - 1, 0, GOLD_M);
+      put(x, 0, 0, acShade(BONE, -.3));
+      for (let y = 0; y < h - 1; y++) put(x, y, 1, "#cfc6b4");
+    }
+    for (let y = 0; y <= 6; y++) { put(3, y, 0, BONE); put(4, y, 0, BONE); put(3, y, 1, "#cfc6b4"); put(4, y, 1, "#cfc6b4"); }
+    put(3, 6, 0, GOLD_M); put(4, 6, 0, GOLD_M);
+  };
+
+  const dragonWings = () => {
+    const colH = [[0, 2], [1, 3], [2, 5], [5, 5], [6, 3], [7, 2]];
+    for (const [x, h] of colH) {
+      for (let y = 0; y < h; y++) put(x, y, 0, DARK1);
+      put(x, h - 1, 0, c.c2);
+      put(x, 0, 0, c.c3);
+      for (let y = 0; y < h - 1; y++) put(x, y, 1, acShade(c.c3, -.2));
+      put(x, h, 0, c.c1);
+    }
+    for (let y = 0; y <= 6; y++) { put(3, y, 0, c.c2); put(4, y, 0, c.c2); put(3, y, 1, DARK1); put(4, y, 1, DARK1); }
+    put(3, 7, 0, c.c1); put(4, 7, 0, c.c1);
+  };
+
+  const heartTrail = () => {
+    const heart = (bx, by, bz, col) => {
+      put(bx, by + 2, bz, col);
+      put(bx + 2, by + 2, bz, col);
+      box(bx, by + 1, bz, bx + 2, by + 1, bz, col);
+      put(bx + 1, by, bz, col);
+    };
+    heart(1, 2, 3, c.c1);
+    heart(5, 4, 1, c.c2);
+    heart(3, 0, 0, c.c3);
+    heart(6, 1, 4, c.c1);
   };
 
   const auraRing = () => {
@@ -318,8 +366,8 @@ function acVoxelModel(item) {
     case "wings-royal":
     case "wings-ashen":
     case "wings-phoenix":     wings(); break;
-    case "wings-angel":
-    case "wings-dragon":      wings(); break;
+    case "wings-angel":       angelWings(); break;
+    case "wings-dragon":      dragonWings(); break;
 
     case "hats-golden-crown": crown(GOLD_M, GOLD_M, "#e50924", GOLD_L); break;
     case "hats-royal-crown":  crown(c.c2, GOLD_M, GOLD_L, GOLD_M); break;
@@ -340,7 +388,7 @@ function acVoxelModel(item) {
     case "part-voidspecks":    particleField([[1, 3, 2, 1, c.c2], [4, 1, 4, 2, c.c1], [6, 4, 1, 1, c.c2], [2, 5, 0, 1, c.c1], [6, 0, 3, 1, c.c1], [4, 4, 3, 1, c.c2]]); break;
     case "part-crimsonsparks": particleField([[2, 2, 2, 2, c.c1], [6, 3, 1, 1, c.c2], [1, 5, 3, 1, c.c1], [5, 5, 4, 2, c.c2], [7, 1, 3, 1, c.c1], [3, 0, 0, 1, c.c2]]); break;
     case "part-royaldust":     particleField([[2, 2, 2, 2, GOLD_M], [6, 4, 1, 1, GOLD_L], [1, 5, 3, 1, GOLD_M], [5, 0, 3, 2, GOLD_L], [7, 2, 4, 1, GOLD_M], [3, 4, 0, 1, GOLD_L]]); break;
-    case "part-hearttrail":    particleField([[2, 1, 2, 1, c.c1], [3, 1, 2, 1, c.c1], [5, 3, 1, 1, c.c2], [6, 3, 1, 1, c.c2], [1, 4, 3, 1, c.c3], [4, 5, 0, 1, c.c1], [6, 1, 4, 1, c.c2], [3, 3, 4, 1, c.c2]]); break;
+    case "part-hearttrail":    heartTrail(); break;
 
     case "emote-victory":     player("victory"); break;
     case "emote-shadowbow":   player("bow"); break;
@@ -412,14 +460,42 @@ function acVoxelPaint(model, ox, oy, coll) {
   const sorted = [...cellMap.entries()]
     .map(([k, col]) => k.split(",").map(Number).concat(col))
     .sort((a, b) => ((a[0] + a[2]) * 100 + a[1]) - ((b[0] + b[2]) * 100 + b[1]));
+  const jit = (seed) => {
+    const s = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+    return (s - Math.floor(s)) * 0.13 - 0.055;
+  };
+  const texFace = (O, U, V, base, seed) => {
+    let out = "";
+    for (let iv = 0; iv < 2; iv++) {
+      for (let iu = 0; iu < 2; iu++) {
+        const px = O[0] + (iu / 2) * U[0] + (iv / 2) * V[0];
+        const py = O[1] + (iu / 2) * U[1] + (iv / 2) * V[1];
+        const ux = U[0] / 2, uy = U[1] / 2, vx = V[0] / 2, vy = V[1] / 2;
+        const j = jit(seed + iu * 17.3 + iv * 57.9);
+        const col2 = Math.abs(j) < 0.012 ? base : acShade(base, j);
+        out += `<polygon points="${px.toFixed(1)},${py.toFixed(1)} ${(px + ux).toFixed(1)},${(py + uy).toFixed(1)} ${(px + ux + vx).toFixed(1)},${(py + uy + vy).toFixed(1)} ${(px + vx).toFixed(1)},${(py + vy).toFixed(1)}" fill="${col2}"/>`;
+      }
+    }
+    return out;
+  };
   for (const [x, y, z, col] of sorted) {
     const X = ox + (x - z) * VOX.half;
     const Y = oy + (x + z) * VOX.qh - y * VOX.step;
     const f = acFaceColors(col);
     const st = " stroke=\"#000\" stroke-opacity=\".16\" stroke-width=\".4\"";
-    if (!has(x, y + 1, z)) parts.push(`<polygon points="${X},${Y - VOX.step} ${X + VOX.half},${Y + VOX.qh - VOX.step} ${X},${Y + 2 * VOX.qh - VOX.step} ${X - VOX.half},${Y + VOX.qh - VOX.step}" fill="${f.top}"${st}/>`);
-    if (!has(x + 1, y, z)) parts.push(`<polygon points="${X + VOX.half},${Y + VOX.qh - VOX.step} ${X},${Y + 2 * VOX.qh - VOX.step} ${X},${Y + 2 * VOX.qh} ${X + VOX.half},${Y + VOX.qh}" fill="${f.right}"${st}/>`);
-    if (!has(x, y, z + 1)) parts.push(`<polygon points="${X - VOX.half},${Y + VOX.qh - VOX.step} ${X},${Y + 2 * VOX.qh - VOX.step} ${X},${Y + 2 * VOX.qh} ${X - VOX.half},${Y + VOX.qh}" fill="${f.left}"${st}/>`);
+    const seed = x * 3.7 + y * 11.3 + z * 27.1;
+    if (!has(x, y + 1, z)) {
+      parts.push(`<polygon points="${X},${Y - VOX.step} ${X + VOX.half},${Y + VOX.qh - VOX.step} ${X},${Y + 2 * VOX.qh - VOX.step} ${X - VOX.half},${Y + VOX.qh - VOX.step}" fill="${f.top}"${st}/>`);
+      parts.push(texFace([X - VOX.half, Y + VOX.qh - VOX.step], [VOX.half, -VOX.qh], [VOX.half, VOX.qh], f.top, seed + 1));
+    }
+    if (!has(x + 1, y, z)) {
+      parts.push(`<polygon points="${X + VOX.half},${Y + VOX.qh - VOX.step} ${X},${Y + 2 * VOX.qh - VOX.step} ${X},${Y + 2 * VOX.qh} ${X + VOX.half},${Y + VOX.qh}" fill="${f.right}"${st}/>`);
+      parts.push(texFace([X, Y + 2 * VOX.qh - VOX.step], [VOX.half, -VOX.qh], [0, VOX.step], f.right, seed + 2));
+    }
+    if (!has(x, y, z + 1)) {
+      parts.push(`<polygon points="${X - VOX.half},${Y + VOX.qh - VOX.step} ${X},${Y + 2 * VOX.qh - VOX.step} ${X},${Y + 2 * VOX.qh} ${X - VOX.half},${Y + VOX.qh}" fill="${f.left}"${st}/>`);
+      parts.push(texFace([X - VOX.half, Y + VOX.qh - VOX.step], [VOX.half, VOX.qh], [0, VOX.step], f.left, seed + 3));
+    }
   }
 
   for (const d of model.decals) {
