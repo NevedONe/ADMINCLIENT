@@ -38,7 +38,7 @@
           "arch": ["x64"]
         }
       ],
-      "icon": "icon.png",
+      "icon": "build/icon.ico",
       "artifactName": "ADMINCLIENT-Launcher-${version}.${ext}"
     }
   }
