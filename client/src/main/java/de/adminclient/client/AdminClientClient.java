@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
+import org.lwjgl.glfw.GLFW;
 
 public class AdminClientClient implements ClientModInitializer {
     public static KeyMapping openMenu;
@@ -20,8 +21,8 @@ public class AdminClientClient implements ClientModInitializer {
 
         openMenu = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.adminclient.menu",
-                InputConstants.Type.KEYBOARD,
-                InputConstants.KEY_O,
+                InputConstants.Type.KEYSYM,
+                GLFW.GLFW_KEY_O,
                 category
         ));
 
