@@ -241,12 +241,13 @@
 
   /* ---------- Store ---------- */
   const fmt = (n) => n.toLocaleString("en-US");
+  let tryOnId = null;
 
   function productCard(item, extra = "") {
     const owned = DB.owned.includes(item.id);
     return `
       <article class="product-card reveal" data-id="${item.id}">
-        <div class="product-preview">
+        <div class="product-preview" data-action="try" data-id="${item.id}" role="button" tabindex="0" aria-label="${item.name} anprobieren">
           ${acRarityTag(item)}
           <span class="coll-tag">${AC_COLLECTIONS[item.coll].name}</span>
           ${acCosmeticSVG(item)}
@@ -258,7 +259,7 @@
             <span class="price">${acCoinIcon()}${fmt(item.price)}</span>
             ${owned
               ? `<button class="btn btn-ghost btn-sm" data-action="equip" data-id="${item.id}">Equip</button>`
-              : `<button class="btn btn-primary btn-sm" data-action="buy" data-id="${item.id}">Kaufen</button>`}
+              : `<button class="btn btn-ghost btn-sm" data-action="try" data-id="${item.id}">Anprobe</button><button class="btn btn-primary btn-sm" data-action="buy" data-id="${item.id}">Kaufen</button>`}
           </div>
         </div>${extra}
       </article>`;
@@ -304,6 +305,11 @@
       apply();
     });
 
+    $("#clear-tryon")?.addEventListener("click", () => {
+      tryOnId = null;
+      renderCharacterPreview();
+    });
+
     grid.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-action]");
       if (!btn) return;
@@ -320,7 +326,11 @@
         const eq = DB.equipped;
         eq[item.cat] = eq[item.cat] === item.id ? undefined : item.id;
         DB.equipped = eq;
+        if (eq[item.cat] === item.id && tryOnId === item.id) tryOnId = null;
         toast(item.name + (eq[item.cat] ? " ausgerüstet" : " abgelegt"), "spark");
+        renderCharacterPreview();
+      } else if (btn.dataset.action === "try") {
+        tryOnId = tryOnId === item.id ? null : item.id;
         renderCharacterPreview();
       }
     });
@@ -347,6 +357,11 @@
     });
 
     const user = DB.user;
+    const tryIt = tryOnId ? AC_COSMETICS.find((i) => i.id === tryOnId) : null;
+    if (tryIt) {
+      if (behindCats.includes(tryIt.cat)) behind = tryIt;
+      else if (!front.some((i) => i.id === tryIt.id)) front.push(tryIt);
+    }
     if (user && user.type === "minecraft") {
       stage.innerHTML = acSkinStageHTML(user.name, behind, front);
       const img = stage.querySelector("img.skin-render");
@@ -357,9 +372,15 @@
 
     const label = $("#character-preview-label");
     if (label) {
-      const parts = Object.values(eq).filter(Boolean).map((id) => (AC_COSMETICS.find((i) => i.id === id) || {}).name).filter(Boolean);
-      label.textContent = parts.length ? parts.join(" · ") : "Keine Cosmetics ausgerüstet – probiere etwas an!";
+      if (tryIt) {
+        label.innerHTML = `<b>Anprobe:</b> ${tryIt.name} — gefällt dir? Kaufen & Equip, um sie dauerhaft anzuziehen.`;
+      } else {
+        const parts = Object.values(eq).filter(Boolean).map((id) => (AC_COSMETICS.find((i) => i.id === id) || {}).name).filter(Boolean);
+        label.textContent = parts.length ? parts.join(" · ") : "Keine Cosmetics ausgerüstet – probiere etwas an!";
+      }
     }
+    const clearBtn = $("#clear-tryon");
+    if (clearBtn) clearBtn.style.display = tryIt ? "" : "none";
   }
 
   /* ---------- Teaser grids (index) ---------- */
@@ -558,7 +579,10 @@
   }
 
   /* ---------- Boot ---------- */
-  document.addEventListener("DOMContentLoaded", () => {
+  let booted = false;
+  const boot = () => {
+    if (booted) return;
+    booted = true;
     renderChrome();
     initReveal();
     initParticles();
@@ -575,5 +599,7 @@
     initForms();
     initDeepLink();
     updateCoins();
-  });
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
 })();
