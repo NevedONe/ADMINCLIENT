@@ -380,7 +380,13 @@ async function ensureAdminClientMod(root) {
   for (const f of files) {
     if (f.startsWith('adminclient') && f.endsWith('.jar')) {
       const dest = path.join(modsDir, f);
-      if (!fs.existsSync(dest)) {
+      try {
+        const [srcStat, destStat] = await Promise.all([fsp.stat(path.join(bundled, f)), fsp.stat(dest)]);
+        if (srcStat.size !== destStat.size) {
+          await fsp.copyFile(path.join(bundled, f), dest);
+          log('Mod aktualisiert: ' + f);
+        }
+      } catch (e) {
         await fsp.copyFile(path.join(bundled, f), dest);
         log('Mod installiert: ' + f);
       }

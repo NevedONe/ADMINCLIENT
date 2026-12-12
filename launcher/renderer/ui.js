@@ -187,7 +187,7 @@
   const PROMOS = [
     { badge: 'STORE', text: '<b>55 Cosmetics</b> in 6 Kollektionen \u2014 Capes, Wings, Auren & mehr', url: BASE_URL + 'store.html' },
     { badge: 'COINS', text: '<b>Tagesbonus:</b> jeden Tag Coins verdienen \u2014 von 100 bis 500', url: BASE_URL + 'profile.html' },
-    { badge: 'IM SPIEL', text: '<b>Taste O</b> \u2014 FPS, Koordinaten & Fullbright direkt im Spiel', url: BASE_URL + 'download.html' }
+    { badge: 'IM SPIEL', text: '<b>Rechts-Shift</b> \u2014 FPS, Koordinaten & Fullbright direkt im Spiel', url: BASE_URL + 'download.html' }
   ];
   const promoStrip = document.getElementById('promo-strip');
   const promoBadge = document.getElementById('promo-badge');

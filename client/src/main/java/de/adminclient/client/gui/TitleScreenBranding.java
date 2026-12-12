@@ -32,7 +32,7 @@ public final class TitleScreenBranding {
 
         String tagline = "PLAY DIFFERENT.";
         String version = "v" + modVersion();
-        String hint = "Men\u00fc: Taste O";
+        String hint = "Men\u00fc: Rechts-Shift";
 
         int wName = font.width("ADMINCLIENT");
         int wTag = font.width(tagline);
