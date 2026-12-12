@@ -65,10 +65,9 @@ jobs:
         shell: bash
         run: |
           exe=$(ls launcher/dist/*.exe | head -n 1)
-          zip=$(ls launcher/dist/*.zip | head -n 1)
           mkdir -p downloads
           cp "$exe" downloads/ADMINCLIENT-Launcher.exe
-          cp "$zip" downloads/ADMINCLIENT-Launcher.zip
+          7z a -tzip downloads/ADMINCLIENT-Launcher.zip "$exe" > /dev/null
           git config user.name "Vibe Nuage Agent"
           git config user.email "vibe@mistral.ai"
           git add downloads/ADMINCLIENT-Launcher.exe downloads/ADMINCLIENT-Launcher.zip
@@ -97,5 +96,5 @@ jobs:
             - Nicht signiert: Windows SmartScreen zeigt beim ersten Start einen Hinweis ("Weitere Infos" > "Trotzdem ausfuehren")
           files: |
             launcher/dist/*.exe
-            launcher/dist/*.zip
+            downloads/ADMINCLIENT-Launcher.zip
           make_latest: true
