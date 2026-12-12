@@ -124,20 +124,54 @@ body {
   50% { transform: scale(1.05); opacity: 0.6; }
 }
 
-.char-img {
+.mc-char {
   position: relative; z-index: 1;
-  height: 118%;
-  max-height: 300px;
-  image-rendering: pixelated;
+  width: 128px; height: 256px;
   filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 26px rgba(229, 9, 36, 0.28));
   animation: charIn 0.6s ease 0.15s both, charIdle 3.4s ease-in-out 0.75s infinite;
   transition: filter 0.3s;
 }
-.char-card:hover .char-img { filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 38px rgba(229, 9, 36, 0.5)); }
+.char-card:hover .mc-char { filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 38px rgba(229, 9, 36, 0.5)); }
 @keyframes charIn { from { opacity: 0; transform: translateY(14px) scale(0.97); } to { opacity: 1; transform: none; } }
 @keyframes charIdle {
   0%, 100% { transform: translateY(0) scale(1); }
   50% { transform: translateY(-7px) scale(1.012); }
+}
+
+.mc-part {
+  position: absolute;
+  background-image: var(--skin-url, url('https://mc-heads.net/skin/MHF_Steve'));
+  background-size: 512px 512px;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+.mc-head { width: 64px; height: 64px; left: 32px; top: 0; background-position: -64px -64px; }
+.mc-body { width: 64px; height: 96px; left: 32px; top: 64px; background-position: -160px -160px; }
+.mc-arm { width: 32px; height: 96px; top: 64px; z-index: 1; }
+.arm-r { left: 0; background-position: -352px -160px; }
+.arm-l { left: 96px; background-position: -288px -416px; }
+.mc-leg { width: 32px; height: 96px; top: 160px; }
+.leg-r { left: 32px; background-position: -32px -160px; }
+.leg-l { left: 64px; background-position: -160px -416px; }
+
+.mc-char.waving .arm-r {
+  transform-origin: 50% 6px;
+  animation: armWave 2s ease-in-out 1;
+}
+@keyframes armWave {
+  0% { transform: rotate(0deg); }
+  15% { transform: rotate(150deg); }
+  30% { transform: rotate(118deg); }
+  45% { transform: rotate(150deg); }
+  60% { transform: rotate(118deg); }
+  75% { transform: rotate(150deg); }
+  88% { transform: rotate(135deg); }
+  100% { transform: rotate(0deg); }
+}
+.mc-char.waving .mc-head { animation: headTilt 2s ease-in-out 1; }
+@keyframes headTilt {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-7deg); }
 }
 
 .char-name-row {

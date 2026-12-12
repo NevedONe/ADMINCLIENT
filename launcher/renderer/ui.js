@@ -6,7 +6,7 @@
   const progressWrap = document.getElementById('progress-wrap');
   const progressFill = document.getElementById('progress-fill');
   const progressText = document.getElementById('progress-text');
-  const charImg = document.getElementById('char-img');
+  const charEl = document.getElementById('mc-char');
   const charName = document.getElementById('char-name');
   const msBtn = document.getElementById('ms-login');
   const msHint = document.getElementById('ms-hint');
@@ -36,10 +36,29 @@
     progressText.textContent = '0%';
   }
 
-  function renderCharacter(idOrName) {
-    const key = String(idOrName || '').trim();
-    charImg.src = 'https://mc-heads.net/body/' + encodeURIComponent(key || 'MHF_Steve');
+  let waveTimer = null;
+  function wave() {
+    if (!charEl) return;
+    charEl.classList.remove('waving');
+    void charEl.offsetWidth;
+    charEl.classList.add('waving');
+    clearTimeout(waveTimer);
+    waveTimer = setTimeout(() => charEl.classList.remove('waving'), 2300);
   }
+
+  function renderCharacter(idOrName) {
+    const key = String(idOrName || '').trim() || 'MHF_Steve';
+    if (!charEl) return;
+    const img = new Image();
+    img.onload = () => {
+      charEl.style.setProperty('--skin-url', 'url("' + img.src + '")');
+      wave();
+    };
+    img.onerror = () => { if (key !== 'MHF_Steve') renderCharacter('MHF_Steve'); };
+    img.src = 'https://mc-heads.net/skin/' + encodeURIComponent(key);
+  }
+
+  setInterval(() => { if (charEl && !charEl.classList.contains('waving')) wave(); }, 15000);
 
   function applySession(s) {
     session = s;
