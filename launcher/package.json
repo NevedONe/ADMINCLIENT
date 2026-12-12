@@ -8,7 +8,7 @@
   "license": "MIT",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win portable"
+    "dist": "electron-builder"
   },
   "dependencies": {
     "minecraft-launcher-core": "^3.18.2"
