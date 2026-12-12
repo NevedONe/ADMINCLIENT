@@ -1,0 +1,97 @@
+name: Build ADMINCLIENT Launcher
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "launcher/**"
+      - "client/**"
+      - ".github/workflows/build-launcher.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: "9.2"
+
+      - name: Build client jar
+        working-directory: client
+        run: gradle build --no-daemon
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Copy client jar into launcher
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path launcher/resources/mods | Out-Null
+          $jar = Get-ChildItem "client/build/libs/adminclient-*.jar" | Select-Object -First 1
+          Copy-Item $jar.FullName "launcher/resources/mods/adminclient-1.0.0.jar"
+
+      - name: Install launcher dependencies
+        working-directory: launcher
+        run: npm install
+
+      - name: Build Windows executable
+        working-directory: launcher
+        run: npm run dist
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: adminclient-launcher
+          path: launcher/dist/*.exe
+          if-no-files-found: error
+
+      - name: Publish launcher to website (direct download)
+        shell: bash
+        run: |
+          exe=$(ls launcher/dist/*.exe | head -n 1)
+          mkdir -p downloads
+          cp "$exe" downloads/ADMINCLIENT-Launcher.exe
+          git config user.name "Vibe Nuage Agent"
+          git config user.email "vibe@mistral.ai"
+          git add downloads/ADMINCLIENT-Launcher.exe
+          git diff --cached --quiet || (git commit -m "Update launcher on website [skip ci]" && git push)
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: launcher-v1.0.0
+          name: ADMINCLIENT Launcher v1.0.0
+          body: |
+            **ADMINCLIENT Launcher v1.0.0** - PLAY DIFFERENT.
+
+            Der eigene ADMINCLIENT-Launcher (wie bei grossen Client-Launchern):
+            App oeffnen, Spielernamen eingeben, SPIELEN - der Launcher richtet
+            Minecraft, Fabric und alle Mods automatisch ein.
+
+            **Enthalten:**
+            - Minecraft 26.4 (neueste Version), umschaltbar: 26.4 / 26.3 / 26.2 / 26.1.2 / 26.1
+            - Fabric Loader 0.20.1 + passende Fabric API (laedt automatisch)
+            - ADMINCLIENT-Mod v1.0.0 wird automatisch installiert (Taste O = Menue)
+
+            **Ehrlich gesagt:**
+            - Aktuell Offline-Profil (Spielername, kein Microsoft-Login) - Microsoft-Anmeldung kommt mit dem naechsten Update
+            - Windows 10/11 (Mac & Linux kommen spaeter)
+            - Nicht signiert: Windows SmartScreen zeigt beim ersten Start einen Hinweis ("Weitere Infos" > "Trotzdem ausfuehren")
+          files: launcher/dist/*.exe
+          make_latest: true

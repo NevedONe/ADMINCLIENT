@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>ADMINCLIENT Launcher</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <polygon points="32,3.5 56.5,13 58.5,36.5 32,60.5 5.5,36.5 7.5,13" fill="#e50924"/>
+        <polygon points="32,13.4 48.2,19.6 49.6,33.9 32,50.4 14.4,33.9 15.8,19.6" fill="#790014"/>
+        <polygon points="32,20 40,46 35.5,46 32,34.5 28.5,46 24,46" fill="#0d0d0d"/>
+      </svg>
+      <div class="brand-text">
+        <b>ADMINCLIENT</b>
+        <span>LAUNCHER v1.0.0</span>
+      </div>
+    </div>
+    <div class="top-tag">PLAY DIFFERENT.</div>
+  </header>
+
+  <main class="main">
+    <section class="play-card">
+      <h1>Bereit zu spielen?</h1>
+      <p class="sub">Dein Name, deine Version, ein Klick &mdash; der Launcher richtet Fabric und alle Mods automatisch ein.</p>
+
+      <label class="field-label" for="playername">Spielername</label>
+      <input id="playername" type="text" maxlength="16" placeholder="z. B. NevedONe" autocomplete="off" spellcheck="false">
+
+      <label class="field-label" for="mcversion">Minecraft-Version</label>
+      <div class="select-wrap">
+        <select id="mcversion">
+          <option value="26.4" selected>Minecraft 26.4 &mdash; neueste Version (empfohlen)</option>
+          <option value="26.3">Minecraft 26.3</option>
+          <option value="26.2">Minecraft 26.2</option>
+          <option value="26.1.2">Minecraft 26.1.2</option>
+          <option value="26.1">Minecraft 26.1</option>
+        </select>
+      </div>
+
+      <button id="play" class="play-btn" type="button">SPIELEN</button>
+
+      <div class="progress-wrap" id="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        <span class="progress-text" id="progress-text">0%</span>
+      </div>
+
+      <p class="honest">
+        Hinweis: Offline-Profil (kein Microsoft-Login). Microsoft-Anmeldung, Cosmetics im Spiel,
+        Mac &amp; Linux kommen mit kommenden Updates. Der Launcher l&auml;dt Minecraft, Fabric und Mods
+        beim ersten Start herunter &mdash; das kann ein paar Minuten dauern.
+      </p>
+    </section>
+
+    <section class="console-card">
+      <div class="console-head">
+        <span class="dot"></span> STATUS
+      </div>
+      <div class="console" id="console">
+        <div class="line">[ADMINCLIENT] Bereit. PLAY DIFFERENT.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>ADMINCLIENT v1.0.0</span>
+    <span>Fabric Loader 0.20.1 &middot; Fabric API automatisch</span>
+    <span>Windows 10/11</span>
+  </footer>
+
+  <script src="ui.js"></script>
+</body>
+</html>
