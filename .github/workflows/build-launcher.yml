@@ -71,7 +71,7 @@ jobs:
           git config user.name "Vibe Nuage Agent"
           git config user.email "vibe@mistral.ai"
           git add downloads/ADMINCLIENT-Launcher.exe downloads/ADMINCLIENT-Launcher.zip
-          git diff --cached --quiet || (git commit -m "Update launcher on website [skip ci]" && git push)
+          git diff --cached --quiet || (git commit -m "Update launcher on website [skip ci]" && git pull --rebase origin main && git push)
 
       - name: Publish release
         uses: softprops/action-gh-release@v2

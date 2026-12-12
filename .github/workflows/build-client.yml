@@ -48,6 +48,7 @@ jobs:
           git config user.email "vibe@mistral.ai"
           git add downloads/ADMINCLIENT.jar
           git diff --cached --quiet || git commit -m "Update client jar on website [skip ci]"
+          git pull --rebase origin main
           git push
 
       - name: Publish release
