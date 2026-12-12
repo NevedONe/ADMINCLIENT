@@ -32,20 +32,24 @@
             <div class="auth-tabs">
               <button class="auth-tab active" data-mode="login">Login</button>
               <button class="auth-tab" data-mode="register">Registrieren</button>
+              <button class="auth-tab" data-mode="minecraft">Minecraft</button>
             </div>
             <form id="auth-form" novalidate>
               <input type="hidden" id="auth-mode" value="login">
               <div class="field">
-                <label for="auth-username">Benutzername</label>
+                <label for="auth-username">Benutzername / Minecraft-Name</label>
                 <input class="ac-input" type="text" id="auth-username" placeholder="z. B. RedstoneKing" autocomplete="username">
               </div>
-              <div class="field">
-                <label for="auth-email">E-Mail</label>
-                <input class="ac-input" type="email" id="auth-email" placeholder="du@beispiel.de" autocomplete="email">
-              </div>
-              <div class="field">
-                <label for="auth-password">Passwort</label>
-                <input class="ac-input" type="password" id="auth-password" placeholder="Mindestens 6 Zeichen" autocomplete="current-password">
+              <p class="auth-note" id="auth-mc-hint" style="display:none">Gib deinen echten Minecraft-Namen ein &mdash; die Seite lädt dann deinen echten Skin für Store-Vorschau und Profil. Kein Passwort nötig.</p>
+              <div id="auth-standard-fields">
+                <div class="field">
+                  <label for="auth-email">E-Mail</label>
+                  <input class="ac-input" type="email" id="auth-email" placeholder="du@beispiel.de" autocomplete="email">
+                </div>
+                <div class="field">
+                  <label for="auth-password">Passwort</label>
+                  <input class="ac-input" type="password" id="auth-password" placeholder="Mindestens 6 Zeichen" autocomplete="current-password">
+                </div>
               </div>
               <p class="form-error" id="auth-error" role="alert"></p>
               <button type="submit" class="btn btn-primary btn-block btn-lg" id="auth-submit">Einloggen</button>

@@ -1473,6 +1473,18 @@ select.ac-select:focus, input.ac-input:focus, textarea.ac-input:focus { border-c
   background: radial-gradient(closest-side, rgba(229, 9, 36, 0.25), transparent);
 }
 .character-stage svg { position: relative; height: 92%; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.65)); animation: charFloat 5s ease-in-out infinite; }
+
+/* Minecraft skin stage (real skin render + cosmetic overlays) */
+.skin-stage { position: relative; height: 100%; width: 100%; display: flex; align-items: center; justify-content: center; }
+.skin-stage .skin-back { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); height: 116%; z-index: 0; opacity: .95; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.5)); }
+.skin-figure { position: relative; height: 86%; z-index: 1; animation: charFloat 5s ease-in-out infinite; }
+.skin-figure img.skin-render { height: 100%; width: auto; display: block; filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.6)); }
+.skin-layer { position: absolute; pointer-events: none; }
+.skin-layer.hat { top: -6%; left: 50%; transform: translateX(-50%); height: 30%; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45)); }
+.skin-layer.nametag { top: -12%; left: 50%; transform: translateX(-50%); height: 14%; }
+.skin-layer.title { bottom: -10%; left: 50%; transform: translateX(-50%); height: 15%; }
+.skin-layer.around { left: -9%; top: -9%; width: 118%; height: 118%; }
+.profile-avatar img { image-rendering: pixelated; }
 @keyframes charFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 
 .store-preview h4 { font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }

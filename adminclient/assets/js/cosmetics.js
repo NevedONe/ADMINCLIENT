@@ -480,22 +480,53 @@ function acArtBody(item, u) {
 
 /* ---------- Public render helpers ---------- */
 
+function acItemText(item) {
+  if (item.cat === "nametags") {
+    return `<text x="59" y="43" text-anchor="middle" font-family="Chakra Petch, sans-serif" font-weight="700" font-size="10.5" letter-spacing="1.2" fill="#ffffff">${item.name.toUpperCase().slice(0, 14)}</text>`;
+  }
+  if (item.cat === "titles") {
+    return `<text x="60" y="44.5" text-anchor="middle" font-family="Chakra Petch, sans-serif" font-weight="700" font-size="10.5" letter-spacing="1" fill="#ffffff">${item.name.toUpperCase().slice(0, 14)}</text>`;
+  }
+  return "";
+}
+
 function acCosmeticSVG(item) {
   const u = "ac" + (++acUidSeq);
   const c = AC_COLLECTIONS[item.coll] || AC_COLLECTIONS["admin-red"];
-  let art = acDefs(u, c) + acArtBody(item, u);
-  if (item.cat === "nametags") {
-    art += `<text x="59" y="43" text-anchor="middle" font-family="Chakra Petch, sans-serif" font-weight="700" font-size="10.5" letter-spacing="1.2" fill="#ffffff">${item.name.toUpperCase().slice(0, 14)}</text>`;
-  }
-  if (item.cat === "titles") {
-    art += `<text x="60" y="44.5" text-anchor="middle" font-family="Chakra Petch, sans-serif" font-weight="700" font-size="10.5" letter-spacing="1" fill="#ffffff">${item.name.toUpperCase().slice(0, 14)}</text>`;
-  }
+  let art = acDefs(u, c) + acArtBody(item, u) + acItemText(item);
   return `<svg class="cosmetic-svg" viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${item.name}">${art}</svg>`;
 }
 
 function acHatLayer(item, u) {
   const c = AC_COLLECTIONS[item.coll] || AC_COLLECTIONS["admin-red"];
   return { defs: acDefs(u, c), body: `<g transform="translate(41 10) scale(0.62)">${acArtBody(item, u)}</g>` };
+}
+
+/* ---------- Minecraft skin stage (real skin render + cosmetic overlays) ---------- */
+
+const AC_SKIN_LAYER_CLASS = {
+  hats: "hat", nametags: "nametag", titles: "title",
+  particles: "around", effects: "around", auras: "around"
+};
+
+function acSkinLayerSVG(item) {
+  const u = "acs" + (++acUidSeq);
+  const c = AC_COLLECTIONS[item.coll] || AC_COLLECTIONS["admin-red"];
+  const cls = AC_SKIN_LAYER_CLASS[item.cat] || "around";
+  return `<svg class="skin-layer ${cls}" viewBox="0 0 120 80" aria-hidden="true">${acDefs(u, c)}${acArtBody(item, u)}${acItemText(item)}</svg>`;
+}
+
+function acSkinBackSVG(item) {
+  const u = "acb" + (++acUidSeq);
+  const c = AC_COLLECTIONS[item.coll] || AC_COLLECTIONS["admin-red"];
+  return `<svg class="skin-back" viewBox="0 0 120 80" aria-hidden="true">${acDefs(u, c)}${acArtBody(item, u)}</svg>`;
+}
+
+function acSkinStageHTML(name, behindItem, frontItems = []) {
+  const back = behindItem ? acSkinBackSVG(behindItem) : "";
+  const front = frontItems.map((it) => acSkinLayerSVG(it)).join("");
+  const safe = String(name).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  return `<div class="skin-stage">${back}<div class="skin-figure"><img class="skin-render" src="https://mc-heads.net/body/${encodeURIComponent(name)}" alt="Minecraft-Skin von ${safe}">${front}</div></div>`;
 }
 
 /* ---------- Blocky character preview (store / profile) ---------- */

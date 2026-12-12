@@ -345,7 +345,15 @@
     ["hats", "particles", "nametags", "titles", "effects", "auras"].forEach((c) => {
       if (eq[c]) { const it = AC_COSMETICS.find((i) => i.id === eq[c]); if (it) front.push(it); }
     });
-    stage.innerHTML = acCharacterSVG(behind, front);
+
+    const user = DB.user;
+    if (user && user.type === "minecraft") {
+      stage.innerHTML = acSkinStageHTML(user.name, behind, front);
+      const img = stage.querySelector("img.skin-render");
+      if (img) img.addEventListener("error", () => { stage.innerHTML = acCharacterSVG(behind, front); });
+    } else {
+      stage.innerHTML = acCharacterSVG(behind, front);
+    }
 
     const label = $("#character-preview-label");
     if (label) {
@@ -389,6 +397,21 @@
       e.preventDefault();
       const mode = $("#auth-mode").value;
       const name = $("#auth-username").value.trim();
+
+      const created = new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "long", year: "numeric" });
+
+      if (mode === "minecraft") {
+        if (!/^[A-Za-z0-9_]{3,16}$/.test(name)) return showError("Kein gültiger Minecraft-Name (3–16 Zeichen: Buchstaben, Zahlen, Unterstrich).");
+        DB.user = {
+          name, type: "minecraft", email: "",
+          uid: "MC-" + Math.random().toString(36).slice(2, 8).toUpperCase(),
+          created
+        };
+        toast("Skin geladen! Willkommen, " + name + "!", "spark");
+        renderDashboard();
+        return;
+      }
+
       const email = $("#auth-email").value.trim();
       const pass = $("#auth-password").value;
 
@@ -399,7 +422,7 @@
       DB.user = {
         name, email,
         uid: "AC-" + Math.random().toString(36).slice(2, 8).toUpperCase(),
-        created: new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "long", year: "numeric" })
+        created
       };
       toast(mode === "register" ? "Account erstellt. Willkommen bei ADMINCLIENT, " + name + "!" : "Willkommen zurück, " + name + "!");
       renderDashboard();
@@ -409,7 +432,12 @@
       $$(".auth-tab").forEach((x) => x.classList.remove("active"));
       t.classList.add("active");
       $("#auth-mode").value = t.dataset.mode;
-      $("#auth-submit").textContent = t.dataset.mode === "register" ? "Account erstellen" : "Einloggen";
+      const mc = t.dataset.mode === "minecraft";
+      const fields = $("#auth-standard-fields");
+      if (fields) fields.style.display = mc ? "none" : "";
+      const hint = $("#auth-mc-hint");
+      if (hint) hint.style.display = mc ? "" : "none";
+      $("#auth-submit").textContent = mc ? "Mit Minecraft anmelden" : t.dataset.mode === "register" ? "Account erstellen" : "Einloggen";
       err.classList.remove("show");
     }));
 
@@ -436,8 +464,13 @@
 
     $("#dash-username").textContent = user.name;
     $("#dash-uid").textContent = "UID: " + user.uid + " · Mitglied seit " + user.created;
-    $("#dash-avatar").textContent = user.name.charAt(0).toUpperCase();
-    $("#dash-email").textContent = user.email;
+    const av = $("#dash-avatar");
+    if (user.type === "minecraft") {
+      av.innerHTML = `<img src="https://mc-heads.net/avatar/${encodeURIComponent(user.name)}" alt="" style="width:74%;height:74%;image-rendering:pixelated" onerror="this.remove()">`;
+    } else {
+      av.textContent = user.name.charAt(0).toUpperCase();
+    }
+    $("#dash-email").textContent = user.email || "Minecraft-Account (Demo-Anmeldung)";
     updateCoins();
 
     const owned = DB.owned.map((id) => AC_COSMETICS.find((i) => i.id === id)).filter(Boolean);
