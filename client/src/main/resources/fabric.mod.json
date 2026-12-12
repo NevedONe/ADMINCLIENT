@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "adminclient",
+  "version": "${version}",
+  "name": "ADMINCLIENT",
+  "description": "ADMINCLIENT - PLAY DIFFERENT. HUD-Module, Mods-GUI und Cosmetics-System fuer Minecraft.",
+  "authors": [
+    "NevedONe"
+  ],
+  "contact": {
+    "homepage": "https://nevedone.github.io/zwischen-schule-liebe-gaming/adminclient/"
+  },
+  "license": "MIT",
+  "icon": "assets/adminclient/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "main": [
+      "de.adminclient.AdminClient"
+    ],
+    "client": [
+      "de.adminclient.client.AdminClientClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "fabric-api": "*",
+    "minecraft": "~1.21.1",
+    "java": ">=21"
+  }
+}
