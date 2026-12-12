@@ -17,8 +17,40 @@
     get owned() { try { return JSON.parse(localStorage.getItem("ac_owned")) || ["cape-admin-order", "aura-crimson", "part-crimsonsparks", "title-admin"]; } catch { return []; } },
     set owned(v) { localStorage.setItem("ac_owned", JSON.stringify(v)); },
     get equipped() { try { return JSON.parse(localStorage.getItem("ac_equipped")) || { capes: "cape-admin-order", auras: "aura-crimson", titles: "title-admin" }; } catch { return {}; } },
-    set equipped(v) { localStorage.setItem("ac_equipped", JSON.stringify(v)); }
+    set equipped(v) { localStorage.setItem("ac_equipped", JSON.stringify(v)); },
+    get daily() { try { return JSON.parse(localStorage.getItem("ac_daily")); } catch { return null; } },
+    set daily(v) { v ? localStorage.setItem("ac_daily", JSON.stringify(v)) : localStorage.removeItem("ac_daily"); }
   };
+
+  /* ---------- Daily coins bonus (no real money) ---------- */
+  function acDayKey(offsetDays = 0) {
+    const d = new Date();
+    d.setDate(d.getDate() + offsetDays);
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function dailyRewardFor(streak) {
+    return Math.min(100 + (streak - 1) * 50, 500);
+  }
+  function acDailyInfo() {
+    const d = DB.daily;
+    if (d && d.last === acDayKey(0)) {
+      return { claimable: false, streak: d.streak, next: dailyRewardFor(d.streak + 1) };
+    }
+    const streak = d && d.last === acDayKey(-1) ? d.streak + 1 : 1;
+    return { claimable: true, streak, next: dailyRewardFor(streak) };
+  }
+  function acDisplayStreak() {
+    const d = DB.daily;
+    if (!d) return 0;
+    return (d.last === acDayKey(0) || d.last === acDayKey(-1)) ? d.streak : 0;
+  }
+  function acClaimDaily() {
+    const info = acDailyInfo();
+    if (!info.claimable) return null;
+    DB.daily = { last: acDayKey(0), streak: info.streak };
+    DB.coins += info.next;
+    return info;
+  }
 
   /* ---------- Icons ---------- */
   const ICONS = {
@@ -104,7 +136,7 @@
               <h4>Account</h4>
               <a href="profile.html">Mein Profil</a>
               <a href="profile.html">Inventar</a>
-              <a href="store.html">Coins aufladen</a>
+              <a href="profile.html">Coins verdienen</a>
             </div>
             <div class="footer-col">
               <h4>Support</h4>
@@ -354,6 +386,34 @@
     if (dash) dash.textContent = fmt(DB.coins);
   }
 
+  /* ---------- Daily bonus card (dashboard) ---------- */
+  function renderDailyBonus() {
+    const card = $("#daily-bonus-card");
+    if (!card) return;
+    const info = acDailyInfo();
+    const streakStat = $("#dash-streak");
+    if (streakStat) streakStat.textContent = acDisplayStreak();
+
+    const ladder = [1, 2, 3, 4].map((n) => fmt(dailyRewardFor(n))).join(" \u00b7 ") + " \u2026 " + fmt(500);
+    card.innerHTML = `
+      <h4 style="font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted-2);margin-bottom:16px">Tagesbonus</h4>
+      <div style="display:flex;align-items:baseline;gap:12px">
+        <b style="font-size:36px;font-family:var(--font-display);color:var(--red-bright)">+${fmt(info.next)}</b>
+        <span style="color:var(--muted)">Coins ${info.claimable ? "jetzt holen" : "morgen"}</span>
+      </div>
+      <p style="color:var(--muted);font-size:14px;margin:12px 0 18px">Jeden Tag in Folge gibt es mehr: ${ladder} Coins pro Tag. Ein Tag Pause setzt den Streak zur\u00fcck auf Tag 1.</p>
+      <button class="btn ${info.claimable ? "btn-primary" : "btn-ghost"} btn-sm btn-block" id="daily-claim" ${info.claimable ? "" : "disabled"}>${info.claimable ? "Bonus abholen (Tag " + info.streak + ")" : "Heute geholt \u2014 komm morgen wieder"}</button>
+      <p style="color:var(--muted-2);font-size:12px;margin-top:14px">Kein echtes Geld \u2014 Coins verdienst du nur mit deiner Streak. Demo: Sie liegen lokal in deinem Browser. Im Launcher wird der Bonus sp\u00e4ter automatisch beim Joinen vergeben.</p>`;
+
+    $("#daily-claim")?.addEventListener("click", () => {
+      const res = acClaimDaily();
+      if (!res) return;
+      updateCoins();
+      toast("+" + fmt(res.next) + " Coins \u2014 Tagesbonus Tag " + res.streak + "!", "coin");
+      renderDailyBonus();
+    });
+  }
+
   /* ---------- Character preview (store) ---------- */
   window.__acSkinError = function (img) {
     if (!img.dataset.tried) {
@@ -519,6 +579,7 @@
     }
     $("#dash-email").textContent = user.email || "Minecraft-Account (Demo-Anmeldung)";
     updateCoins();
+    renderDailyBonus();
 
     const owned = DB.owned.map((id) => AC_COSMETICS.find((i) => i.id === id)).filter(Boolean);
     $("#dash-owned-count").textContent = owned.length;
@@ -616,6 +677,7 @@
     initAuth();
     initLogout();
     renderDashboard();
+    renderDailyBonus();
     initFaq();
     initForms();
     initDeepLink();
