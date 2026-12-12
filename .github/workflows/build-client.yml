@@ -58,7 +58,7 @@ jobs:
           body: |
             **ADMINCLIENT v1.0.0** - PLAY DIFFERENT.
 
-            Erster echter Client-Build (Fabric-Mod, Minecraft 26.4 / 26.3 / 26.2 / 26.1).
+            Erster echter Client-Build (Fabric-Mod, Minecraft 26.2, kompatibel mit 26.1 bis 26.3).
 
             **Enthalten:**
             - ADMINCLIENT-Menue im Spiel (Taste **O**)

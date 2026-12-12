@@ -6,25 +6,28 @@ import de.adminclient.client.gui.AdminScreen;
 import de.adminclient.client.gui.HudOverlay;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
-import org.lwjgl.glfw.GLFW;
+import net.minecraft.resources.Identifier;
 
 public class AdminClientClient implements ClientModInitializer {
     public static KeyMapping openMenu;
 
     @Override
     public void onInitializeClient() {
-        openMenu = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+        KeyMapping.Category category = KeyMapping.Category.register(
+                Identifier.fromNamespaceAndPath("adminclient", "main"));
+
+        openMenu = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.adminclient.menu",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_O,
-                "category.adminclient"
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_O,
+                category
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register((client) -> {
             while (openMenu.consumeClick()) {
-                client.setScreen(new AdminScreen());
+                client.gui.setScreen(new AdminScreen());
             }
         });
 

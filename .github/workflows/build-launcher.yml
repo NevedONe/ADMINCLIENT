@@ -85,7 +85,7 @@ jobs:
             Minecraft, Fabric und alle Mods automatisch ein.
 
             **Enthalten:**
-            - Minecraft 26.4 (neueste Version), umschaltbar: 26.4 / 26.3 / 26.2 / 26.1.2 / 26.1
+            - Minecraft 26.2 (Hauptversion), umschaltbar: 26.3 / 26.2 / 26.1.2 / 26.1
             - Fabric Loader 0.20.1 + passende Fabric API (laedt automatisch)
             - ADMINCLIENT-Mod v1.0.0 wird automatisch installiert (Taste O = Menue)
 
