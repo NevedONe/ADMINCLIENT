@@ -44,7 +44,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path launcher/resources/mods | Out-Null
           $jar = Get-ChildItem "client/build/libs/adminclient-*.jar" | Select-Object -First 1
-          Copy-Item $jar.FullName "launcher/resources/mods/adminclient-1.0.0.jar"
+          Copy-Item $jar.FullName ("launcher/resources/mods/" + $jar.Name)
 
       - name: Install launcher dependencies
         working-directory: launcher
