@@ -1,4 +1,5 @@
 const { app, BrowserWindow, ipcMain, shell } = require('electron');
+const { spawn, spawnSync } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 const fsp = require('fs').promises;
@@ -263,6 +264,88 @@ function findJava() {
   return found[0];
 }
 
+function runtimeDir() {
+  return path.join(dataDir(), 'runtime');
+}
+
+function findManagedJava() {
+  const isWin = process.platform === 'win32';
+  const exe = isWin ? 'javaw.exe' : 'java';
+  const base = runtimeDir();
+  let best = null;
+  const walk = (dir, depth) => {
+    if (depth > 5 || best) return;
+    let entries;
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch (e) {
+      return;
+    }
+    for (const entry of entries) {
+      const p = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(p, depth + 1);
+      else if (entry.name === exe) { best = p; return; }
+    }
+  };
+  walk(base, 0);
+  return best;
+}
+
+function extractArchive(archivePath, destDir, isWin) {
+  if (isWin) {
+    const script = 'Expand-Archive -Path "' + archivePath + '" -DestinationPath "' + destDir + '" -Force';
+    const r = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { timeout: 300000 });
+    if (r.status !== 0) {
+      throw new Error('Entpacken fehlgeschlagen' + (r.stderr ? ': ' + r.stderr.toString().slice(0, 200) : ''));
+    }
+    return;
+  }
+  const r = spawnSync('tar', ['-xzf', archivePath, '-C', destDir], { timeout: 300000 });
+  if (r.status !== 0) {
+    throw new Error('Entpacken fehlgeschlagen' + (r.stderr ? ': ' + r.stderr.toString().slice(0, 200) : ''));
+  }
+}
+
+async function ensureJava() {
+  const managed = findManagedJava();
+  if (managed) {
+    log('Java-Laufzeit bereit: ' + managed);
+    return managed;
+  }
+
+  const isWin = process.platform === 'win32';
+  const osPart = isWin ? 'windows' : (process.platform === 'darwin' ? 'mac' : 'linux');
+  const archPart = (process.platform === 'darwin' && process.arch === 'arm64') ? 'aarch64' : 'x64';
+  const ext = isWin ? 'zip' : 'tar.gz';
+  const url = 'https://api.adoptium.net/v3/binary/latest/25/ga/' + osPart + '/' + archPart + '/jre/hotspot/normal/eclipse';
+
+  const dir = runtimeDir();
+  await fsp.mkdir(dir, { recursive: true });
+  const archivePath = path.join(dir, 'jre25.' + ext);
+
+  log('Kein Java 25 gefunden \u2014 lade die ADMINCLIENT-Laufzeit herunter (einmalig, ca. 50 MB) ...');
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('Java-Download fehlgeschlagen (HTTP ' + res.status + ').');
+  const total = Number(res.headers.get('content-length') || 0);
+  const buf = Buffer.from(await res.arrayBuffer());
+  if (total) {
+    log('Laufzeit geladen: ' + Math.round(buf.length / 1048576) + ' MB');
+  }
+  await fsp.writeFile(archivePath, buf);
+
+  log('Entpacke Java-Laufzeit ...');
+  extractArchive(archivePath, dir, isWin);
+  await fsp.rm(archivePath, { force: true });
+
+  const java = findManagedJava();
+  if (!java) throw new Error('Java-Laufzeit konnte nicht installiert werden.');
+  if (!isWin) {
+    try { fs.chmodSync(java, 0o755); } catch (e) {}
+  }
+  log('Java-Laufzeit installiert: ' + java);
+  return java;
+}
+
 async function ensureFabricProfile(root, mcVersion) {
   const customId = `fabric-loader-${LOADER_VERSION}-${mcVersion}`;
   const vdir = path.join(root, 'versions', customId);
@@ -418,7 +501,7 @@ ipcMain.handle('launch', async (_event, name, mcVersion, mode) => {
       send('launcher-exit', code);
     });
 
-    const javaPath = findJava();
+    const javaPath = await ensureJava();
     log('Starte Minecraft ' + version + ' mit ' + customId + ' ...');
     const launchPromise = launcher.launch({
       authorization: auth,
