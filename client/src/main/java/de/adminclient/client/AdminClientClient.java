@@ -23,7 +23,7 @@ public class AdminClientClient implements ClientModInitializer {
         openMenu = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.adminclient.menu",
                 InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_O,
+                GLFW.GLFW_KEY_RIGHT_SHIFT,
                 category
         ));
 
