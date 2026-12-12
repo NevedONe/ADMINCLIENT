@@ -18,8 +18,26 @@ function send(channel, payload) {
   }
 }
 
+let logFileReady = false;
 function log(line) {
-  send('launcher-log', String(line));
+  const text = String(line);
+  send('launcher-log', text);
+  if (!logFileReady) {
+    logFileReady = true;
+    const stamp = new Date().toISOString() + ' \u2014 Launcher-Start\n';
+    fsp.appendFile(path.join(dataDir(), 'launcher-log.txt'), stamp).catch(() => {});
+  }
+  fsp.appendFile(path.join(dataDir(), 'launcher-log.txt'), text + '\n').catch(() => {});
+}
+
+function javaHint(msg) {
+  if (/spawn|ENOENT|javaw|java\.exe/i.test(msg)) {
+    return 'Kein Java gefunden \u2014 installiere Java 21+ (z. B. von adoptium.net) oder starte einmal den offiziellen Minecraft-Launcher.';
+  }
+  if (/invalid session|failed to verify|authentication/i.test(msg)) {
+    return 'Anmeldung abgelaufen \u2014 bitte einmal im Launcher abmelden und erneut mit Microsoft anmelden.';
+  }
+  return null;
 }
 
 function progress(payload) {
@@ -376,6 +394,14 @@ ipcMain.handle('launch', async (_event, name, mcVersion, mode) => {
     const launcher = new Client();
     launcher.on('debug', (m) => log(String(m)));
     launcher.on('data', (m) => log(String(m).trim()));
+    launcher.on('error', (m) => {
+      const msg = String(m && m.message ? m.message : m);
+      log('Fehler: ' + msg);
+      const hint = javaHint(msg);
+      if (hint) log('Hinweis: ' + hint);
+      launching = false;
+      send('launcher-exit', -1);
+    });
     launcher.on('progress', (p) => {
       if (p && p.total) {
         progress({ percent: Math.round((p.task / p.total) * 100), type: p.type });
@@ -394,7 +420,7 @@ ipcMain.handle('launch', async (_event, name, mcVersion, mode) => {
 
     const javaPath = findJava();
     log('Starte Minecraft ' + version + ' mit ' + customId + ' ...');
-    launcher.launch({
+    const launchPromise = launcher.launch({
       authorization: auth,
       root,
       version: {
@@ -408,6 +434,16 @@ ipcMain.handle('launch', async (_event, name, mcVersion, mode) => {
       },
       javaPath
     });
+    if (launchPromise && typeof launchPromise.catch === 'function') {
+      launchPromise.catch((err) => {
+        launching = false;
+        const msg = (err && err.message) || String(err);
+        log('Fehler: ' + msg);
+        const hint = javaHint(msg);
+        if (hint) log('Hinweis: ' + hint);
+        send('launcher-exit', -1);
+      });
+    }
 
     return { ok: true };
   } catch (err) {
