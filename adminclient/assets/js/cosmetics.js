@@ -607,14 +607,15 @@ function acSkinLayerSVG(item) {
 
 function acSkinBackSVG(item) {
   const r = acVoxelRender(item, "center");
-  return `<svg class="skin-back" viewBox="0 0 120 80" aria-hidden="true">${r.group}</svg>`;
+  return `<svg class="skin-back" viewBox="0 0 120 80" aria-hidden="true"><g transform="translate(60 34) scale(2.6) translate(-60 -40)">${r.group}</g></svg>`;
 }
 
 function acSkinStageHTML(name, behindItem, frontItems = []) {
   const back = behindItem ? acSkinBackSVG(behindItem) : "";
   const front = frontItems.map((it) => acSkinLayerSVG(it)).join("");
   const safe = String(name).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
-  return `<div class="skin-stage">${back}<div class="skin-figure"><img class="skin-render" src="https://mc-heads.net/body/${encodeURIComponent(name)}" alt="Minecraft-Skin von ${safe}">${front}</div></div>`;
+  const n = encodeURIComponent(name);
+  return `<div class="skin-stage">${back}<div class="skin-figure"><img class="skin-render" src="https://mc-heads.net/body/${n}" data-fb="https://minotar.net/armor/body/${n}/110.png" onerror="window.__acSkinError && window.__acSkinError(this)" alt="Minecraft-Skin von ${safe}">${front}</div></div>`;
 }
 
 /* ---------- Blocky character preview (store / profile) ---------- */

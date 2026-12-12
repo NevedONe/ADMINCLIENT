@@ -355,6 +355,19 @@
   }
 
   /* ---------- Character preview (store) ---------- */
+  window.__acSkinError = function (img) {
+    if (!img.dataset.tried) {
+      img.dataset.tried = "1";
+      img.src = img.dataset.fb;
+      return;
+    }
+    const stage = img.closest(".skin-stage");
+    if (stage && window.acCharacterSVG) {
+      const items = window.__acSkinItems || { behind: null, front: [] };
+      stage.outerHTML = window.acCharacterSVG(items.behind, items.front);
+    }
+  };
+
   function renderCharacterPreview() {
     const stage = $("#character-preview");
     if (!stage) return;
@@ -373,9 +386,8 @@
       else if (!front.some((i) => i.id === tryIt.id)) front.push(tryIt);
     }
     if (user && user.type === "minecraft") {
+      window.__acSkinItems = { behind, front };
       stage.innerHTML = acSkinStageHTML(user.name, behind, front);
-      const img = stage.querySelector("img.skin-render");
-      if (img) img.addEventListener("error", () => { stage.innerHTML = acCharacterSVG(behind, front); });
     } else {
       stage.innerHTML = acCharacterSVG(behind, front);
     }
