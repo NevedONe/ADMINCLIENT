@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Support – ADMINCLIENT</title>
+  <meta name="description" content="ADMINCLIENT Support: Kontaktformular, Systemstatus, Support-Kanäle und schnelle Hilfe bei Problemen.">
+  <link rel="icon" type="image/svg+xml" href="assets/img/app-icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <header class="site-header" id="site-header"></header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Brotkrumen"><a href="index.html">Home</a><span class="sep">/</span><span>Support</span></nav>
+        <h1>Support <span class="accent">Center</span></h1>
+        <p class="section-sub">Probleme, Fragen oder Feedback? Unser Team hilft dir weiter – in der Regel innerhalb von 24 Stunden.</p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:20px">
+      <div class="container">
+        <div class="support-grid">
+
+          <!-- Contact form -->
+          <div class="support-card glass reveal">
+            <span class="eyebrow">Ticket erstellen</span>
+            <h2 style="font-size:26px;text-transform:uppercase;margin-bottom:24px">Schreib uns</h2>
+            <form data-demo novalidate>
+              <div class="field-row">
+                <div class="field">
+                  <label for="sup-name">Name</label>
+                  <input class="ac-input" type="text" id="sup-name" required placeholder="Dein Name">
+                </div>
+                <div class="field">
+                  <label for="sup-email">E-Mail</label>
+                  <input class="ac-input" type="email" id="sup-email" required placeholder="du@beispiel.de">
+                </div>
+              </div>
+              <div class="field">
+                <label for="sup-topic">Kategorie</label>
+                <select class="ac-select" id="sup-topic" style="width:100%">
+                  <option>Account &amp; Login</option>
+                  <option>Launcher &amp; Installation</option>
+                  <option>Cosmetics &amp; Coins</option>
+                  <option>Bug Report</option>
+                  <option>Zahlungen</option>
+                  <option>Sonstiges</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sup-msg">Nachricht</label>
+                <textarea class="ac-input" id="sup-msg" rows="6" required placeholder="Beschreibe dein Anliegen so genau wie möglich …"></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block btn-lg">Nachricht senden</button>
+            </form>
+          </div>
+
+          <!-- Status + channels -->
+          <div>
+            <div class="glass reveal" style="padding:28px;--d:.08s">
+              <span class="eyebrow">Systemstatus</span>
+              <h3 style="font-size:20px;text-transform:uppercase;margin-bottom:20px">Alle Systeme <span class="accent" style="color:#7ee2a0">operativ</span></h3>
+              <div class="status-row"><span class="dot ok"></span><b>Launcher &amp; Downloads</b><span>Online</span></div>
+              <div class="status-row"><span class="dot ok"></span><b>Auth-Server</b><span>Online</span></div>
+              <div class="status-row"><span class="dot ok"></span><b>Cosmetics Store</b><span>Online</span></div>
+              <div class="status-row"><span class="dot ok"></span><b>Social Hub</b><span>Online</span></div>
+              <div class="status-row"><span class="dot ok"></span><b>API</b><span>Online</span></div>
+              <p style="font-size:12px;color:var(--muted-2);margin-top:14px">Letzter Vorfall: vor 23 Tagen · Dauer: 11 Minuten (Store-Kaufabwicklung).</p>
+            </div>
+
+            <div style="margin-top:22px" class="reveal" >
+              <div class="channel-card">
+                <div class="feature-icon" style="width:44px;height:44px;margin:0"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 21l1.9-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg></div>
+                <div><h4 style="font-size:15px">Community Discord</h4><p style="font-size:13px;color:var(--muted)">Schnellste Hilfe – 24/7 von Team &amp; Community.</p></div>
+              </div>
+              <div class="channel-card">
+                <div class="feature-icon" style="width:44px;height:44px;margin:0"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+                <div><h4 style="font-size:15px">E-Mail Support</h4><p style="font-size:13px;color:var(--muted)">support@adminclient.gg · Antwort in &lt; 24 h</p></div>
+              </div>
+              <div class="channel-card">
+                <div class="feature-icon" style="width:44px;height:44px;margin:0"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.8 2.1c-.8.5-1.3 1-1.3 1.9M12 17h.01"/></svg></div>
+                <div><h4 style="font-size:15px">Wissensdatenbank</h4><p style="font-size:13px;color:var(--muted)">Über 80 Anleitungen in unserer <a href="faq.html" style="color:var(--red-bright)">FAQ</a>.</p></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+  <script src="assets/js/cosmetics.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
