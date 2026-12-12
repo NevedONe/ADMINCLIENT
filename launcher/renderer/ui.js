@@ -164,6 +164,33 @@
     else if (code !== -1) setStatus('Minecraft beendet (Code ' + code + ').', 'err');
   });
 
+  /* ---------- Promo-Strip (echte Inhalte, rotierend) ---------- */  const BASE_URL = 'https://nevedone.github.io/zwischen-schule-liebe-gaming/adminclient/';
+  const PROMOS = [
+    { badge: 'STORE', text: '<b>55 Cosmetics</b> in 6 Kollektionen \u2014 Capes, Wings, Auren & mehr', url: BASE_URL + 'store.html' },
+    { badge: 'COINS', text: '<b>Tagesbonus:</b> jeden Tag Coins verdienen \u2014 von 100 bis 500', url: BASE_URL + 'profile.html' },
+    { badge: 'IM SPIEL', text: '<b>Taste O</b> \u2014 FPS, Koordinaten & Fullbright direkt im Spiel', url: BASE_URL + 'download.html' }
+  ];
+  const promoStrip = document.getElementById('promo-strip');
+  const promoBadge = document.getElementById('promo-badge');
+  const promoText = document.getElementById('promo-text');
+  let promoIdx = 0;
+
+  function showPromo(i) {
+    promoText.style.opacity = '0';
+    setTimeout(() => {
+      promoBadge.textContent = PROMOS[i].badge;
+      promoText.innerHTML = PROMOS[i].text;
+      promoText.style.opacity = '1';
+    }, 250);
+  }
+  showPromo(0);
+  setInterval(() => { promoIdx = (promoIdx + 1) % PROMOS.length; showPromo(promoIdx); }, 6000);
+
+  promoStrip.addEventListener('click', (e) => {
+    e.preventDefault();
+    window.admin.openUrl(PROMOS[promoIdx].url);
+  });
+
   (async () => {
     renderCharacter('MHF_Steve');
     const s = await window.admin.getSession();

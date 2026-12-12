@@ -164,6 +164,14 @@ async function msAuthenticate(statusCb) {
   };
 }
 
+ipcMain.handle('open-url', async (_event, url) => {
+  if (typeof url === 'string' && /^https:\/\//.test(url)) {
+    await shell.openExternal(url);
+    return { ok: true };
+  }
+  return { ok: false };
+});
+
 ipcMain.handle('get-session', async () => {
   const s = await readSession();
   return s && s.type === 'msa' && s.uuid ? { name: s.name, uuid: s.uuid } : null;
