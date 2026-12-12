@@ -65,14 +65,12 @@
           <!-- Status + channels -->
           <div>
             <div class="glass reveal" style="padding:28px;--d:.08s">
-              <span class="eyebrow">Systemstatus</span>
-              <h3 style="font-size:20px;text-transform:uppercase;margin-bottom:20px">Alle Systeme <span class="accent" style="color:#7ee2a0">operativ</span></h3>
-              <div class="status-row"><span class="dot ok"></span><b>Launcher &amp; Downloads</b><span>Online</span></div>
-              <div class="status-row"><span class="dot ok"></span><b>Auth-Server</b><span>Online</span></div>
-              <div class="status-row"><span class="dot ok"></span><b>Cosmetics Store</b><span>Online</span></div>
-              <div class="status-row"><span class="dot ok"></span><b>Social Hub</b><span>Online</span></div>
-              <div class="status-row"><span class="dot ok"></span><b>API</b><span>Online</span></div>
-              <p style="font-size:12px;color:var(--muted-2);margin-top:14px">Letzter Vorfall: vor 23 Tagen · Dauer: 11 Minuten (Store-Kaufabwicklung).</p>
+              <span class="eyebrow">Wie der Launcher verbindet</span>
+              <h3 style="font-size:18px;text-transform:uppercase;margin-bottom:16px">Direkte Verbindungen <span class="accent">ohne Mittelmann</span></h3>
+              <div class="status-row"><span class="dot ok"></span><b>Microsoft / Mojang</b><span>Anmeldung</span></div>
+              <div class="status-row"><span class="dot ok"></span><b>Fabric Meta</b><span>Loader</span></div>
+              <div class="status-row"><span class="dot ok"></span><b>Modrinth</b><span>Fabric API</span></div>
+              <p style="font-size:12px;color:var(--muted-2);margin-top:14px">Der Launcher verbindet sich direkt mit den offiziellen Servern von Microsoft, Fabric und Modrinth. ADMINCLIENT betreibt keine eigenen Login-Server — deine Zugangsdaten gehen nur an Microsoft.</p>
             </div>
 
             <div style="margin-top:22px" class="reveal" >
@@ -86,11 +84,35 @@
               </div>
               <div class="channel-card">
                 <div class="feature-icon" style="width:44px;height:44px;margin:0"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.8 2.1c-.8.5-1.3 1-1.3 1.9M12 17h.01"/></svg></div>
-                <div><h4 style="font-size:15px">Wissensdatenbank</h4><p style="font-size:13px;color:var(--muted)">Über 80 Anleitungen in unserer <a href="faq.html" style="color:var(--red-bright)">FAQ</a>.</p></div>
+                <div><h4 style="font-size:15px">Wissensdatenbank</h4><p style="font-size:13px;color:var(--muted)">Alle Anleitungen in unserer <a href="faq.html" style="color:var(--red-bright)">FAQ</a>.</p></div>
               </div>
             </div>
           </div>
 
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MICROSOFT-LOGIN SETUP ============ -->
+    <section class="section" style="padding-top:20px">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Einmaliges Setup · kostenlos</span>
+          <h2 class="section-title">Microsoft-Login <span class="accent">einrichten</span></h2>
+          <p class="section-sub">Damit sich der Launcher mit deinem echten Minecraft-Account anmelden kann (Skin, Name, Online-Server wie Hypixel), braucht Microsoft einmalig eine App-Registrierung. Dauert ca. 5 Minuten, kostet nichts — ADMINCLIENT betreibt dabei keine Server, die deine Daten sehen.</p>
+        </div>
+
+        <div class="glass reveal" style="padding:36px;max-width:860px">
+          <ol style="margin:0;padding-left:22px;display:grid;gap:18px;color:var(--muted);font-size:14.5px;line-height:1.7">
+            <li><b style="color:var(--text)">portal.azure.com</b> öffnen und mit deinem Microsoft-Account anmelden (dem Account, der Minecraft gehört). Das ist kostenlos — es wird kein Abo erstellt.</li>
+            <li>Oben in der Suche <b style="color:var(--text)">„App-Registrierungen“</b> eintippen → öffnen → <b style="color:var(--text)">„Neue Registrierung“</b>.<br>Einstellungen: Name <b style="color:var(--text)">ADMINCLIENT Launcher</b> · Unterstützte Kontotypen: <b style="color:var(--text)">„Nur persönliche Microsoft-Konten“</b> · Redirect-URI: <b style="color:var(--text)">Web</b> mit <b style="color:var(--text)">http://localhost:8737/callback</b> → <b style="color:var(--text)">Registrieren</b>.</li>
+            <li>In deiner neuen App: links <b style="color:var(--text)">„Authentifizierung“</b> → ganz nach unten scrollen → bei <b style="color:var(--text)">„Standard-Clienttyp“</b> die Option <b style="color:var(--text)">„Als öffentlichen Client behandeln: Ja“</b> wählen → <b style="color:var(--text)">Speichern</b>.</li>
+            <li>Links <b style="color:var(--text)">„Übersicht“</b> → die <b style="color:var(--text)">„Anwendungs-ID (Client)“</b> kopieren (eine lange Zahl mit Bindestrichen).</li>
+            <li>Auf deinem PC: <b style="color:var(--text)">Win + R</b> drücken, <b style="color:var(--text)">%appdata%\.adminclient</b> eingeben, Enter. Ordner <b style="color:var(--text)">.adminclient</b> anlegen, falls er nicht existiert.</li>
+            <li>Dort eine neue Textdatei erstellen mit dem Namen <b style="color:var(--text)">msa-client-id.txt</b> (Achtung: nicht .txt.txt!) und nur die kopierte Client-ID einfügen. Speichern.</li>
+            <li>Launcher neu starten → <b style="color:var(--text)">„Mit Microsoft anmelden“</b> → Browser geht auf → anmelden → fertig! Dein echter Skin und Name erscheinen im Launcher, und Online-Server funktionieren.</li>
+          </ol>
+          <p style="font-size:12.5px;color:var(--muted-2);margin-top:22px;border-top:1px solid var(--line);padding-top:16px">Warum ist das nötig? Microsoft verlangt, dass sich jede App, die sich bei Minecraft anmelden will, einmal registriert. Große Clients nutzen dafür ihre eigene registrierte ID — für uns ist der kostenlose Eigen-Weg der ehrlichste.</p>
         </div>
       </div>
     </section>
