@@ -1,7 +1,8 @@
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, ipcMain, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const fsp = require('fs').promises;
+const http = require('http');
 const { Client, Authenticator } = require('minecraft-launcher-core');
 
 const LOADER_VERSION = '0.20.1';
@@ -24,6 +25,167 @@ function log(line) {
 function progress(payload) {
   send('launcher-progress', payload);
 }
+
+function dataDir() {
+  return path.join(app.getPath('appData'), '.adminclient');
+}
+
+function readClientId() {
+  const candidates = [
+    path.join(dataDir(), 'msa-client-id.txt'),
+    path.join(__dirname, 'msa-client-id.txt')
+  ];
+  for (const c of candidates) {
+    try {
+      const v = fs.readFileSync(c, 'utf8').trim();
+      if (v && /^[0-9a-fA-F][0-9a-fA-F-]{18,}$/.test(v)) return v;
+    } catch (e) { /* nicht vorhanden */ }
+  }
+  return null;
+}
+
+async function readSession() {
+  try {
+    return JSON.parse(await fsp.readFile(path.join(dataDir(), 'session.json'), 'utf8'));
+  } catch (e) {
+    return null;
+  }
+}
+
+async function writeSession(s) {
+  await fsp.mkdir(dataDir(), { recursive: true });
+  await fsp.writeFile(path.join(dataDir(), 'session.json'), JSON.stringify(s, null, 2), 'utf8');
+}
+
+async function msAuthenticate(statusCb) {
+  const clientId = readClientId();
+  if (!clientId) {
+    const err = new Error('MSA_SETUP');
+    err.code = 'MSA_SETUP';
+    throw err;
+  }
+  const port = 8737;
+  const redirectUri = 'http://localhost:' + port + '/callback';
+  const authUrl = 'https://login.microsoftonline.com/consumers/oauth2/v2.0/authorize'
+    + '?client_id=' + encodeURIComponent(clientId)
+    + '&response_type=code'
+    + '&redirect_uri=' + encodeURIComponent(redirectUri)
+    + '&scope=' + encodeURIComponent('XboxLive.signin offline_access')
+    + '&prompt=select_account';
+
+  statusCb('Verbinde mit Microsoft \u2014 der Browser \u00f6ffnet sich gleich ...');
+  const code = await new Promise((resolve, reject) => {
+    const server = http.createServer((req, res) => {
+      const u = new URL(req.url, 'http://localhost');
+      if (u.pathname !== '/callback') { res.writeHead(404); res.end(); return; }
+      const c = u.searchParams.get('code');
+      const errDesc = u.searchParams.get('error_description');
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end('<html><body style="background:#080808;color:#f2f2f2;font-family:Segoe UI,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0">'
+        + '<div style="text-align:center"><h2 style="color:#e50924;letter-spacing:2px">ADMINCLIENT</h2>'
+        + '<p>' + (c ? 'Angemeldet! Du kannst dieses Fenster schlie\u00dfen.' : 'Fehler: ' + (errDesc || 'unbekannt')) + '</p>'
+        + '</div></body></html>');
+      server.close();
+      if (c) resolve(c); else reject(new Error(errDesc || 'Anmeldung im Browser abgebrochen.'));
+    });
+    server.on('error', reject);
+    server.listen(port, '127.0.0.1', () => { shell.openExternal(authUrl); });
+    setTimeout(() => { try { server.close(); } catch (e) {} reject(new Error('Timeout: Anmeldung im Browser nicht abgeschlossen.')); }, 300000);
+  });
+
+  statusCb('Tausche Microsoft-Token ...');
+  const tokenRes = await fetch('https://login.microsoftonline.com/consumers/oauth2/v2.0/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      client_id: clientId,
+      code,
+      redirect_uri: redirectUri,
+      grant_type: 'authorization_code',
+      scope: 'XboxLive.signin offline_access'
+    })
+  });
+  if (!tokenRes.ok) throw new Error('Microsoft-Token fehlgeschlagen (HTTP ' + tokenRes.status + ').');
+  const tok = await tokenRes.json();
+
+  statusCb('Verbinde mit Xbox Live ...');
+  const xblRes = await fetch('https://user.auth.xboxlive.com/user/authenticate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify({
+      Properties: { AuthMethod: 'RPS', SiteName: 'user.auth.xboxlive.com', RpsTicket: 'd=' + tok.access_token },
+      RelyingParty: 'http://auth.xboxlive.com',
+      TokenType: 'JWT'
+    })
+  });
+  if (!xblRes.ok) throw new Error('Xbox Live fehlgeschlagen (HTTP ' + xblRes.status + ').');
+  const xbl = await xblRes.json();
+
+  statusCb('Pr\u00fcfe Xbox-Rechte ...');
+  const xstsRes = await fetch('https://xsts.auth.xboxlive.com/xsts/authorize', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify({
+      Properties: { SandboxId: 'RETAIL', UserTokens: [xbl.Token] },
+      RelyingParty: 'urn:minecraft:xyz',
+      TokenType: 'JWT'
+    })
+  });
+  if (!xstsRes.ok) {
+    throw new Error('Xbox-Anmeldung abgelehnt (HTTP ' + xstsRes.status + ') \u2014 hat dieser Account Minecraft?');
+  }
+  const xsts = await xstsRes.json();
+  if (!xsts.Token) throw new Error('Xbox-Anmeldung fehlgeschlagen.');
+  const uhs = xsts.DisplayClaims.xui[0].uhs;
+
+  statusCb('Verbinde mit Minecraft-Diensten ...');
+  const mcRes = await fetch('https://api.minecraftservices.com/authentication/login_with_xbox', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ identityToken: 'XBL3.0 x=' + uhs + ';' + xsts.Token })
+  });
+  if (!mcRes.ok) throw new Error('Minecraft-Anmeldung fehlgeschlagen (HTTP ' + mcRes.status + ').');
+  const mc = await mcRes.json();
+  if (!mc.access_token) throw new Error('Minecraft-Anmeldung fehlgeschlagen.');
+
+  const profRes = await fetch('https://api.minecraftservices.com/minecraft/profile', {
+    headers: { Authorization: 'Bearer ' + mc.access_token }
+  });
+  if (!profRes.ok) throw new Error('Kein Minecraft-Profil gefunden \u2014 geh\u00f6rt Minecraft zu diesem Account?');
+  const prof = await profRes.json();
+  if (!prof.id || !prof.name) throw new Error('Kein Minecraft-Profil gefunden.');
+
+  return {
+    type: 'msa',
+    name: prof.name,
+    uuid: prof.id,
+    accessToken: mc.access_token,
+    expiresAt: Date.now() + (mc.expires_in || 86400) * 1000
+  };
+}
+
+ipcMain.handle('get-session', async () => {
+  const s = await readSession();
+  return s && s.type === 'msa' && s.uuid ? { name: s.name, uuid: s.uuid } : null;
+});
+
+ipcMain.handle('ms-logout', async () => {
+  try { await fsp.unlink(path.join(dataDir(), 'session.json')); } catch (e) {}
+  return { ok: true };
+});
+
+ipcMain.handle('ms-login', async () => {
+  try {
+    const session = await msAuthenticate((msg) => send('launcher-log', msg));
+    await writeSession(session);
+    return { ok: true, profile: { name: session.name, uuid: session.uuid } };
+  } catch (err) {
+    if (err.code === 'MSA_SETUP') {
+      return { ok: false, setup: true, idPath: path.join(dataDir(), 'msa-client-id.txt') };
+    }
+    return { ok: false, error: (err && err.message) || String(err) };
+  }
+});
 
 function findJava() {
   const isWin = process.platform === 'win32';
@@ -159,15 +321,38 @@ async function ensureFabricApi(root, mcVersion) {
   log('Fabric-API installiert: ' + file.filename);
 }
 
-ipcMain.handle('launch', async (_event, name, mcVersion) => {
-  const clean = String(name || '').trim().replace(/[^A-Za-z0-9_]/g, '');
+ipcMain.handle('launch', async (_event, name, mcVersion, mode) => {
   const version = SUPPORTED_VERSIONS.includes(mcVersion) ? mcVersion : DEFAULT_VERSION;
-  if (!clean || clean.length < 3) {
-    return { ok: false, error: 'Bitte einen Spielernamen mit mindestens 3 Buchstaben eingeben.' };
-  }
   if (launching) {
     return { ok: false, error: 'Minecraft wird bereits gestartet.' };
   }
+
+  let auth;
+  let playerName;
+  if (mode === 'msa') {
+    const s = await readSession();
+    if (!s || s.type !== 'msa' || !s.uuid) {
+      return { ok: false, error: 'Bitte zuerst mit Microsoft anmelden.' };
+    }
+    playerName = s.name;
+    auth = {
+      access_token: s.accessToken,
+      clientToken: s.uuid,
+      uuid: s.uuid,
+      name: s.name,
+      user: { id: s.uuid },
+      meta: { type: 'msa' }
+    };
+    log('Angemeldet als ' + s.name + ' (Microsoft-Konto).');
+  } else {
+    const clean = String(name || '').trim().replace(/[^A-Za-z0-9_]/g, '');
+    if (!clean || clean.length < 3) {
+      return { ok: false, error: 'Bitte einen Spielernamen mit mindestens 3 Buchstaben eingeben.' };
+    }
+    playerName = clean;
+    auth = Authenticator.getAuth(clean);
+  }
+
   launching = true;
   progress({ percent: 0 });
 
@@ -202,7 +387,7 @@ ipcMain.handle('launch', async (_event, name, mcVersion) => {
     const javaPath = findJava();
     log('Starte Minecraft ' + version + ' mit ' + customId + ' ...');
     launcher.launch({
-      authorization: Authenticator.getAuth(clean),
+      authorization: auth,
       root,
       version: {
         number: version,
