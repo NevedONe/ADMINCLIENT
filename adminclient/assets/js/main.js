@@ -503,7 +503,7 @@
     });
     $$("[data-download]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        toast("Download gestartet: ADMINCLIENT Setup v2.4.1 (" + btn.dataset.download + ")", "spark");
+        toast("Download gestartet: ADMINCLIENT Setup v1.0.0 (" + btn.dataset.download + ")", "spark");
       });
     });
     $$("[data-toast]").forEach((btn) => {
