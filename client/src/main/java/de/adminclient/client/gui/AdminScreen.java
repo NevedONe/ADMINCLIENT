@@ -51,12 +51,13 @@ public class AdminScreen extends Screen {
             return AdminClient.CONFIG.fullbright;
         });
 
-        addDrawableChild(ButtonWidget.builder(Text.literal("Cosmetics - kommen mit dem naechsten Update"),
+        ButtonWidget cosmeticsButton = ButtonWidget.builder(Text.literal("Cosmetics - kommen mit dem naechsten Update"),
                         (b) -> {
                         })
                 .dimensions(cx - 150, top + 120, 300, 20)
-                .active(false)
-                .build());
+                .build();
+        cosmeticsButton.active = false;
+        addDrawableChild(cosmeticsButton);
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Fertig"), (b) -> close())
                 .dimensions(cx - 150, top + 172, 300, 20)
