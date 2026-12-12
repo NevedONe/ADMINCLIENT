@@ -2,7 +2,7 @@ package de.adminclient.client.gui;
 
 import de.adminclient.AdminClient;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -92,22 +92,17 @@ public class AdminScreen extends Screen {
     }
 
     @Override
-    public boolean isPauseScreen() {
-        return false;
-    }
-
-    @Override
-    public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
-        super.renderBackground(context, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        super.extractRenderState(graphics, mouseX, mouseY, delta);
         int cx = centerX();
 
-        context.fill(panelLeft, top, panelRight, top + 204, PANEL);
-        context.fill(panelLeft, top, panelRight, top + 2, RED);
-        context.fill(panelLeft, top + 2, panelLeft + 1, top + 204, LINE);
-        context.fill(panelRight - 1, top + 2, panelRight, top + 204, LINE);
-        context.fill(panelLeft, top + 203, panelRight, top + 204, DARK_RED);
+        graphics.fill(panelLeft, top, panelRight, top + 204, PANEL);
+        graphics.fill(panelLeft, top, panelRight, top + 2, RED);
+        graphics.fill(panelLeft, top + 2, panelLeft + 1, top + 204, LINE);
+        graphics.fill(panelRight - 1, top + 2, panelRight, top + 204, LINE);
+        graphics.fill(panelLeft, top + 203, panelRight, top + 204, DARK_RED);
 
-        context.drawCenteredString(this.font, this.title, cx, top + 12, RED);
-        context.drawCenteredString(this.font, Component.literal("PLAY DIFFERENT."), cx, top + 24, MUTED);
+        graphics.centeredText(this.font, this.title.getString(), cx, top + 12, RED);
+        graphics.centeredText(this.font, "PLAY DIFFERENT.", cx, top + 24, MUTED);
     }
 }

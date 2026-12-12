@@ -5,7 +5,8 @@ const fsp = require('fs').promises;
 const { Client, Authenticator } = require('minecraft-launcher-core');
 
 const LOADER_VERSION = '0.20.1';
-const SUPPORTED_VERSIONS = ['26.4', '26.3', '26.2', '26.1.2', '26.1'];
+const SUPPORTED_VERSIONS = ['26.3', '26.2', '26.1.2', '26.1'];
+const DEFAULT_VERSION = '26.2';
 
 let win = null;
 let launching = false;
@@ -160,7 +161,7 @@ async function ensureFabricApi(root, mcVersion) {
 
 ipcMain.handle('launch', async (_event, name, mcVersion) => {
   const clean = String(name || '').trim().replace(/[^A-Za-z0-9_]/g, '');
-  const version = SUPPORTED_VERSIONS.includes(mcVersion) ? mcVersion : SUPPORTED_VERSIONS[0];
+  const version = SUPPORTED_VERSIONS.includes(mcVersion) ? mcVersion : DEFAULT_VERSION;
   if (!clean || clean.length < 3) {
     return { ok: false, error: 'Bitte einen Spielernamen mit mindestens 3 Buchstaben eingeben.' };
   }
