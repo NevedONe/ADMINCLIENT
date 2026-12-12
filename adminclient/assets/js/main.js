@@ -341,7 +341,7 @@
     const behindCats = ["capes", "animated-capes", "wings", "auras"];
     let behind = null, front = [];
     behindCats.forEach((c) => { if (eq[c]) behind = AC_COSMETICS.find((i) => i.id === eq[c]) || behind; });
-    ["particles", "nametags", "titles", "effects", "auras"].forEach((c) => {
+    ["hats", "particles", "nametags", "titles", "effects", "auras"].forEach((c) => {
       if (eq[c]) { const it = AC_COSMETICS.find((i) => i.id === eq[c]); if (it) front.push(it); }
     });
     stage.innerHTML = acCharacterSVG(behind, front);
@@ -357,7 +357,7 @@
   function initTeasers() {
     const teaser = $("#teaser-products");
     if (teaser) {
-      const picks = ["wings-phoenix", "acape-pulse", "title-admin", "fx-voidrift", "aura-goldenhalo", "cape-voidweaver"];
+      const picks = ["hats-golden-crown", "wings-phoenix", "acape-pulse", "title-admin", "fx-voidrift", "aura-goldenhalo", "cape-voidweaver"];
       teaser.innerHTML = picks.map((id) => productCard(AC_COSMETICS.find((i) => i.id === id))).join("");
       teaser.addEventListener("click", (e) => {
         const btn = e.target.closest("[data-action]");
@@ -444,7 +444,7 @@
     $("#dash-rarity").textContent = owned.some((i) => i.rarity === "mythic") ? "Mythic" : owned.some((i) => i.rarity === "legendary") ? "Legendary" : "Epic";
 
     const eq = DB.equipped;
-    const slotOrder = ["capes", "wings", "auras", "particles", "nametags", "titles"];
+    const slotOrder = ["hats", "capes", "wings", "auras", "particles", "nametags", "titles"];
     $("#dash-equipped").innerHTML = slotOrder.map((cat) => {
       const it = eq[cat] ? AC_COSMETICS.find((i) => i.id === eq[cat]) : null;
       return it

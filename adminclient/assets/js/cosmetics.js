@@ -1,5 +1,5 @@
 /* ============================================================
-   ADMINCLIENT — Cosmetics data + Minecraft-style pixel artwork
+   ADMINCLIENT — Cosmetics data + Minecraft-style item pixel art
    ============================================================ */
 
 const AC_COLLECTIONS = {
@@ -10,6 +10,8 @@ const AC_COLLECTIONS = {
   "blood":     { name: "BLOOD COLLECTION", bg: "linear-gradient(140deg,#1c0407,#0b0a0a)", glow: "rgba(196,15,36,.4)", c1: "#ff2d3f", c2: "#c40f24", c3: "#5c000d" },
   "inferno":   { name: "INFERNO COLLECTION", bg: "linear-gradient(140deg,#1f0a02,#0b0908)", glow: "rgba(255,90,31,.4)", c1: "#ffb020", c2: "#ff5a1f", c3: "#7a1f00" }
 };
+
+const GOLD = { hi: "#ffdd87", mid: "#ffb020", lo: "#8a5a00" };
 
 const AC_RARITIES = {
   common:    { name: "Common",    color: "#9aa0a6", glow: "rgba(154,160,166,.5)" },
@@ -24,6 +26,7 @@ const AC_CATEGORIES = [
   { id: "capes",          name: "Capes" },
   { id: "animated-capes", name: "Animated Capes" },
   { id: "wings",          name: "Wings" },
+  { id: "hats",           name: "Hats" },
   { id: "auras",          name: "Auras" },
   { id: "particles",      name: "Particles" },
   { id: "emotes",         name: "Emotes" },
@@ -47,6 +50,12 @@ const AC_COSMETICS = [
   { id: "wings-royal",        name: "Royal Wings",       cat: "wings",          coll: "royal",     rarity: "legendary", price: 4000 },
   { id: "wings-ashen",        name: "Ashen Wings",       cat: "wings",          coll: "shadow",    rarity: "rare",      price: 1500 },
   { id: "wings-phoenix",      name: "Phoenix Wings",     cat: "wings",          coll: "inferno",   rarity: "legendary", price: 4400 },
+  { id: "hats-golden-crown",  name: "Golden Crown",      cat: "hats",           coll: "royal",     rarity: "legendary", price: 4200 },
+  { id: "hats-royal-crown",   name: "Royal Crown",       cat: "hats",           coll: "blood",     rarity: "epic",      price: 2600 },
+  { id: "hats-top-hat",       name: "Top Hat",           cat: "hats",           coll: "shadow",    rarity: "rare",      price: 1500 },
+  { id: "hats-witch-hat",     name: "Witch Hat",         cat: "hats",           coll: "void",      rarity: "epic",      price: 2400 },
+  { id: "hats-devil-horns",   name: "Devil Horns",       cat: "hats",           coll: "inferno",   rarity: "rare",      price: 1800 },
+  { id: "hats-headphones",    name: "Headphones",        cat: "hats",           coll: "admin-red", rarity: "rare",      price: 1400 },
   { id: "aura-crimson",       name: "Crimson Aura",      cat: "auras",          coll: "admin-red", rarity: "rare",      price: 1400 },
   { id: "aura-void",          name: "Void Aura",         cat: "auras",          coll: "void",      rarity: "epic",      price: 2200 },
   { id: "aura-goldenhalo",    name: "Golden Halo",       cat: "auras",          coll: "royal",     rarity: "legendary", price: 3400 },
@@ -74,112 +83,287 @@ const AC_COSMETICS = [
   { id: "title-bloodchamp",   name: "Blood Champion",    cat: "titles",         coll: "blood",     rarity: "legendary", price: 3800 }
 ];
 
-/* ---------- Minecraft-style pixel artwork (static, 20x13 grid) ---------- */
+/* ---------- Pixel item artwork: each cosmetic = real item ---------- */
+/* Grid: 20 x 13 cells, 6px each. acArt returns [[x,y,w,h,color], ...] */
+
+function acArt(item) {
+  const c = AC_COLLECTIONS[item.coll] || AC_COLLECTIONS["admin-red"];
+  const B = "#0a0a0b";
+  const R = [];
+  const px = (x, y, w, h, col) => R.push([x, y, w, h, col]);
+
+  const cape = (o = {}) => {
+    px(6, 1, 8, 11, c.c2);
+    px(6, 1, 8, 1, c.c1);
+    px(13, 1, 1, 11, c.c3);
+    px(9, 2, 1, 9, c.c3);
+    px(6, 11, 2, 1, c.c3); px(9, 11, 2, 1, c.c3); px(12, 11, 2, 1, c.c3);
+    px(9, 1, 2, 1, GOLD.mid);
+    if (o.wave) {
+      [6, 8, 10, 12].forEach((x, i) => px(x, 12, 1, 1, i % 2 ? c.c3 : c.c1));
+      [7, 9, 11].forEach((x) => px(x, 2, 1, 1, c.c1));
+    } else {
+      [6, 8, 10, 12].forEach((x) => px(x, 12, 1, 1, c.c3));
+    }
+    if (o.emblem === "A") [[1,0],[2,0],[3,0],[0,1],[3,1],[0,2],[1,2],[2,2],[3,2],[0,3],[3,3],[0,4],[3,4]]
+      .forEach(([dx, dy]) => px(8 + dx, 4 + dy, 1, 1, B));
+    if (o.emblem === "cross") [[2,0],[0,1],[1,1],[2,1],[3,1],[2,2]]
+      .forEach(([dx, dy]) => px(8 + dx, 4 + dy, 1, 1, c.c1));
+    if (o.emblem === "diamond") { px(10, 4, 1, 1, c.c1); px(9, 5, 1, 1, c.c1); px(11, 5, 1, 1, c.c1); px(10, 6, 1, 1, c.c1); px(10, 5, 1, 1, B); }
+    if (o.emblem === "flame") { px(10, 4, 1, 1, c.c1); px(9, 5, 1, 1, c.c1); px(10, 5, 1, 1, c.c2); px(11, 5, 1, 1, c.c1); px(10, 6, 1, 1, c.c3); }
+    if (o.emblem === "crown") { px(8, 5, 1, 2, GOLD.mid); px(10, 4, 1, 3, GOLD.mid); px(12, 5, 1, 2, GOLD.mid); px(8, 7, 5, 1, GOLD.hi); }
+    return R;
+  };
+
+  const wings = () => {
+    [[8, 2, 10], [6, 4, 8], [4, 6, 6], [2, 8, 4]].forEach(([x, y, len]) => {
+      px(x, y, 1, len, c.c2);
+      px(x, y, 1, 2, c.c1);
+      px(x, y + len - 1, 1, 1, c.c3);
+      px(19 - x, y, 1, len, c.c2);
+      px(19 - x, y, 1, 2, c.c1);
+      px(19 - x, y + len - 1, 1, 1, c.c3);
+    });
+    px(9, 5, 2, 6, c.c3);
+    px(9, 5, 2, 1, c.c1);
+    return R;
+  };
+
+  const ring = (rx, ry, opts = {}) => {
+    for (let y = 0; y < 13; y++) {
+      for (let x = 0; x < 20; x++) {
+        const e = Math.pow((x + 0.5 - 10) / rx, 2) + Math.pow((y + 0.5 - 6.5) / ry, 2);
+        if (e >= 0.72 && e <= 1.28) px(x, y, 1, 1, y + 0.5 < 6.5 ? (opts.hi || c.c1) : (opts.mid || c.c2));
+        else if (opts.inner && e <= 0.35) px(x, y, 1, 1, opts.inner);
+      }
+    }
+    return R;
+  };
+
+  const halo = () => {
+    for (let y = 0; y < 13; y++) {
+      for (let x = 0; x < 20; x++) {
+        const e = Math.pow((x + 0.5 - 10) / 6.2, 2) + Math.pow((y + 0.5 - 6) / 2.6, 2);
+        if (e >= 0.7 && e <= 1.3) px(x, y, 1, 1, y + 0.5 < 6 ? GOLD.hi : GOLD.mid);
+      }
+    }
+    px(3, 3, 1, 1, "#ffffff");
+    px(16, 8, 1, 1, GOLD.hi);
+    return R;
+  };
+
+  const crown = (gem, band) => {
+    px(6, 8, 8, 2, band || GOLD.mid);
+    px(6, 9, 8, 1, band ? c.c3 : GOLD.lo);
+    px(6, 4, 1, 4, GOLD.mid); px(6, 4, 1, 1, GOLD.hi);
+    px(9, 2, 2, 6, GOLD.mid); px(9, 2, 2, 1, GOLD.hi);
+    px(13, 4, 1, 4, GOLD.mid); px(13, 4, 1, 1, GOLD.hi);
+    px(7, 7, 2, 1, GOLD.mid); px(11, 7, 2, 1, GOLD.mid);
+    px(7, 8, 1, 1, gem); px(12, 8, 1, 1, gem);
+    return R;
+  };
+
+  const player = (pose) => {
+    px(8, 2, 4, 3, c.c1);
+    px(9, 3, 1, 1, B); px(11, 3, 1, 1, B);
+    px(8, 5, 4, 4, c.c2);
+    px(8, 9, 1, 3, c.c3); px(11, 9, 1, 3, c.c3);
+    if (pose === "victory") {
+      px(6, 2, 1, 3, c.c2); px(13, 2, 1, 3, c.c2);
+      px(3, 1, 1, 1, c.c1); px(16, 2, 1, 1, c.c1);
+    }
+    if (pose === "wave") {
+      px(6, 5, 1, 3, c.c2);
+      px(12, 4, 1, 1, c.c2); px(13, 3, 1, 2, c.c2); px(14, 2, 1, 1, c.c1);
+    }
+    if (pose === "bow") {
+      px(6, 5, 1, 3, c.c2); px(12, 5, 2, 1, c.c2);
+      px(14, 2, 1, 1, c.c1); px(15, 3, 1, 4, c.c1); px(14, 7, 1, 1, c.c1);
+      px(14, 4, 1, 1, B);
+    }
+    if (pose === "roar") {
+      px(6, 4, 1, 2, c.c2); px(13, 4, 1, 2, c.c2);
+      px(4, 2, 1, 1, c.c1); px(3, 5, 1, 1, c.c2); px(16, 3, 1, 1, c.c1); px(15, 7, 1, 1, c.c2); px(5, 8, 1, 1, c.c1);
+    }
+    return R;
+  };
+
+  const star = (x, y, main, hi) => {
+    px(x + 1, y, 1, 1, hi);
+    px(x, y + 1, 3, 1, main);
+    px(x + 1, y + 2, 1, 1, main);
+  };
+
+  switch (item.id) {
+    /* ---- Capes ---- */
+    case "cape-admin-order":  return cape({ emblem: "A" });
+    case "cape-crimson":      return cape({ emblem: "cross" });
+    case "cape-royal":        return cape({ emblem: "crown" });
+    case "cape-shadow":       return cape({});
+    case "cape-voidweaver":   return cape({ emblem: "diamond" });
+    case "cape-ember":        return cape({ emblem: "flame" });
+    case "acape-pulse":       return cape({ emblem: "A", wave: true });
+    case "acape-voiddrift":   return cape({ emblem: "diamond", wave: true });
+    case "acape-infernoflow": return cape({ emblem: "flame", wave: true });
+
+    /* ---- Wings ---- */
+    case "wings-bloodwing":
+    case "wings-voidseraph":
+    case "wings-royal":
+    case "wings-ashen":
+    case "wings-phoenix":     return wings();
+
+    /* ---- Hats ---- */
+    case "hats-golden-crown": return crown("#e50924");
+    case "hats-royal-crown":  return crown(GOLD.hi, c.c2);
+    case "hats-top-hat":
+      px(7, 2, 6, 1, "#26262b");
+      px(7, 3, 6, 5, "#17171a");
+      px(7, 4, 1, 4, "#26262b");
+      px(7, 8, 6, 1, "#e50924");
+      px(9, 8, 2, 1, GOLD.mid);
+      px(4, 8, 1, 1, "#17171a"); px(15, 8, 1, 1, "#17171a");
+      px(5, 9, 10, 1, "#17171a");
+      px(5, 10, 10, 1, "#0a0a0b");
+      return R;
+    case "hats-witch-hat":
+      px(10, 2, 1, 1, "#b57bff");
+      px(10, 3, 2, 1, "#8b45ff");
+      px(9, 4, 3, 1, "#8b45ff");
+      px(9, 5, 4, 1, "#8b45ff");
+      px(8, 6, 5, 1, "#8b45ff");
+      px(7, 7, 6, 1, "#8b45ff");
+      px(9, 2, 1, 1, "#b57bff"); px(9, 4, 1, 1, "#b57bff"); px(8, 6, 1, 1, "#b57bff"); px(7, 7, 1, 1, "#b57bff");
+      px(7, 8, 6, 1, GOLD.mid);
+      px(9, 8, 1, 1, GOLD.hi);
+      px(4, 9, 12, 1, "#5b2bb0");
+      px(5, 10, 10, 1, "#3d1c7a");
+      return R;
+    case "hats-devil-horns":
+      px(7, 8, 1, 2, c.c3);
+      px(6, 6, 1, 3, c.c2);
+      px(5, 4, 1, 3, c.c2);
+      px(5, 4, 1, 1, c.c1);
+      px(12, 8, 1, 2, c.c3);
+      px(13, 6, 1, 3, c.c2);
+      px(14, 4, 1, 3, c.c2);
+      px(14, 4, 1, 1, c.c1);
+      px(8, 10, 4, 1, c.c3);
+      return R;
+    case "hats-headphones":
+      px(8, 1, 4, 1, "#26262b");
+      px(7, 2, 1, 3, "#26262b");
+      px(12, 2, 1, 3, "#26262b");
+      px(5, 5, 3, 5, "#0a0a0b");
+      px(12, 5, 3, 5, "#0a0a0b");
+      px(7, 6, 1, 3, "#e50924");
+      px(12, 6, 1, 3, "#e50924");
+      px(5, 6, 1, 3, "#26262b");
+      px(14, 6, 1, 3, "#26262b");
+      return R;
+
+    /* ---- Auras ---- */
+    case "aura-goldenhalo": return halo();
+    case "aura-crimson":    return ring(5.6, 3.6, { inner: c.c1 });
+    case "aura-void":       return ring(5.8, 3.8, { inner: c.c1 });
+    case "aura-phantom":    return ring(5.4, 3.4, {});
+    case "aura-hellfire":   return ring(5.8, 3.8, { inner: c.c1 });
+
+    /* ---- Particles ---- */
+    case "part-crimsonsparks":
+      star(3, 2, c.c2, "#ffffff"); star(13, 3, c.c2, c.c1);
+      star(6, 7, c.c1, "#ffffff"); star(14, 8, c.c2, c.c1);
+      star(9, 10, c.c1, "#ffffff");
+      return R;
+    case "part-embertrail":
+      [[4, 5], [8, 2], [12, 6], [16, 3], [6, 9], [14, 9]].forEach(([x, y]) => {
+        px(x, y, 1, 1, c.c1); px(x, y + 1, 1, 1, c.c2); px(x, y + 2, 1, 1, c.c3);
+      });
+      return R;
+    case "part-voidspecks":
+      [[3, 2], [7, 5], [12, 3], [16, 7], [5, 9], [10, 8], [14, 11], [8, 11]].forEach(([x, y], i) => {
+        px(x, y, i % 3 === 0 ? 2 : 1, i % 3 === 0 ? 2 : 1, i % 2 ? c.c1 : c.c2);
+      });
+      return R;
+    case "part-royaldust":
+      star(3, 3, GOLD.mid, GOLD.hi); star(13, 2, GOLD.mid, GOLD.hi);
+      star(6, 8, GOLD.hi, "#ffffff"); star(15, 8, GOLD.mid, GOLD.hi);
+      star(10, 5, GOLD.hi, "#ffffff");
+      return R;
+
+    /* ---- Emotes ---- */
+    case "emote-victory":     return player("victory");
+    case "emote-shadowbow":   return player("bow");
+    case "emote-royalwave":   return player("wave");
+    case "emote-infernoroar": return player("roar");
+
+    /* ---- Effects ---- */
+    case "fx-crimsonslash":
+      for (let i = 0; i < 8; i++) { px(3 + i, 10 - i, 1, 1, c.c3); px(4 + i, 10 - i, 1, 1, c.c2); px(5 + i, 10 - i, 1, 1, c.c1); }
+      px(13, 2, 1, 1, "#ffffff");
+      return R;
+    case "fx-voidrift":
+      px(9, 2, 2, 9, "#150525");
+      px(8, 3, 1, 7, c.c2); px(11, 3, 1, 7, c.c2);
+      px(9, 1, 2, 1, c.c1); px(9, 11, 2, 1, c.c1);
+      px(9, 6, 1, 1, c.c1);
+      return R;
+    case "fx-emberburst":
+      px(9, 6, 2, 2, c.c1);
+      px(9, 2, 2, 3, c.c2); px(9, 9, 2, 3, c.c2);
+      px(4, 6, 3, 2, c.c2); px(13, 6, 3, 2, c.c2);
+      px(5, 3, 1, 1, c.c1); px(14, 3, 1, 1, c.c1);
+      px(5, 10, 1, 1, c.c1); px(14, 10, 1, 1, c.c1);
+      return R;
+    case "fx-royalflair":
+      px(9, 5, 2, 2, GOLD.hi);
+      [[4, 2], [8, 1], [13, 2], [16, 5], [3, 7], [6, 10], [12, 11], [16, 9], [10, 3]].forEach(([x, y], i) => {
+        px(x, y, 1, 1, i % 2 ? GOLD.hi : GOLD.mid);
+      });
+      return R;
+
+    /* ---- Nametags ---- */
+    case "tag-admin":
+    case "tag-void":
+    case "tag-royal":
+    case "tag-blood":
+      px(2, 4, 16, 5, c.c2);
+      px(3, 5, 14, 3, B);
+      return R;
+
+    /* ---- Titles ---- */
+    case "title-admin":
+    case "title-voidborn":
+    case "title-shadowwalker":
+    case "title-bloodchamp":
+      px(2, 4, 16, 5, c.c2);
+      px(2, 4, 16, 1, c.c1);
+      px(2, 8, 16, 1, c.c3);
+      px(0, 5, 2, 3, c.c3);
+      px(18, 5, 2, 3, c.c3);
+      return R;
+
+    default:
+      return cape({});
+  }
+}
+
+/* ---------- Render helpers ---------- */
+
+function rectsToSVG(rects, transform = "") {
+  const body = rects.map(([x, y, w, h, col]) =>
+    `<rect x="${x * 6}" y="${y * 6}" width="${w * 6}" height="${h * 6}" fill="${col}"/>`).join("");
+  return transform ? `<g transform="${transform}">${body}</g>` : body;
+}
 
 function acCosmeticSVG(item) {
-  const coll = AC_COLLECTIONS[item.coll] || AC_COLLECTIONS["admin-red"];
-  const B = "#0a0a0b";
-  const px = (x, y, w = 1, h = 1, fill) =>
-    `<rect x="${x * 6}" y="${y * 6}" width="${w * 6}" height="${h * 6}" fill="${fill}"/>`;
-
-  let art = "";
-
-  switch (item.cat) {
-    case "capes":
-    case "animated-capes": {
-      art += px(5, 1, 10, 11, coll.c2);
-      art += px(5, 1, 10, 1, coll.c1);
-      art += px(5, 1, 1, 11, coll.c1);
-      art += px(14, 1, 1, 11, coll.c3);
-      art += px(5, 11, 10, 1, coll.c3);
-      const emblem = [
-        [1,0],[2,0],[3,0],[4,0],
-        [0,1],[5,1],
-        [0,2],[5,2],
-        [0,3],[1,3],[2,3],[3,3],[4,3],[5,3],
-        [0,4],[5,4],
-        [0,5],[5,5]
-      ];
-      emblem.forEach(([dx, dy]) => art += px(7 + dx, 4 + dy, 1, 1, B));
-      if (item.cat === "animated-capes") {
-        [6, 8, 10, 12].forEach((x, i) => art += px(x, 12, 1, 1, i % 2 ? coll.c3 : coll.c1));
-        [7, 9, 11].forEach((x) => art += px(x, 2, 1, 1, coll.c1));
-      } else {
-        [6, 8, 10, 12].forEach((x) => art += px(x, 12, 1, 1, coll.c3));
-      }
-      break;
-    }
-    case "wings": {
-      const cols = [[8,2,10],[7,3,8],[6,4,7],[5,5,6],[4,6,5],[3,8,3]];
-      cols.forEach(([x, y, h]) => {
-        art += px(x, y, 1, h, coll.c2);
-        art += px(x, y, 1, 1, coll.c1);
-        art += px(x, y + h - 1, 1, 1, coll.c3);
-        art += px(19 - x, y, 1, h, coll.c2);
-        art += px(19 - x, y, 1, 1, coll.c1);
-        art += px(19 - x, y + h - 1, 1, 1, coll.c3);
-      });
-      art += px(9, 5, 2, 6, coll.c3);
-      art += px(9, 5, 2, 1, coll.c1);
-      break;
-    }
-    case "auras": {
-      for (let y = 0; y < 13; y++) {
-        for (let x = 0; x < 20; x++) {
-          const d = Math.hypot(x + 0.5 - 10, y + 0.5 - 6.5);
-          if (d >= 3.7 && d <= 4.8) art += px(x, y, 1, 1, coll.c2);
-          else if (d >= 1.7 && d <= 2.8) art += px(x, y, 1, 1, coll.c1);
-          else if (d < 0.9) art += px(x, y, 1, 1, coll.c1);
-        }
-      }
-      break;
-    }
-    case "particles": {
-      const pts = [[3,2,1],[6,5,2],[9,1,1],[13,3,1],[16,6,2],[4,9,1],[8,11,1],[12,9,1],[15,11,1],[7,7,1]];
-      pts.forEach(([x, y, s], i) => {
-        art += px(x, y, s, s, i % 2 ? coll.c1 : coll.c2);
-      });
-      break;
-    }
-    case "emotes": {
-      art += px(8, 2, 4, 3, coll.c2);
-      art += px(9, 3, 1, 1, B);
-      art += px(11, 3, 1, 1, B);
-      art += px(8, 5, 4, 4, coll.c1);
-      art += px(6, 5, 1, 3, coll.c2);
-      art += px(13, 4, 1, 1, coll.c2);
-      art += px(14, 3, 1, 1, coll.c2);
-      art += px(15, 2, 1, 1, coll.c2);
-      art += px(8, 9, 1, 3, coll.c3);
-      art += px(11, 9, 1, 3, coll.c3);
-      art += px(3, 4, 1, 1, coll.c1);
-      art += px(17, 7, 1, 1, coll.c1);
-      break;
-    }
-    case "nametags": {
-      art += px(2, 4, 16, 5, coll.c2);
-      art += px(3, 5, 14, 3, B);
-      art += `<text x="60" y="43.5" text-anchor="middle" font-family="Chakra Petch, sans-serif" font-weight="700" font-size="10" letter-spacing="1.5" fill="#ffffff">${item.name.toUpperCase().slice(0, 14)}</text>`;
-      break;
-    }
-    case "effects": {
-      art += px(9, 6, 2, 2, coll.c1);
-      [[9,1,1],[16,3,2],[16,9,1],[10,12,2],[2,10,1],[2,3,2]].forEach(([x, y, s], i) => {
-        art += px(x, y, s, s, i % 2 ? coll.c1 : coll.c2);
-      });
-      break;
-    }
-    case "titles": {
-      art += px(2, 4, 16, 5, coll.c2);
-      art += px(2, 4, 16, 1, coll.c1);
-      art += px(2, 8, 16, 1, coll.c3);
-      art += px(0, 5, 2, 3, coll.c3);
-      art += px(18, 5, 2, 3, coll.c3);
-      art += `<text x="60" y="44" text-anchor="middle" font-family="Chakra Petch, sans-serif" font-weight="700" font-size="10" letter-spacing="1" fill="#0c0c0d">${item.name.toUpperCase().slice(0, 14)}</text>`;
-      break;
-    }
+  let art = rectsToSVG(acArt(item));
+  if (item.cat === "nametags") {
+    art += `<text x="60" y="43.5" text-anchor="middle" font-family="Chakra Petch, sans-serif" font-weight="700" font-size="10" letter-spacing="1.5" fill="#ffffff">${item.name.toUpperCase().slice(0, 14)}</text>`;
   }
-
+  if (item.cat === "titles") {
+    art += `<text x="60" y="44" text-anchor="middle" font-family="Chakra Petch, sans-serif" font-weight="700" font-size="10" letter-spacing="1" fill="#0c0c0d">${item.name.toUpperCase().slice(0, 14)}</text>`;
+  }
   return `<svg class="cosmetic-svg" viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${item.name}" style="image-rendering:pixelated">${art}</svg>`;
 }
 
@@ -225,9 +409,12 @@ function acCharacterSVG(behindItem, frontItems = []) {
 
   const front = frontItems.map((it) => {
     const coll = AC_COLLECTIONS[it.coll];
+    if (it.cat === "hats") {
+      return rectsToSVG(acArt(it), "translate(49 6) scale(0.52)");
+    }
     if (it.cat === "particles") {
       let dots = "";
-      const pts = [[30,40],[128,52],[44,120],[118,110],[70,10],[96,170],[40,170],[124,150]];
+      const pts = [[30, 40], [128, 52], [44, 120], [118, 110], [70, 10], [96, 170], [40, 170], [124, 150]];
       pts.forEach((p, i) => {
         dots += `<rect x="${p[0]}" y="${p[1]}" width="6" height="6" fill="${i % 2 ? coll.c1 : coll.c2}"/>`;
       });
@@ -244,7 +431,7 @@ function acCharacterSVG(behindItem, frontItems = []) {
     }
     if (it.cat === "effects") {
       let orbit = "";
-      [[80,26],[146,96],[80,166],[14,96]].forEach((p) => {
+      [[80, 26], [146, 96], [80, 166], [14, 96]].forEach((p) => {
         orbit += `<rect x="${p[0]}" y="${p[1]}" width="9" height="9" fill="${coll.c1}"/>`;
       });
       return orbit;
