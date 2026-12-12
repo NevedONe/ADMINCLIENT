@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Download – ADMINCLIENT</title>
-  <meta name="description" content="Lade ADMINCLIENT v1.0.0 herunter – die echte Fabric-Mod für Minecraft Java Edition 1.21.1. Windows, Mac und Linux.">
+  <meta name="description" content="Lade den ADMINCLIENT Launcher v1.0.0 herunter – startet Minecraft 26.4 automatisch mit Fabric und dem ADMINCLIENT-Mod. Oder hole die Mod direkt als .jar.">
   <link rel="icon" type="image/svg+xml" href="assets/img/app-icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,11 +20,11 @@
       <div class="container">
         <nav class="breadcrumbs" aria-label="Brotkrumen"><a href="index.html">Home</a><span class="sep">/</span><span>Download</span></nav>
         <h1>Download</h1>
-        <p class="section-sub">ADMINCLIENT v1.0.0 — die echte Client-Mod für Minecraft Java Edition 1.21.1. Kostenlos, für Windows, Mac und Linux.</p>
+        <p class="section-sub">ADMINCLIENT v1.0.0 — als eigener Launcher für Windows oder als Fabric-Mod für Minecraft 26.4. Kostenlos, ohne Abo.</p>
         <div class="hero-cta" style="margin-top:34px">
-          <a class="btn btn-primary btn-lg" href="../downloads/ADMINCLIENT.jar" download>
+          <a class="btn btn-primary btn-lg" href="../downloads/ADMINCLIENT-Launcher.exe" download>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>
-            ADMINCLIENT v1.0.0 herunterladen
+            Launcher für Windows herunterladen
           </a>
           <a class="btn btn-ghost btn-lg" href="updates.html">Changelog ansehen</a>
         </div>
@@ -34,12 +34,57 @@
     <section class="section" style="padding-top:30px">
       <div class="container">
 
+        <div class="glass reveal" style="padding:36px;border:1px solid rgba(229,9,36,.45);box-shadow:0 0 40px rgba(229,9,36,.12)">
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+            <div class="feature-icon"><svg viewBox="0 0 64 64" fill="none" stroke-width="2"><path d="M32 3.5 56.5 13 58.5 36.5 32 60.5 5.5 36.5 7.5 13Z" stroke="#e50924"/></svg></div>
+            <div>
+              <h3 style="margin:0">ADMINCLIENT LAUNCHER <span class="badge" style="margin-left:8px">Empfohlen</span></h3>
+              <p class="meta" style="margin:4px 0 0">Windows 10/11 · Minecraft 26.4 · Fabric Loader 0.20.1 · Mods automatisch installiert</p>
+            </div>
+          </div>
+          <ul style="margin:22px 0 0;padding:0;list-style:none;display:grid;gap:12px">
+            <li style="display:flex;gap:10px;align-items:center"><svg viewBox="0 0 24 24" fill="none" stroke="#e50924" stroke-width="2.5" style="width:18px;height:18px"><path d="M4 12.5 10 18 20 6"/></svg>App öffnen, Namen eingeben, <b>SPIELEN</b> — mehr nicht</li>
+            <li style="display:flex;gap:10px;align-items:center"><svg viewBox="0 0 24 24" fill="none" stroke="#e50924" stroke-width="2.5" style="width:18px;height:18px"><path d="M4 12.5 10 18 20 6"/></svg>Version umschaltbar: <b>26.4</b> (neueste), 26.3, 26.2, 26.1.2, 26.1</li>
+            <li style="display:flex;gap:10px;align-items:center"><svg viewBox="0 0 24 24" fill="none" stroke="#e50924" stroke-width="2.5" style="width:18px;height:18px"><path d="M4 12.5 10 18 20 6"/></svg>Lädt Minecraft, Fabric + passende Fabric API automatisch runter</li>
+            <li style="display:flex;gap:10px;align-items:center"><svg viewBox="0 0 24 24" fill="none" stroke="#e50924" stroke-width="2.5" style="width:18px;height:18px"><path d="M4 12.5 10 18 20 6"/></svg>ADMINCLIENT-Mod wird automatisch installiert (Taste O = Menü)</li>
+            <li style="display:flex;gap:10px;align-items:center"><svg viewBox="0 0 24 24" fill="none" stroke="#e50924" stroke-width="2.5" style="width:18px;height:18px"><path d="M4 12.5 10 18 20 6"/></svg>Eigener Spiel-Ordner — dein normales Minecraft bleibt unberührt</li>
+          </ul>
+          <div style="margin-top:26px;display:flex;gap:12px;flex-wrap:wrap">
+            <a class="btn btn-primary" href="../downloads/ADMINCLIENT-Launcher.exe" download>ADMINCLIENT-Launcher.exe herunterladen</a>
+          </div>
+          <p class="meta" style="margin:14px 0 0">Mac &amp; Linux: kommen mit einem der nächsten Updates.</p>
+        </div>
+
+        <div class="feature-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:26px">
+          <div class="glass reveal" style="padding:28px">
+            <span class="badge" style="margin-bottom:14px;display:inline-block">Schritt 1</span>
+            <h4 style="font-size:17px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Öffnen &amp; erlauben</h4>
+            <p style="font-size:14px;color:var(--muted)">Die .exe doppelklicken. Windows zeigt beim ersten Start einen <b>SmartScreen-Hinweis</b> (der Launcher ist nicht signiert): <b>Weitere Informationen</b> → <b>Trotzdem ausführen</b>. Das ist normal und einmalig.</p>
+          </div>
+          <div class="glass reveal" style="padding:28px;--d:.08s">
+            <span class="badge" style="margin-bottom:14px;display:inline-block">Schritt 2</span>
+            <h4 style="font-size:17px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Namen &amp; Version wählen</h4>
+            <p style="font-size:14px;color:var(--muted)">Spielernamen eingeben und die Minecraft-Version wählen (26.4 ist empfohlen). Aktuell läuft der Launcher mit <b>Offline-Profil</b> — Microsoft-Login kommt mit dem nächsten Update.</p>
+          </div>
+          <div class="glass reveal" style="padding:28px;--d:.16s">
+            <span class="badge" style="margin-bottom:14px;display:inline-block">Schritt 3</span>
+            <h4 style="font-size:17px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">SPIELEN drücken</h4>
+            <p style="font-size:14px;color:var(--muted)">Beim ersten Start lädt der Launcher Minecraft + Fabric + Mods runter — das dauert <b>ein paar Minuten</b>, der Balken zeigt den Fortschritt. Danach startet Minecraft automatisch. Im Spiel: <b>Taste O</b>.</p>
+          </div>
+        </div>
+
+        <div class="section-head reveal" style="margin-top:80px">
+          <span class="eyebrow">Alternative</span>
+          <h2 class="section-title">Manuelle Installation <span class="accent">(.jar)</span></h2>
+          <p class="section-sub">Du hast schon Fabric installiert und willst nur die Mod? Dann ist das dein Weg.</p>
+        </div>
+
         <div class="glass reveal" style="padding:36px">
           <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
             <div class="feature-icon"><svg viewBox="0 0 64 64" fill="none" stroke-width="2"><path d="M32 3.5 56.5 13 58.5 36.5 32 60.5 5.5 36.5 7.5 13Z" stroke="#e50924"/></svg></div>
             <div>
               <h3 style="margin:0">adminclient-1.0.0.jar</h3>
-              <p class="meta" style="margin:4px 0 0">Fabric-Mod · Minecraft 1.21.1 · läuft auf Windows, Mac &amp; Linux</p>
+              <p class="meta" style="margin:4px 0 0">Fabric-Mod · Minecraft 26.4 (auch 26.3, 26.2, 26.1) · läuft auf Windows, Mac &amp; Linux</p>
             </div>
           </div>
           <ul style="margin:22px 0 0;padding:0;list-style:none;display:grid;gap:12px">
@@ -50,22 +95,22 @@
             <li style="display:flex;gap:10px;align-items:center"><svg viewBox="0 0 24 24" fill="none" stroke="#e50924" stroke-width="2.5" style="width:18px;height:18px"><path d="M4 12.5 10 18 20 6"/></svg>Cosmetics im Spiel, Profile &amp; HUD Editor — kommen mit den nächsten Updates</li>
           </ul>
           <div style="margin-top:26px;display:flex;gap:12px;flex-wrap:wrap">
-            <a class="btn btn-primary" href="../downloads/ADMINCLIENT.jar" download>Herunterladen</a>
+            <a class="btn btn-primary" href="../downloads/ADMINCLIENT.jar" download>ADMINCLIENT.jar herunterladen</a>
             <a class="btn btn-ghost" href="https://github.com/NevedONe/zwischen-schule-liebe-gaming/releases/latest" target="_blank" rel="noopener">GitHub Release ansehen</a>
             <a class="btn btn-ghost" href="https://github.com/NevedONe/zwischen-schule-liebe-gaming/tree/main/client" target="_blank" rel="noopener">Source-Code ansehen</a>
           </div>
         </div>
 
         <div class="req-strip reveal" style="margin-top:26px">
-          <div><b>Minecraft</b><span>Java Edition 1.21.1</span></div>
-          <div><b>Fabric Loader</b><span>0.16 oder neuer (Anleitung unten)</span></div>
-          <div><b>Fabric API</b><span>Kostenlose Mod — Anleitung unten</span></div>
+          <div><b>Minecraft</b><span>Java Edition 26.4 (oder 26.3 / 26.2 / 26.1)</span></div>
+          <div><b>Fabric Loader</b><span>0.20.1 oder neuer (Anleitung unten)</span></div>
+          <div><b>Fabric API</b><span>0.169.3+26.4 (kostenlos, Anleitung unten)</span></div>
           <div><b>Lizenz</b><span>Kostenlos · kein Abo</span></div>
         </div>
 
         <div class="section-head reveal" style="margin-top:80px">
           <span class="eyebrow">Installation</span>
-          <h2 class="section-title">In <span class="accent">3 Schritten</span> startklar</h2>
+          <h2 class="section-title">Manuell in <span class="accent">3 Schritten</span> startklar</h2>
         </div>
         <div class="feature-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
           <div class="glass reveal" style="padding:28px">
@@ -76,7 +121,7 @@
           <div class="glass reveal" style="padding:28px;--d:.08s">
             <span class="badge" style="margin-bottom:14px;display:inline-block">Schritt 2</span>
             <h4 style="font-size:17px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Beide .jar in den mods-Ordner</h4>
-            <p style="font-size:14px;color:var(--muted)">Lade <b>ADMINCLIENT</b> (oben) und <a href="https://modrinth.com/mod/fabric-api" target="_blank" rel="noopener" style="color:var(--red)">Fabric API</a> als .jar und lege <b>beide Dateien</b> in den mods-Ordner: <b>Windows:</b> %appdata%\.minecraft\mods · <b>Mac:</b> ~/Library/Application&nbsp;Support/minecraft/mods · <b>Linux:</b> ~/.minecraft/mods</p>
+            <p style="font-size:14px;color:var(--muted)">Lade <b>ADMINCLIENT</b> (oben) und <a href="https://modrinth.com/mod/fabric-api" target="_blank" rel="noopener" style="color:var(--red)">Fabric API</a> für deine Minecraft-Version als .jar und lege <b>beide Dateien</b> in den mods-Ordner: <b>Windows:</b> %appdata%\.minecraft\mods · <b>Mac:</b> ~/Library/Application&nbsp;Support/minecraft/mods · <b>Linux:</b> ~/.minecraft/mods</p>
           </div>
           <div class="glass reveal" style="padding:28px;--d:.16s">
             <span class="badge" style="margin-bottom:14px;display:inline-block">Schritt 3</span>
@@ -86,7 +131,7 @@
         </div>
 
         <div class="glass reveal" style="padding:26px;margin-top:30px;border-left:3px solid #e50924">
-          <p style="margin:0;font-size:14px;color:var(--muted)"><b style="color:var(--text)">Hinweis:</b> ADMINCLIENT ist eine Fabric-Mod für Minecraft 1.21.1. Der eigene Launcher und mehr Features (Cosmetics im Spiel, Profile, HUD Editor) kommen mit kommenden Updates — ehrlich, Schritt für Schritt.</p>
+          <p style="margin:0;font-size:14px;color:var(--muted)"><b style="color:var(--text)">Hinweis:</b> ADMINCLIENT ist eine Fabric-Mod für Minecraft 26.4. Der Launcher läuft aktuell mit Offline-Profil (kein Microsoft-Login) und ist nicht signiert — deshalb der SmartScreen-Hinweis. Microsoft-Anmeldung, Cosmetics im Spiel, Mac &amp; Linux kommen mit kommenden Updates. Ehrlich, Schritt für Schritt.</p>
         </div>
 
       </div>

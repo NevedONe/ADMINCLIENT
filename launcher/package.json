@@ -1,0 +1,45 @@
+{
+  "name": "adminclient-launcher",
+  "productName": "ADMINCLIENT Launcher",
+  "version": "1.0.0",
+  "description": "ADMINCLIENT Launcher - PLAY DIFFERENT. Startet Minecraft 26.4 mit Fabric und dem ADMINCLIENT-Mod.",
+  "main": "main.js",
+  "author": "NevedONe",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "dependencies": {
+    "minecraft-launcher-core": "^3.18.2"
+  },
+  "devDependencies": {
+    "electron": "^31.3.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "de.adminclient.launcher",
+    "productName": "ADMINCLIENT Launcher",
+    "compression": "maximum",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "resources/mods/*",
+      "icon.png"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "icon.png",
+      "artifactName": "ADMINCLIENT-Launcher-${version}.${ext}"
+    }
+  }
+}

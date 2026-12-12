@@ -1,11 +1,11 @@
 package de.adminclient.client.gui;
 
 import de.adminclient.AdminClient;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.text.Text;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 
 public class AdminScreen extends Screen {
     private static final int RED = 0xFFe50924;
@@ -14,16 +14,16 @@ public class AdminScreen extends Screen {
     private static final int LINE = 0x66e50924;
     private static final int MUTED = 0xFF9a9a9a;
 
-    private ButtonWidget fpsButton;
-    private ButtonWidget coordsButton;
-    private ButtonWidget fullbrightButton;
+    private Button fpsButton;
+    private Button coordsButton;
+    private Button fullbrightButton;
 
     private int top;
     private int panelLeft;
     private int panelRight;
 
     public AdminScreen() {
-        super(Text.literal("ADMINCLIENT"));
+        super(Component.literal("ADMINCLIENT"));
     }
 
     private int centerX() {
@@ -47,57 +47,57 @@ public class AdminScreen extends Screen {
         });
         fullbrightButton = addToggle(AdminClient.CONFIG.fullbright, "Fullbright", top + 86, () -> {
             AdminClient.CONFIG.fullbright = !AdminClient.CONFIG.fullbright;
-            applyFullbright(this.client, AdminClient.CONFIG.fullbright);
+            applyFullbright(this.minecraft, AdminClient.CONFIG.fullbright);
             return AdminClient.CONFIG.fullbright;
         });
 
-        ButtonWidget cosmeticsButton = ButtonWidget.builder(Text.literal("Cosmetics - kommen mit dem naechsten Update"),
+        Button cosmeticsButton = Button.builder(Component.literal("Cosmetics - kommen mit dem naechsten Update"),
                         (b) -> {
                         })
-                .dimensions(cx - 150, top + 120, 300, 20)
+                .bounds(cx - 150, top + 120, 300, 20)
                 .build();
         cosmeticsButton.active = false;
-        addDrawableChild(cosmeticsButton);
+        addRenderableWidget(cosmeticsButton);
 
-        addDrawableChild(ButtonWidget.builder(Text.literal("Fertig"), (b) -> close())
-                .dimensions(cx - 150, top + 172, 300, 20)
+        addRenderableWidget(Button.builder(Component.literal("Fertig"), (b) -> onClose())
+                .bounds(cx - 150, top + 172, 300, 20)
                 .build());
     }
 
-    private ButtonWidget addToggle(boolean initial, String name, int y, java.util.function.BooleanSupplier flip) {
-        ButtonWidget button = ButtonWidget.builder(toggleLabel(name, initial), (b) -> {
+    private Button addToggle(boolean initial, String name, int y, java.util.function.BooleanSupplier flip) {
+        Button button = Button.builder(toggleLabel(name, initial), (b) -> {
             boolean now = flip.getAsBoolean();
             b.setMessage(toggleLabel(name, now));
             AdminClient.CONFIG.save();
-        }).dimensions(centerX() - 150, y, 300, 20).build();
-        addDrawableChild(button);
+        }).bounds(centerX() - 150, y, 300, 20).build();
+        addRenderableWidget(button);
         return button;
     }
 
-    private static Text toggleLabel(String name, boolean on) {
-        return Text.literal(name + ": " + (on ? "AN" : "AUS"));
+    private static Component toggleLabel(String name, boolean on) {
+        return Component.literal(name + ": " + (on ? "AN" : "AUS"));
     }
 
-    static void applyFullbright(MinecraftClient client, boolean on) {
+    static void applyFullbright(Minecraft client, boolean on) {
         if (client == null || client.options == null) {
             return;
         }
-        client.options.getGamma().setValue(on ? 16.0 : 1.0);
+        client.options.gamma().set(on ? 16.0 : 1.0);
     }
 
     @Override
-    public void close() {
+    public void onClose() {
         AdminClient.CONFIG.save();
-        super.close();
+        super.onClose();
     }
 
     @Override
-    public boolean shouldPause() {
+    public boolean isPauseScreen() {
         return false;
     }
 
     @Override
-    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
         super.renderBackground(context, mouseX, mouseY, delta);
         int cx = centerX();
 
@@ -107,7 +107,7 @@ public class AdminScreen extends Screen {
         context.fill(panelRight - 1, top + 2, panelRight, top + 204, LINE);
         context.fill(panelLeft, top + 203, panelRight, top + 204, DARK_RED);
 
-        context.drawCenteredTextWithShadow(this.textRenderer, this.title, cx, top + 12, RED);
-        context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("PLAY DIFFERENT."), cx, top + 24, MUTED);
+        context.drawCenteredString(this.font, this.title, cx, top + 12, RED);
+        context.drawCenteredString(this.font, Component.literal("PLAY DIFFERENT."), cx, top + 24, MUTED);
     }
 }
