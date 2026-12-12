@@ -138,8 +138,9 @@
   /* ---------- Hero particles ---------- */
   function initParticles() {
     const canvas = $("#particle-canvas");
-    if (!canvas) return;
+    if (!canvas || !canvas.getContext) return;
     const ctx = canvas.getContext("2d");
+    if (!ctx) return;
     let w, h, particles = [];
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -287,7 +288,7 @@
       initReveal();
     }
 
-    $$(".filter-option input", "#store-filters").forEach((inp) => {
+    $$("#store-filters .filter-option input").forEach((inp) => {
       inp.addEventListener("change", () => {
         const set = { cat: state.cats, rarity: state.rarities, coll: state.colls }[inp.dataset.type];
         inp.checked ? set.add(inp.value) : set.delete(inp.value);
@@ -297,7 +298,7 @@
     $("#store-search-input")?.addEventListener("input", (e) => { state.q = e.target.value.trim().toLowerCase(); apply(); });
     $("#store-sort")?.addEventListener("change", (e) => { state.sort = e.target.value; apply(); });
     $("#clear-filters")?.addEventListener("click", () => {
-      $$(".filter-option input", "#store-filters").forEach((i) => { i.checked = false; });
+      $$("#store-filters .filter-option input").forEach((i) => { i.checked = false; });
       state.cats.clear(); state.rarities.clear(); state.colls.clear(); state.q = "";
       if ($("#store-search-input")) $("#store-search-input").value = "";
       apply();
