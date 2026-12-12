@@ -2,24 +2,25 @@
   const playBtn = document.getElementById('play');
   const nameInput = document.getElementById('playername');
   const versionSelect = document.getElementById('mcversion');
-  const consoleEl = document.getElementById('console');
+  const statusLine = document.getElementById('status-line');
   const progressWrap = document.getElementById('progress-wrap');
   const progressFill = document.getElementById('progress-fill');
   const progressText = document.getElementById('progress-text');
+  const charImg = document.getElementById('char-img');
+  const charName = document.getElementById('char-name');
+  const msBtn = document.getElementById('ms-login');
+  const msHint = document.getElementById('ms-hint');
+  const msStatus = document.getElementById('ms-status');
 
-  let lineCount = 0;
+  const MS_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="10" r="2.2"/><path d="M5.2 18c.6-2.4 2-3.6 3.8-3.6s3.2 1.2 3.8 3.6"/><path d="M15.5 9.5h4M15.5 13h4"/></svg>';
+  const OK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12.5 10 18 20 6"/></svg>';
 
-  function addLine(text, cls) {
-    const div = document.createElement('div');
-    div.className = 'line' + (cls ? ' ' + cls : '');
-    div.textContent = text;
-    consoleEl.appendChild(div);
-    lineCount++;
-    while (lineCount > 250 && consoleEl.firstChild) {
-      consoleEl.removeChild(consoleEl.firstChild);
-      lineCount--;
-    }
-    consoleEl.scrollTop = consoleEl.scrollHeight;
+  let session = null;
+  let launched = false;
+
+  function setStatus(text, cls) {
+    statusLine.textContent = text || '';
+    statusLine.className = 'status-line' + (cls ? ' ' + cls : '');
   }
 
   function setProgress(percent) {
@@ -35,34 +36,100 @@
     progressText.textContent = '0%';
   }
 
+  function renderCharacter(idOrName) {
+    const key = String(idOrName || '').trim();
+    charImg.src = 'https://mc-heads.net/body/' + encodeURIComponent(key || 'MHF_Steve');
+  }
+
+  function applySession(s) {
+    session = s;
+    if (s) {
+      charName.textContent = s.name;
+      renderCharacter(s.uuid || s.name);
+      msHint.textContent = 'Angemeldet als ' + s.name + ' \u2014 Microsoft-Konto aktiv.';
+      msBtn.innerHTML = OK_ICON + ' ANGEMELDET \u2014 ABMELDEN';
+    } else {
+      charName.textContent = nameInput.value.trim() || 'Spieler';
+      renderCharacter(nameInput.value.trim());
+      msHint.textContent = 'Mit deinem echten Minecraft-Account \u2014 Skin, Name und Server-Access wie im Original.';
+      msBtn.innerHTML = MS_ICON + ' Mit Microsoft anmelden';
+    }
+  }
+
+  msBtn.addEventListener('click', async () => {
+    if (session) {
+      await window.admin.msLogout();
+      applySession(null);
+      setStatus('Abgemeldet.', 'ok');
+      return;
+    }
+    msBtn.disabled = true;
+    msStatus.hidden = false;
+    msStatus.className = 'ms-status';
+    msStatus.textContent = 'Verbinde mit Microsoft ...';
+    try {
+      const res = await window.admin.msLogin();
+      if (res && res.ok) {
+        msStatus.className = 'ms-status ok';
+        msStatus.textContent = 'Angemeldet als ' + res.profile.name + '!';
+        applySession(res.profile);
+        setStatus('Microsoft-Konto verbunden. Bereit zum Spielen!', 'ok');
+      } else if (res && res.setup) {
+        msStatus.className = 'ms-status';
+        msStatus.textContent = 'Einmaliges Setup n\u00f6tig: Erstelle die Datei ' + res.idPath
+          + ' und f\u00fcge deine Microsoft-App-Client-ID ein (kostenlose Anleitung im Website-Support).';
+        setStatus('Microsoft-Login: Setup n\u00f6tig.', 'err');
+      } else {
+        msStatus.className = 'ms-status';
+        msStatus.textContent = (res && res.error) || 'Anmeldung fehlgeschlagen.';
+        setStatus('Microsoft-Login fehlgeschlagen.', 'err');
+      }
+    } catch (err) {
+      msStatus.className = 'ms-status';
+      msStatus.textContent = (err && err.message) || String(err);
+      setStatus('Microsoft-Login fehlgeschlagen.', 'err');
+    }
+    msBtn.disabled = false;
+  });
+
+  let nameDebounce = null;
+  nameInput.addEventListener('input', () => {
+    if (session) return;
+    charName.textContent = nameInput.value.trim() || 'Spieler';
+    clearTimeout(nameDebounce);
+    nameDebounce = setTimeout(() => renderCharacter(nameInput.value.trim()), 700);
+  });
+
   playBtn.addEventListener('click', async () => {
-    const name = nameInput.value.trim();
-    if (name.length < 3) {
-      addLine('[Fehler] Bitte einen Spielernamen mit mindestens 3 Buchstaben eingeben.', 'err');
+    if (launched) return;
+    const mode = session ? 'msa' : 'offline';
+    if (!session && nameInput.value.trim().length < 3) {
+      setStatus('Bitte einen Spielernamen mit mindestens 3 Buchstaben eingeben.', 'err');
       nameInput.focus();
       return;
     }
+    launched = true;
     playBtn.disabled = true;
     playBtn.textContent = 'STARTET ...';
     setProgress(0);
-    addLine('[Launcher] Starte Minecraft ' + versionSelect.value + ' als "' + name + '" ...');
-
+    setStatus('Verbinde mit Minecraft-Diensten ...');
     try {
-      const res = await window.admin.launch(name, versionSelect.value);
+      const res = await window.admin.launch(session ? null : nameInput.value.trim(), versionSelect.value, mode);
       if (res && res.ok) {
-        addLine('[Launcher] Minecraft wird gestartet - dieses Fenster kann offen bleiben.', 'ok');
+        setStatus('Minecraft startet \u2014 dieses Fenster kann offen bleiben.', 'ok');
       } else {
-        addLine('[Fehler] ' + ((res && res.error) || 'Unbekannter Fehler.'), 'err');
+        setStatus((res && res.error) || 'Unbekannter Fehler.', 'err');
         playBtn.disabled = false;
         playBtn.textContent = 'SPIELEN';
         resetProgress();
       }
     } catch (err) {
-      addLine('[Fehler] ' + (err && err.message ? err.message : err), 'err');
+      setStatus((err && err.message) || String(err), 'err');
       playBtn.disabled = false;
       playBtn.textContent = 'SPIELEN';
       resetProgress();
     }
+    launched = false;
   });
 
   nameInput.addEventListener('keydown', (e) => {
@@ -70,27 +137,36 @@
   });
 
   window.admin.onLog((line) => {
-    if (/error|fehler|exception|failed/i.test(line)) {
-      addLine(line, 'err');
-    } else if (/installiert|bereit|fertig|gestartet/i.test(line)) {
-      addLine(line, 'ok');
-    } else {
-      addLine(line);
+    const text = String(line).replace(/^\[[^\]]+\]\s*/, '');
+    if (/angemeldet|installiert|bereit|fertig|gestartet/i.test(line)) {
+      setStatus(text, 'ok');
+    } else if (/error|fehler|exception|failed/i.test(line)) {
+      setStatus(text, 'err');
+    } else if (/^(Verbinde|Lade|Tausche|Pr\u00fcfe|Starte)/.test(text)) {
+      setStatus(text);
     }
   });
 
   window.admin.onProgress((p) => {
-    if (p && typeof p.percent === 'number') setProgress(p.percent);
+    if (p && typeof p.percent === 'number') {
+      setProgress(p.percent);
+      if (!statusLine.className.includes('err')) {
+        setStatus('Lade Minecraft-Dateien ... ' + Math.round(p.percent) + '%');
+      }
+    }
   });
 
   window.admin.onExit((code) => {
     playBtn.disabled = false;
     playBtn.textContent = 'SPIELEN';
     resetProgress();
-    if (code === 0) {
-      addLine('[Launcher] Minecraft wurde geschlossen. Bis zum nächsten Mal!', 'ok');
-    } else if (code !== -1) {
-      addLine('[Launcher] Minecraft beendet (Code ' + code + ').', 'err');
-    }
+    if (code === 0) setStatus('Minecraft wurde geschlossen. Bis zum n\u00e4chsten Mal!', 'ok');
+    else if (code !== -1) setStatus('Minecraft beendet (Code ' + code + ').', 'err');
   });
+
+  (async () => {
+    renderCharacter('MHF_Steve');
+    const s = await window.admin.getSession();
+    if (s) applySession(s);
+  })();
 })();
