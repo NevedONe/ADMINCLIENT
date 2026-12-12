@@ -67,7 +67,7 @@
               </div>
               <div class="perk">
                 <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
-                <div><h4>Tägliche Coin-Boni</h4><p>Logge dich daily ein und sammle Coins für den Cosmetics Store.</p></div>
+                <div><h4>Tägliche Coin-Boni</h4><p>Jeden Tag in Folge mehr: von 100 bis 500 Coins pro Tag durch deinen Login-Streak – ganz ohne echtes Geld.</p></div>
               </div>
               <div class="perk">
                 <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/></svg></div>
@@ -98,7 +98,7 @@
                 <span class="badge gold" id="dash-rarity">Epic</span>
               </div>
               <div style="margin-top:22px;display:grid;gap:10px">
-                <a class="btn btn-ghost btn-sm btn-block" href="store.html">Coins aufladen</a>
+                <a class="btn btn-ghost btn-sm btn-block" href="store.html">Coins verdienen &amp; ausgeben</a>
                 <button class="btn btn-ghost btn-sm btn-block" id="logout-btn">Ausloggen</button>
               </div>
             </div>
@@ -117,8 +117,10 @@
             <div class="stat-cards">
               <div class="stat-card reveal"><b id="dash-coins">0</b><span>Coins</span></div>
               <div class="stat-card reveal" style="--d:.05s"><b id="dash-owned-count">0</b><span>Cosmetics im Inventar</span></div>
-              <div class="stat-card reveal" style="--d:.1s"><b>7</b><span>Tage Login-Streak</span></div>
+              <div class="stat-card reveal" style="--d:.1s"><b id="dash-streak">0</b><span>Tage Streak</span></div>
             </div>
+
+            <div class="glass reveal" id="daily-bonus-card" style="padding:26px;margin-top:22px;--d:.15s"></div>
 
             <div class="dash-section">
               <h3>Ausgewählte Cosmetics</h3>
