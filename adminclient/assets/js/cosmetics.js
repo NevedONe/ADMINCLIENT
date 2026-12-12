@@ -219,27 +219,69 @@ function acVoxelModel(item) {
   };
 
   const goggles = () => {
-    put(0, 3, 1, STEEL);
+    box(0, 3, 0, 7, 3, 1, DARK1);
+    put(0, 2, 1, STEEL);
     box(1, 3, 1, 6, 3, 1, STEEL);
-    put(7, 3, 1, STEEL);
+    put(7, 2, 1, STEEL);
     box(1, 1, 1, 2, 2, 2, DARK1);
     box(5, 1, 1, 6, 2, 2, DARK1);
     put(1, 2, 2, "#e50924");
     put(2, 2, 2, "#e50924");
     put(5, 2, 2, "#e50924");
     put(6, 2, 2, "#e50924");
+    put(1, 1, 2, "#ff8a96");
+    put(5, 1, 2, "#ff8a96");
   };
 
   const vikingHelm = () => {
     box(1, 0, 1, 6, 1, 4, STEEL);
     box(2, 2, 2, 5, 2, 3, STEEL);
     box(3, 3, 2, 4, 3, 3, STEEL);
+    box(3, 1, 4, 4, 2, 4, acShade(STEEL, .18));
     put(0, 2, 2, BONE);
     put(0, 3, 2, BONE);
     put(0, 4, 1, BONE);
     put(7, 2, 2, BONE);
     put(7, 3, 2, BONE);
     put(7, 4, 1, BONE);
+  };
+
+  const angelWings = () => {
+    const colH = [[0, 2], [1, 3], [2, 5], [5, 5], [6, 3], [7, 2]];
+    for (const [x, h] of colH) {
+      for (let y = 0; y < h; y++) put(x, y, 0, BONE);
+      put(x, h - 1, 0, GOLD_M);
+      put(x, 0, 0, acShade(BONE, -.3));
+      for (let y = 0; y < h - 1; y++) put(x, y, 1, "#cfc6b4");
+    }
+    for (let y = 0; y <= 6; y++) { put(3, y, 0, BONE); put(4, y, 0, BONE); put(3, y, 1, "#cfc6b4"); put(4, y, 1, "#cfc6b4"); }
+    put(3, 6, 0, GOLD_M); put(4, 6, 0, GOLD_M);
+  };
+
+  const dragonWings = () => {
+    const colH = [[0, 2], [1, 3], [2, 5], [5, 5], [6, 3], [7, 2]];
+    for (const [x, h] of colH) {
+      for (let y = 0; y < h; y++) put(x, y, 0, DARK1);
+      put(x, h - 1, 0, c.c2);
+      put(x, 0, 0, c.c3);
+      for (let y = 0; y < h - 1; y++) put(x, y, 1, acShade(c.c3, -.2));
+      put(x, h, 0, c.c1);
+    }
+    for (let y = 0; y <= 6; y++) { put(3, y, 0, c.c2); put(4, y, 0, c.c2); put(3, y, 1, DARK1); put(4, y, 1, DARK1); }
+    put(3, 7, 0, c.c1); put(4, 7, 0, c.c1);
+  };
+
+  const heartTrail = () => {
+    const heart = (bx, by, bz, col) => {
+      put(bx, by + 2, bz, col);
+      put(bx + 2, by + 2, bz, col);
+      box(bx, by + 1, bz, bx + 2, by + 1, bz, col);
+      put(bx + 1, by, bz, col);
+    };
+    heart(1, 2, 3, c.c1);
+    heart(5, 4, 1, c.c2);
+    heart(3, 0, 0, c.c3);
+    heart(6, 1, 4, c.c1);
   };
 
   const auraRing = () => {
@@ -318,8 +360,8 @@ function acVoxelModel(item) {
     case "wings-royal":
     case "wings-ashen":
     case "wings-phoenix":     wings(); break;
-    case "wings-angel":
-    case "wings-dragon":      wings(); break;
+    case "wings-angel":       angelWings(); break;
+    case "wings-dragon":      dragonWings(); break;
 
     case "hats-golden-crown": crown(GOLD_M, GOLD_M, "#e50924", GOLD_L); break;
     case "hats-royal-crown":  crown(c.c2, GOLD_M, GOLD_L, GOLD_M); break;
@@ -340,7 +382,7 @@ function acVoxelModel(item) {
     case "part-voidspecks":    particleField([[1, 3, 2, 1, c.c2], [4, 1, 4, 2, c.c1], [6, 4, 1, 1, c.c2], [2, 5, 0, 1, c.c1], [6, 0, 3, 1, c.c1], [4, 4, 3, 1, c.c2]]); break;
     case "part-crimsonsparks": particleField([[2, 2, 2, 2, c.c1], [6, 3, 1, 1, c.c2], [1, 5, 3, 1, c.c1], [5, 5, 4, 2, c.c2], [7, 1, 3, 1, c.c1], [3, 0, 0, 1, c.c2]]); break;
     case "part-royaldust":     particleField([[2, 2, 2, 2, GOLD_M], [6, 4, 1, 1, GOLD_L], [1, 5, 3, 1, GOLD_M], [5, 0, 3, 2, GOLD_L], [7, 2, 4, 1, GOLD_M], [3, 4, 0, 1, GOLD_L]]); break;
-    case "part-hearttrail":    particleField([[2, 1, 2, 1, c.c1], [3, 1, 2, 1, c.c1], [5, 3, 1, 1, c.c2], [6, 3, 1, 1, c.c2], [1, 4, 3, 1, c.c3], [4, 5, 0, 1, c.c1], [6, 1, 4, 1, c.c2], [3, 3, 4, 1, c.c2]]); break;
+    case "part-hearttrail":    heartTrail(); break;
 
     case "emote-victory":     player("victory"); break;
     case "emote-shadowbow":   player("bow"); break;

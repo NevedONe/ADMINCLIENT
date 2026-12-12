@@ -187,7 +187,7 @@
     $$(".hero-mods .switch").forEach((sw) => {
       sw.addEventListener("click", () => {
         sw.classList.toggle("on");
-        sw.closest(".mod-row")?.classList.toggle("enabled");
+        sw.closest(".mod-tile")?.classList.toggle("enabled");
       });
     });
   }
@@ -206,7 +206,17 @@
       });
     });
     $$(".client-panel .switch", stage).forEach((sw) => {
-      sw.addEventListener("click", () => sw.classList.toggle("on"));
+      sw.addEventListener("click", () => {
+        sw.classList.toggle("on");
+        sw.closest(".mod-row")?.classList.toggle("enabled");
+        const view = sw.closest(".client-view");
+        const head = view?.querySelector("h4");
+        if (head && head.textContent.includes("aktiv")) {
+          const rows = [...view.querySelectorAll(".mod-row")];
+          const on = rows.filter((r) => r.querySelector(".switch.on")).length;
+          head.textContent = `Mods — ${on} von ${rows.length} aktiv`;
+        }
+      });
     });
     const bars = $$(".client-view.active .bar i, .client-panel .bar i", stage);
     setTimeout(() => bars.forEach((b) => { b.style.width = b.dataset.w || "70%"; }), 300);
@@ -399,11 +409,15 @@
     if (collGrid) {
       const counts = {};
       AC_COSMETICS.forEach((i) => { counts[i.coll] = (counts[i.coll] || 0) + 1; });
-      collGrid.innerHTML = Object.entries(AC_COLLECTIONS).map(([id, c]) => `
+      collGrid.innerHTML = Object.entries(AC_COLLECTIONS).map(([id, c]) => {
+        const picks = AC_COSMETICS.filter((i) => i.coll === id).slice(0, 3);
+        return `
         <a class="collection-card reveal" href="store.html?collection=${id}" style="--coll-bg:${c.bg};--coll-glow:${c.glow}">
           <span class="coll-count">${counts[id] || 0} ITEMS</span>
+          <div class="coll-preview">${picks.map((p) => acCosmeticSVG(p)).join("")}</div>
           <div><h3>${c.name}</h3><p>Exklusive Cosmetics der ${c.name.split(" ")[0]}-Kollektion.</p></div>
-        </a>`).join("");
+        </a>`;
+      }).join("");
       initReveal();
     }
   }
