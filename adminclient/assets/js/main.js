@@ -582,11 +582,6 @@
         toast("Nachricht gesendet. Unser Team antwortet in der Regel innerhalb von 24 Stunden.", "check");
       });
     });
-    $$("[data-download]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        toast("Download gestartet: ADMINCLIENT Setup v1.0.0 (" + btn.dataset.download + ")", "spark");
-      });
-    });
     $$("[data-toast]").forEach((btn) => {
       btn.addEventListener("click", () => toast(btn.dataset.toast, btn.dataset.icon || "check"));
     });
