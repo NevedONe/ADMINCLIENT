@@ -369,6 +369,14 @@ async function ensureFabricProfile(root, mcVersion) {
 async function ensureAdminClientMod(root) {
   const modsDir = path.join(root, 'mods');
   await fsp.mkdir(modsDir, { recursive: true });
+
+  for (const old of await fsp.readdir(modsDir)) {
+    if (/^adminclient.*\.jar$/i.test(old)) {
+      await fsp.rm(path.join(modsDir, old), { force: true });
+      log('Alte Mod-Version entfernt: ' + old);
+    }
+  }
+
   const bundled = path.join(__dirname, 'resources', 'mods');
   let files = [];
   try {
@@ -379,17 +387,8 @@ async function ensureAdminClientMod(root) {
   }
   for (const f of files) {
     if (f.startsWith('adminclient') && f.endsWith('.jar')) {
-      const dest = path.join(modsDir, f);
-      try {
-        const [srcStat, destStat] = await Promise.all([fsp.stat(path.join(bundled, f)), fsp.stat(dest)]);
-        if (srcStat.size !== destStat.size) {
-          await fsp.copyFile(path.join(bundled, f), dest);
-          log('Mod aktualisiert: ' + f);
-        }
-      } catch (e) {
-        await fsp.copyFile(path.join(bundled, f), dest);
-        log('Mod installiert: ' + f);
-      }
+      await fsp.copyFile(path.join(bundled, f), path.join(modsDir, f));
+      log('Mod installiert: ' + f);
       return;
     }
   }
