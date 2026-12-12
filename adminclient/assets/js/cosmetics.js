@@ -105,9 +105,15 @@ const VOX = { half: 5.5, qh: 2.75, step: 8 };
 const GOLD_M = "#ffb020", GOLD_L = "#ffdd87";
 const DARK1 = "#232327", DARK2 = "#151518", STEEL = "#3a3a41", BONE = "#e8e0d0";
 
-function acShade(hex, f) {
-  const n = parseInt(hex.slice(1), 16);
-  let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+function acShade(col, f) {
+  let r, g, b;
+  if (col[0] === "#") {
+    const n = parseInt(col.slice(1), 16);
+    r = (n >> 16) & 255; g = (n >> 8) & 255; b = n & 255;
+  } else {
+    const m = col.match(/\d+/g) || [0, 0, 0];
+    r = +m[0]; g = +m[1]; b = +m[2];
+  }
   if (f >= 0) { r += (255 - r) * f; g += (255 - g) * f; b += (255 - b) * f; }
   else { r *= 1 + f; g *= 1 + f; b *= 1 + f; }
   return "rgb(" + Math.round(r) + "," + Math.round(g) + "," + Math.round(b) + ")";
@@ -454,14 +460,42 @@ function acVoxelPaint(model, ox, oy, coll) {
   const sorted = [...cellMap.entries()]
     .map(([k, col]) => k.split(",").map(Number).concat(col))
     .sort((a, b) => ((a[0] + a[2]) * 100 + a[1]) - ((b[0] + b[2]) * 100 + b[1]));
+  const jit = (seed) => {
+    const s = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+    return (s - Math.floor(s)) * 0.13 - 0.055;
+  };
+  const texFace = (O, U, V, base, seed) => {
+    let out = "";
+    for (let iv = 0; iv < 2; iv++) {
+      for (let iu = 0; iu < 2; iu++) {
+        const px = O[0] + (iu / 2) * U[0] + (iv / 2) * V[0];
+        const py = O[1] + (iu / 2) * U[1] + (iv / 2) * V[1];
+        const ux = U[0] / 2, uy = U[1] / 2, vx = V[0] / 2, vy = V[1] / 2;
+        const j = jit(seed + iu * 17.3 + iv * 57.9);
+        const col2 = Math.abs(j) < 0.012 ? base : acShade(base, j);
+        out += `<polygon points="${px.toFixed(1)},${py.toFixed(1)} ${(px + ux).toFixed(1)},${(py + uy).toFixed(1)} ${(px + ux + vx).toFixed(1)},${(py + uy + vy).toFixed(1)} ${(px + vx).toFixed(1)},${(py + vy).toFixed(1)}" fill="${col2}"/>`;
+      }
+    }
+    return out;
+  };
   for (const [x, y, z, col] of sorted) {
     const X = ox + (x - z) * VOX.half;
     const Y = oy + (x + z) * VOX.qh - y * VOX.step;
     const f = acFaceColors(col);
     const st = " stroke=\"#000\" stroke-opacity=\".16\" stroke-width=\".4\"";
-    if (!has(x, y + 1, z)) parts.push(`<polygon points="${X},${Y - VOX.step} ${X + VOX.half},${Y + VOX.qh - VOX.step} ${X},${Y + 2 * VOX.qh - VOX.step} ${X - VOX.half},${Y + VOX.qh - VOX.step}" fill="${f.top}"${st}/>`);
-    if (!has(x + 1, y, z)) parts.push(`<polygon points="${X + VOX.half},${Y + VOX.qh - VOX.step} ${X},${Y + 2 * VOX.qh - VOX.step} ${X},${Y + 2 * VOX.qh} ${X + VOX.half},${Y + VOX.qh}" fill="${f.right}"${st}/>`);
-    if (!has(x, y, z + 1)) parts.push(`<polygon points="${X - VOX.half},${Y + VOX.qh - VOX.step} ${X},${Y + 2 * VOX.qh - VOX.step} ${X},${Y + 2 * VOX.qh} ${X - VOX.half},${Y + VOX.qh}" fill="${f.left}"${st}/>`);
+    const seed = x * 3.7 + y * 11.3 + z * 27.1;
+    if (!has(x, y + 1, z)) {
+      parts.push(`<polygon points="${X},${Y - VOX.step} ${X + VOX.half},${Y + VOX.qh - VOX.step} ${X},${Y + 2 * VOX.qh - VOX.step} ${X - VOX.half},${Y + VOX.qh - VOX.step}" fill="${f.top}"${st}/>`);
+      parts.push(texFace([X - VOX.half, Y + VOX.qh - VOX.step], [VOX.half, -VOX.qh], [VOX.half, VOX.qh], f.top, seed + 1));
+    }
+    if (!has(x + 1, y, z)) {
+      parts.push(`<polygon points="${X + VOX.half},${Y + VOX.qh - VOX.step} ${X},${Y + 2 * VOX.qh - VOX.step} ${X},${Y + 2 * VOX.qh} ${X + VOX.half},${Y + VOX.qh}" fill="${f.right}"${st}/>`);
+      parts.push(texFace([X, Y + 2 * VOX.qh - VOX.step], [VOX.half, -VOX.qh], [0, VOX.step], f.right, seed + 2));
+    }
+    if (!has(x, y, z + 1)) {
+      parts.push(`<polygon points="${X - VOX.half},${Y + VOX.qh - VOX.step} ${X},${Y + 2 * VOX.qh - VOX.step} ${X},${Y + 2 * VOX.qh} ${X - VOX.half},${Y + VOX.qh}" fill="${f.left}"${st}/>`);
+      parts.push(texFace([X - VOX.half, Y + VOX.qh - VOX.step], [VOX.half, VOX.qh], [0, VOX.step], f.left, seed + 3));
+    }
   }
 
   for (const d of model.decals) {
