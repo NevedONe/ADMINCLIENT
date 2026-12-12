@@ -754,7 +754,10 @@ select.ac-select:focus, input.ac-input:focus, textarea.ac-input:focus { border-c
   display: grid;
   place-items: center;
   overflow: hidden;
+  cursor: pointer;
+  transition: box-shadow 0.25s ease;
 }
+.product-preview:hover { box-shadow: inset 0 0 0 1px rgba(229, 9, 36, 0.45); }
 .product-preview::before {
   content: "";
   position: absolute;

@@ -81,7 +81,17 @@ const AC_COSMETICS = [
   { id: "title-admin",        name: "The Administrator", cat: "titles",         coll: "admin-red", rarity: "legendary", price: 3000 },
   { id: "title-voidborn",     name: "Voidborn",          cat: "titles",         coll: "void",      rarity: "mythic",    price: 5000 },
   { id: "title-shadowwalker", name: "Shadow Walker",     cat: "titles",         coll: "shadow",    rarity: "epic",      price: 2200 },
-  { id: "title-bloodchamp",   name: "Blood Champion",    cat: "titles",         coll: "blood",     rarity: "legendary", price: 3800 }
+  { id: "title-bloodchamp",   name: "Blood Champion",    cat: "titles",         coll: "blood",     rarity: "legendary", price: 3800 },
+  { id: "cape-traveler",      name: "Traveler Cape",     cat: "capes",          coll: "shadow",    rarity: "common",    price: 600 },
+  { id: "wings-angel",        name: "Angel Wings",       cat: "wings",          coll: "royal",     rarity: "legendary", price: 4200 },
+  { id: "wings-dragon",       name: "Dragon Wings",      cat: "wings",          coll: "blood",     rarity: "epic",      price: 3000 },
+  { id: "hats-goggles",       name: "Pilot Goggles",     cat: "hats",           coll: "shadow",    rarity: "rare",      price: 1300 },
+  { id: "hats-viking",        name: "Viking Helm",       cat: "hats",           coll: "blood",     rarity: "epic",      price: 2200 },
+  { id: "part-hearttrail",    name: "Heart Trail",       cat: "particles",      coll: "admin-red", rarity: "rare",      price: 1250 },
+  { id: "emote-floss",        name: "Floss Dance",       cat: "emotes",         coll: "admin-red", rarity: "rare",      price: 1400 },
+  { id: "fx-shadowstep",      name: "Shadow Step",       cat: "effects",        coll: "shadow",    rarity: "epic",      price: 2600 },
+  { id: "tag-inferno",        name: "Inferno Tag",       cat: "nametags",       coll: "inferno",   rarity: "rare",      price: 1200 },
+  { id: "title-inferno",      name: "Inferno Lord",      cat: "titles",         coll: "inferno",   rarity: "legendary", price: 4200 }
 ];
 
 /* ============================================================
@@ -93,7 +103,7 @@ const AC_COSMETICS = [
 
 const VOX = { half: 5.5, qh: 2.75, step: 8 };
 const GOLD_M = "#ffb020", GOLD_L = "#ffdd87";
-const DARK1 = "#232327", DARK2 = "#151518", STEEL = "#3a3a41";
+const DARK1 = "#232327", DARK2 = "#151518", STEEL = "#3a3a41", BONE = "#e8e0d0";
 
 function acShade(hex, f) {
   const n = parseInt(hex.slice(1), 16);
@@ -208,6 +218,30 @@ function acVoxelModel(item) {
     put(6, 1, 3, c.c2);
   };
 
+  const goggles = () => {
+    put(0, 3, 1, STEEL);
+    box(1, 3, 1, 6, 3, 1, STEEL);
+    put(7, 3, 1, STEEL);
+    box(1, 1, 1, 2, 2, 2, DARK1);
+    box(5, 1, 1, 6, 2, 2, DARK1);
+    put(1, 2, 2, "#e50924");
+    put(2, 2, 2, "#e50924");
+    put(5, 2, 2, "#e50924");
+    put(6, 2, 2, "#e50924");
+  };
+
+  const vikingHelm = () => {
+    box(1, 0, 1, 6, 1, 4, STEEL);
+    box(2, 2, 2, 5, 2, 3, STEEL);
+    box(3, 3, 2, 4, 3, 3, STEEL);
+    put(0, 2, 2, BONE);
+    put(0, 3, 2, BONE);
+    put(0, 4, 1, BONE);
+    put(7, 2, 2, BONE);
+    put(7, 3, 2, BONE);
+    put(7, 4, 1, BONE);
+  };
+
   const auraRing = () => {
     for (let gx = 0; gx <= 8; gx++) {
       for (let gz = 0; gz <= 6; gz++) {
@@ -260,6 +294,10 @@ function acVoxelModel(item) {
       put(0, 3, 0, c.c2); put(3, 3, 0, c.c2);
       put(0, 6, 0, c.c1); put(3, 6, 0, c.c1);
       put(1, 6, 1, c.c2); put(2, 6, 1, c.c2);
+    } else if (pose === "floss") {
+      put(0, 3, 0, c.c2); put(0, 4, 0, c.c2); put(0, 5, 0, c.c1);
+      put(3, 1, 0, c.c1); put(3, 2, 0, c.c2);
+      put(0, 0, 1, c.c3); put(3, 6, 0, c.c2);
     }
   };
 
@@ -270,6 +308,7 @@ function acVoxelModel(item) {
     case "cape-shadow":       cape(null); break;
     case "cape-voidweaver":   cape("diamond"); break;
     case "cape-ember":        cape("flame"); break;
+    case "cape-traveler":     cape(null); break;
     case "acape-pulse":       cape("A"); break;
     case "acape-voiddrift":   cape("diamond"); break;
     case "acape-infernoflow": cape("flame"); break;
@@ -279,6 +318,8 @@ function acVoxelModel(item) {
     case "wings-royal":
     case "wings-ashen":
     case "wings-phoenix":     wings(); break;
+    case "wings-angel":
+    case "wings-dragon":      wings(); break;
 
     case "hats-golden-crown": crown(GOLD_M, GOLD_M, "#e50924", GOLD_L); break;
     case "hats-royal-crown":  crown(c.c2, GOLD_M, GOLD_L, GOLD_M); break;
@@ -286,6 +327,8 @@ function acVoxelModel(item) {
     case "hats-witch-hat":    witchHat(); break;
     case "hats-devil-horns":  devilHorns(); break;
     case "hats-headphones":   headphones(); break;
+    case "hats-goggles":      goggles(); break;
+    case "hats-viking":       vikingHelm(); break;
 
     case "aura-goldenhalo":   halo(); break;
     case "aura-crimson":
@@ -297,11 +340,13 @@ function acVoxelModel(item) {
     case "part-voidspecks":    particleField([[1, 3, 2, 1, c.c2], [4, 1, 4, 2, c.c1], [6, 4, 1, 1, c.c2], [2, 5, 0, 1, c.c1], [6, 0, 3, 1, c.c1], [4, 4, 3, 1, c.c2]]); break;
     case "part-crimsonsparks": particleField([[2, 2, 2, 2, c.c1], [6, 3, 1, 1, c.c2], [1, 5, 3, 1, c.c1], [5, 5, 4, 2, c.c2], [7, 1, 3, 1, c.c1], [3, 0, 0, 1, c.c2]]); break;
     case "part-royaldust":     particleField([[2, 2, 2, 2, GOLD_M], [6, 4, 1, 1, GOLD_L], [1, 5, 3, 1, GOLD_M], [5, 0, 3, 2, GOLD_L], [7, 2, 4, 1, GOLD_M], [3, 4, 0, 1, GOLD_L]]); break;
+    case "part-hearttrail":    particleField([[2, 1, 2, 1, c.c1], [3, 1, 2, 1, c.c1], [5, 3, 1, 1, c.c2], [6, 3, 1, 1, c.c2], [1, 4, 3, 1, c.c3], [4, 5, 0, 1, c.c1], [6, 1, 4, 1, c.c2], [3, 3, 4, 1, c.c2]]); break;
 
     case "emote-victory":     player("victory"); break;
     case "emote-shadowbow":   player("bow"); break;
     case "emote-royalwave":   player("wave"); break;
     case "emote-infernoroar": player("roar"); break;
+    case "emote-floss":       player("floss"); break;
 
     case "fx-crimsonslash":
       for (let i = 0; i <= 6; i++) put(i, i, 5 - i, i === 3 ? "#ffffff" : (i % 2 ? c.c1 : c.c2));
@@ -324,11 +369,17 @@ function acVoxelModel(item) {
       put(3, 5, 2, GOLD_L); put(5, 3, 2, GOLD_L); put(3, 1, 2, GOLD_L); put(1, 3, 2, GOLD_L);
       put(5, 5, 3, GOLD_M); put(1, 5, 1, GOLD_L); put(2, 2, 3, GOLD_M);
       break;
+    case "fx-shadowstep":
+      for (let i = 0; i <= 6; i++) put(i, 6 - i, i % 2 ? 3 : 2, i % 2 ? c.c3 : c.c2);
+      put(2, 4, 1, c.c1);
+      put(4, 2, 4, c.c1);
+      break;
 
     case "tag-admin":
     case "tag-void":
     case "tag-royal":
     case "tag-blood":
+    case "tag-inferno":
       box(0, 2, 0, 9, 3, 1, c.c2);
       box(0, 3, 0, 9, 3, 1, c.c1);
       break;
@@ -337,6 +388,7 @@ function acVoxelModel(item) {
     case "title-voidborn":
     case "title-shadowwalker":
     case "title-bloodchamp":
+    case "title-inferno":
       box(0, 2, 0, 10, 3, 0, c.c2);
       box(0, 2, 0, 0, 3, 0, c.c3);
       box(10, 2, 0, 10, 3, 0, c.c3);
