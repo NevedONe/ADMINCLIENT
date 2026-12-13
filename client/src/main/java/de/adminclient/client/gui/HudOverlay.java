@@ -16,8 +16,7 @@ import net.minecraft.resources.Identifier;
 public final class HudOverlay {
     private static final int RED = 0xFFe50924;
     private static final int WHITE = 0xFFF2F2F2;
-    private static final int PANEL_BG = 0x900A0A0C;
-    private static final int PANEL_LINE = 0x50e50924;
+    private static final int MUTED = 0xFFB0B0B0;
     private static final Identifier HUD_ID = Identifier.fromNamespaceAndPath("adminclient", "hud");
 
     private static final long SESSION_START = System.currentTimeMillis();
@@ -32,7 +31,7 @@ public final class HudOverlay {
     private static String direction(LocalPlayer player) {
         float yaw = player.getYRot() % 360.0f;
         if (yaw < 0) yaw += 360.0f;
-        if (yaw >= 315 || yaw < 45) return "Süden";
+        if (yaw >= 315 || yaw < 45) return "S\u00fcden";
         if (yaw < 135) return "Westen";
         if (yaw < 225) return "Norden";
         return "Osten";
@@ -69,16 +68,16 @@ public final class HudOverlay {
 
         Font font = client.font;
 
-        java.util.List<String> lines = new java.util.ArrayList<>();
+        java.util.List<String[]> lines = new java.util.ArrayList<>();
         if (AdminClient.CONFIG.fpsCounter) {
-            lines.add("\u00a7cADMINCLIENT \u00a7f\u00bb \u00a7c" + client.getFps() + " FPS");
+            lines.add(new String[]{"FPS", String.valueOf(client.getFps())});
         }
         if (AdminClient.CONFIG.coordinates) {
             BlockPos pos = player.blockPosition();
-            lines.add("\u00a7fXYZ \u00a77" + pos.getX() + " \u00a7f/ \u00a77" + pos.getY() + " \u00a7f/ \u00a77" + pos.getZ());
+            lines.add(new String[]{"XYZ", pos.getX() + " / " + pos.getY() + " / " + pos.getZ()});
         }
         if (AdminClient.CONFIG.direction) {
-            lines.add("\u00a7fBlick \u00a77" + direction(player));
+            lines.add(new String[]{"Blick", direction(player)});
         }
         if (AdminClient.CONFIG.biome) {
             String biome = client.level != null
@@ -86,38 +85,28 @@ public final class HudOverlay {
                         .map((k) -> k.identifier().getPath())
                         .orElse("unbekannt")
                     : "unbekannt";
-            lines.add("\u00a7fBiom \u00a77" + biome);
+            lines.add(new String[]{"Biom", biome});
         }
         if (AdminClient.CONFIG.serverInfo) {
-            lines.add("\u00a7fServer \u00a77" + serverLine(client));
+            lines.add(new String[]{"Server", serverLine(client)});
         }
         if (AdminClient.CONFIG.sessionTime) {
-            lines.add("\u00a7fSession \u00a77" + sessionTime());
+            lines.add(new String[]{"Session", sessionTime()});
         }
 
         if (lines.isEmpty()) {
             return;
         }
 
-        int textW = 0;
-        for (String line : lines) {
-            textW = Math.max(textW, font.width(line));
-        }
-        int padX = 8;
-        int padY = 6;
-        int lineH = 12;
-        int w = textW + padX * 2 + 3;
-        int h = lines.size() * lineH + padY * 2 - 3;
-
-        graphics.fill(0, 0, w, h, PANEL_BG);
-        graphics.fill(0, 0, 2, h, RED);
-        graphics.fill(2, 0, w, 1, PANEL_LINE);
-        graphics.fill(2, h - 1, w, h, PANEL_LINE);
-
-        int y = padY + 1;
-        for (String line : lines) {
-            graphics.text(font, line, padX + 3, y, WHITE, true);
-            y += lineH;
+        int x = 6;
+        int y = 6;
+        graphics.text(font, "ADMINCLIENT", x, y, RED, true);
+        y += 12;
+        for (String[] line : lines) {
+            String label = line[0] + ": ";
+            graphics.text(font, label, x, y, MUTED, true);
+            graphics.text(font, line[1], x + font.width(label), y, WHITE, true);
+            y += 12;
         }
     }
 }
