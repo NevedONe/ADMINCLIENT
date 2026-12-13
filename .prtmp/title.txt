@@ -1,1 +1,1 @@
-Großes Update: Rechts-Shift-Menü-Fix, alle MC-Versionen, neues HUD & Skin-Upload
+CI-Fix: Konflikte an downloads/ beim Veröffentlichen selbst auflösen
