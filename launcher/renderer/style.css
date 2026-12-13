@@ -482,6 +482,7 @@ select:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 3px rg
   display: flex; align-items: center; justify-content: center;
   animation: viewIn 0.25s ease both;
 }
+.modal-backdrop[hidden] { display: none; }
 .modal {
   width: min(480px, 90vw);
   padding: 30px 32px;

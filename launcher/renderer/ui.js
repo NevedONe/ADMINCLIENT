@@ -285,6 +285,7 @@
   /* ---------- Auto-Update ---------- */
   function setUpdateProgress(p) {
     updateProgressWrap.hidden = false;
+    updateProgressWrap.classList.add('show');
     const pct = Math.max(0, Math.min(100, Math.round(p)));
     updateProgressFill.style.width = pct + '%';
     updateProgressText.textContent = pct + '%';
@@ -297,6 +298,7 @@
     updateStatus.className = 'modal-status';
     updateStatus.textContent = '';
     updateProgressWrap.hidden = true;
+    updateProgressWrap.classList.remove('show');
     updateProgressFill.style.width = '0%';
     updateProgressText.textContent = '0%';
     updateNowBtn.disabled = false;
