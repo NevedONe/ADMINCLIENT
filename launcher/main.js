@@ -542,6 +542,241 @@ ipcMain.handle('launch', async (_event, name, mcVersion, mode) => {
   }
 });
 
+/* ---------- Mods-Browser (Modrinth + optionales CurseForge) ---------- */
+const MODRINTH_UA = 'ADMINCLIENT-Launcher/1.0 (github.com/NevedONe/zwischen-schule-liebe-gaming)';
+
+function readCurseForgeKey() {
+  const candidates = [
+    path.join(dataDir(), 'curseforge-api-key.txt'),
+    path.join(__dirname, 'curseforge-api-key.txt')
+  ];
+  for (const c of candidates) {
+    try {
+      const v = fs.readFileSync(c, 'utf8').trim();
+      if (v && v.length >= 20) return v;
+    } catch (e) { /* nicht vorhanden */ }
+  }
+  return null;
+}
+
+function modsRoot() {
+  return path.join(app.getPath('appData'), '.adminclient', 'minecraft');
+}
+
+async function listInstalledMods() {
+  const dir = path.join(modsRoot(), 'mods');
+  let entries = [];
+  try {
+    entries = await fsp.readdir(dir);
+  } catch (e) {
+    return [];
+  }
+  const out = [];
+  for (const name of entries) {
+    if (!/\.jar$/i.test(name)) continue;
+    try {
+      const st = await fsp.stat(path.join(dir, name));
+      out.push({ file: name, size: st.size, bundled: /^adminclient/i.test(name) });
+    } catch (e) { /* ignoriert */ }
+  }
+  return out;
+}
+
+async function downloadToFile(url, dest, headers) {
+  const res = await fetch(url, { headers });
+  if (!res.ok) throw new Error('Download fehlgeschlagen (HTTP ' + res.status + ').');
+  await fsp.writeFile(dest, Buffer.from(await res.arrayBuffer()));
+}
+
+async function modrinthSearchMods(query, version) {
+  const facets = encodeURIComponent(JSON.stringify([['versions:' + version], ['categories:fabric'], ['project_type:mod']]));
+  const index = query ? 'relevance' : 'downloads';
+  const url = 'https://api.modrinth.com/v2/search?limit=24&index=' + index + '&query=' + encodeURIComponent(query || '') + '&facets=' + facets;
+  const res = await fetch(url, { headers: { 'User-Agent': MODRINTH_UA } });
+  if (!res.ok) throw new Error('Modrinth-Suche fehlgeschlagen (HTTP ' + res.status + ').');
+  const json = await res.json();
+  return (json.hits || []).map((h) => ({
+    source: 'modrinth',
+    id: h.project_id,
+    slug: h.slug,
+    name: h.title,
+    description: h.description || '',
+    icon: h.icon_url || null,
+    downloads: h.downloads || 0,
+    author: h.author || ''
+  }));
+}
+
+async function modrinthInstallProject(projectId, version, visited) {
+  visited = visited || new Set();
+  if (visited.has(projectId)) return;
+  visited.add(projectId);
+
+  const q = encodeURIComponent(JSON.stringify([version]));
+  const l = encodeURIComponent(JSON.stringify(['fabric']));
+  const res = await fetch('https://api.modrinth.com/v2/project/' + projectId + '/version?game_versions=' + q + '&loaders=' + l, { headers: { 'User-Agent': MODRINTH_UA } });
+  if (!res.ok) throw new Error('Mod-Versionen konnten nicht geladen werden (HTTP ' + res.status + ').');
+  const versions = await res.json();
+  if (!Array.isArray(versions) || !versions.length) {
+    throw new Error('Keine passende Version fuer Minecraft ' + version + ' gefunden.');
+  }
+  const release = versions.find((v) => v.version_type === 'release') || versions[0];
+  const file = release.files.find((f) => f.primary) || release.files[0];
+  const dir = path.join(modsRoot(), 'mods');
+  await fsp.mkdir(dir, { recursive: true });
+  const dest = path.join(dir, file.filename);
+
+  if (fs.existsSync(dest)) {
+    log('Mod bereits installiert: ' + file.filename);
+  } else {
+    log('Lade Mod: ' + file.filename + ' ...');
+    await downloadToFile(file.url, dest, { 'User-Agent': MODRINTH_UA });
+    log('Mod installiert: ' + file.filename);
+  }
+
+  const required = (release.dependencies || []).filter((d) => d.dependency_type === 'required' && d.project_id);
+  for (const dep of required) {
+    log('Lade benoetigte Zusatz-Mod ...');
+    await modrinthInstallProject(dep.project_id, version, visited);
+  }
+}
+
+function cfHeaders(key) {
+  return { 'x-api-key': key, Accept: 'application/json' };
+}
+
+async function curseforgeSearchMods(query, version) {
+  const key = readCurseForgeKey();
+  if (!key) {
+    const err = new Error('CF_NO_KEY');
+    err.code = 'CF_NO_KEY';
+    throw err;
+  }
+  const params = new URLSearchParams({
+    gameId: '432',
+    classId: '6',
+    searchFilter: query || '',
+    gameVersion: version,
+    sortField: '2',
+    sortOrder: 'desc',
+    pageSize: '24'
+  });
+  const res = await fetch('https://api.curseforge.com/v1/mods/search?' + params, { headers: cfHeaders(key) });
+  if (res.status === 403) {
+    const err = new Error('CF_KEY_INVALID');
+    err.code = 'CF_KEY_INVALID';
+    throw err;
+  }
+  if (!res.ok) throw new Error('CurseForge-Suche fehlgeschlagen (HTTP ' + res.status + ').');
+  const json = await res.json();
+  return (json.data || []).map((m) => ({
+    source: 'curseforge',
+    id: String(m.id),
+    slug: m.slug,
+    name: m.name,
+    description: m.summary || '',
+    icon: m.logo ? m.logo.thumbnailUrl : null,
+    downloads: m.downloadCount || 0,
+    author: m.authors && m.authors[0] ? m.authors[0].name : ''
+  }));
+}
+
+async function curseforgeInstallMod(modId, version, visited) {
+  visited = visited || new Set();
+  if (visited.has(modId)) return;
+  visited.add(modId);
+
+  const key = readCurseForgeKey();
+  if (!key) {
+    const err = new Error('CF_NO_KEY');
+    err.code = 'CF_NO_KEY';
+    throw err;
+  }
+  const params = new URLSearchParams({ gameVersion: version, modLoaderType: '4' });
+  const res = await fetch('https://api.curseforge.com/v1/mods/' + modId + '/files?' + params, { headers: cfHeaders(key) });
+  if (!res.ok) throw new Error('CurseForge-Dateien konnten nicht geladen werden (HTTP ' + res.status + ').');
+  const json = await res.json();
+  const files = (json.data || []).filter((f) => f.releaseType === 1 && f.downloadUrl);
+  if (!files.length) throw new Error('Keine passende Fabric-Datei fuer Minecraft ' + version + ' gefunden.');
+  const file = files[files.length - 1];
+  const dir = path.join(modsRoot(), 'mods');
+  await fsp.mkdir(dir, { recursive: true });
+  const dest = path.join(dir, file.fileName);
+
+  if (fs.existsSync(dest)) {
+    log('Mod bereits installiert: ' + file.fileName);
+  } else {
+    log('Lade Mod: ' + file.fileName + ' ...');
+    await downloadToFile(file.downloadUrl, dest, cfHeaders(key));
+    log('Mod installiert: ' + file.fileName);
+  }
+
+  const required = (file.dependencies || []).filter((d) => d.relationType === 3).map((d) => d.modId);
+  if (required.length) {
+    const infoRes = await fetch('https://api.curseforge.com/v1/mods', {
+      method: 'POST',
+      headers: { ...cfHeaders(key), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ modIds: required })
+    });
+    if (infoRes.ok) {
+      const info = await infoRes.json();
+      for (const m of info.data || []) {
+        log('Lade benoetigte Zusatz-Mod: ' + m.name + ' ...');
+        await curseforgeInstallMod(String(m.id), version, visited);
+      }
+    }
+  }
+}
+
+ipcMain.handle('mods-sources', () => ({
+  curseforge: !!readCurseForgeKey(),
+  keyPath: path.join(dataDir(), 'curseforge-api-key.txt')
+}));
+
+ipcMain.handle('mods-search', async (_event, source, query, mcVersion) => {
+  const version = SUPPORTED_VERSIONS.includes(mcVersion) ? mcVersion : DEFAULT_VERSION;
+  try {
+    const items = source === 'curseforge'
+      ? await curseforgeSearchMods(query, version)
+      : await modrinthSearchMods(query, version);
+    return { ok: true, items, version };
+  } catch (err) {
+    return { ok: false, code: err.code, error: (err && err.message) || String(err) };
+  }
+});
+
+ipcMain.handle('mods-install', async (_event, source, id, mcVersion) => {
+  const version = SUPPORTED_VERSIONS.includes(mcVersion) ? mcVersion : DEFAULT_VERSION;
+  try {
+    log('Installiere Mod (' + source + ') fuer Minecraft ' + version + ' ...');
+    if (source === 'curseforge') {
+      await curseforgeInstallMod(String(id), version);
+    } else {
+      await modrinthInstallProject(String(id), version);
+    }
+    return { ok: true };
+  } catch (err) {
+    log('Mod-Fehler: ' + ((err && err.message) || err));
+    return { ok: false, code: err.code, error: (err && err.message) || String(err) };
+  }
+});
+
+ipcMain.handle('mods-installed', async () => ({ ok: true, items: await listInstalledMods() }));
+
+ipcMain.handle('mods-remove', async (_event, file) => {
+  const name = String(file || '');
+  if (!/^[^/\\]+\.jar$/i.test(name) || name.includes('..') || /^adminclient/i.test(name)) {
+    return { ok: false, error: 'Diese Mod kann nicht entfernt werden.' };
+  }
+  try {
+    await fsp.rm(path.join(modsRoot(), 'mods', name), { force: true });
+    log('Mod entfernt: ' + name);
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: (err && err.message) || String(err) };
+  }
+});
+
 function createWindow() {
   win = new BrowserWindow({
     width: 960,
