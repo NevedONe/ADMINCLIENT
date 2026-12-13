@@ -14,92 +14,147 @@
   <div class="bg-glow bg-glow-a" aria-hidden="true"></div>
   <div class="bg-glow bg-glow-b" aria-hidden="true"></div>
 
-  <header class="topbar">
-    <div class="brand">
-      <img class="brand-mark" src="logo-mark.svg" alt="ADMINCLIENT Logo">
-      <div class="brand-text">
-        <b>ADMIN<b>CLIENT</b></b>
-        <span>LAUNCHER v1.0.0</span>
-      </div>
-    </div>
-    <div class="top-tag"><span class="live-dot"></span>PLAY DIFFERENT.</div>
-  </header>
+  <div class="app">
 
-  <main class="main">
-    <section class="char-card">
-      <div class="char-stage">
-        <div class="char-ring" aria-hidden="true"></div>
-        <div id="mc-char" class="mc-char" aria-label="Dein Minecraft-Charakter">
-          <div class="mc-part mc-head"></div>
-          <div class="mc-part mc-body"></div>
-          <div class="mc-part mc-arm arm-r"></div>
-          <div class="mc-part mc-arm arm-l"></div>
-          <div class="mc-part mc-leg leg-r"></div>
-          <div class="mc-part mc-leg leg-l"></div>
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-mark" src="logo-mark.svg" alt="ADMINCLIENT Logo">
+        <div class="brand-text">
+          <b>ADMIN<b>CLIENT</b></b>
+          <span>LAUNCHER</span>
         </div>
       </div>
-      <div class="char-name-row">
-        <span class="char-label">CHARAKTER</span>
-        <b id="char-name">Spieler</b>
+      <div class="top-tag"><span class="live-dot"></span>PLAY DIFFERENT.</div>
+      <div class="top-right">
+        <div class="select-wrap top-version">
+          <select id="mcversion" aria-label="Minecraft-Version">
+            <option value="26.2" selected>MC 26.2</option>
+            <option value="26.3">MC 26.3</option>
+            <option value="26.1.2">MC 26.1.2</option>
+            <option value="26.1">MC 26.1</option>
+          </select>
+        </div>
+        <div class="account-chip" id="account-chip" title="Konto">
+          <span class="chip-dot" aria-hidden="true"></span>
+          <span id="account-name">Offline</span>
+        </div>
       </div>
-    </section>
+    </header>
 
-    <section class="play-card">
-      <span class="eyebrow">BEREIT ZU SPIELEN?</span>
-      <h1>Minecraft, <b>ein Klick.</b></h1>
+    <div class="shell">
 
-      <div id="ms-block">
-        <button id="ms-login" class="ms-btn" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="10" r="2.2"/><path d="M5.2 18c.6-2.4 2-3.6 3.8-3.6s3.2 1.2 3.8 3.6"/><path d="M15.5 9.5h4M15.5 13h4"/></svg>
-          Mit Microsoft anmelden
+      <nav class="rail" aria-label="Bereiche">
+        <button class="rail-btn active" data-view="play" type="button">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5L8 5.5Z"/></svg>
+          <span>SPIELEN</span>
         </button>
-        <p class="ms-hint" id="ms-hint">Mit deinem echten Minecraft-Account &mdash; Skin, Name und Server-Access wie im Original.</p>
-        <p class="ms-status" id="ms-status" hidden></p>
-      </div>
+        <button class="rail-btn" data-view="mods" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>
+          <span>MODS</span>
+        </button>
+        <div class="rail-gap"></div>
+        <button class="rail-btn" id="rail-support" type="button" title="Support &amp; Anleitungen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.6 2.24c-.7.34-1.1.9-1.1 1.66v.35"/><path d="M12 17h.01"/></svg>
+          <span>SUPPORT</span>
+        </button>
+      </nav>
 
-      <div class="divider"><span>ODER OHNE ACCOUNT</span></div>
+      <main class="stage">
 
-      <label class="field-label" for="playername">Spielername</label>
-      <input id="playername" type="text" maxlength="16" placeholder="z. B. NevedONe" autocomplete="off" spellcheck="false">
+        <!-- ============ SPIELEN ============ -->
+        <section class="view active" id="view-play">
+          <div class="play-center">
+            <b id="char-name" class="char-big">Spieler</b>
+            <div class="char-stage">
+              <div class="char-ring" aria-hidden="true"></div>
+              <div id="mc-char" class="mc-char" aria-label="Dein Minecraft-Charakter">
+                <div class="mc-part mc-head"></div>
+                <div class="mc-part mc-body"></div>
+                <div class="mc-part mc-arm arm-r"></div>
+                <div class="mc-part mc-arm arm-l"></div>
+                <div class="mc-part mc-leg leg-r"></div>
+                <div class="mc-part mc-leg leg-l"></div>
+              </div>
+            </div>
+            <div class="char-sub" id="char-sub">Offline-Profil &middot; Name eingeben oder Microsoft nutzen</div>
+          </div>
 
-      <label class="field-label" for="mcversion">Minecraft-Version</label>
-      <div class="select-wrap">
-        <select id="mcversion">
-          <option value="26.2" selected>Minecraft 26.2 &mdash; Hauptversion (empfohlen)</option>
-          <option value="26.3">Minecraft 26.3</option>
-          <option value="26.1.2">Minecraft 26.1.2</option>
-          <option value="26.1">Minecraft 26.1</option>
-        </select>
-      </div>
+          <div class="play-bottom">
+            <div class="play-row">
+              <input id="playername" type="text" maxlength="16" placeholder="Spielername" autocomplete="off" spellcheck="false">
+              <button id="ms-login" class="ms-btn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="10" r="2.2"/><path d="M5.2 18c.6-2.4 2-3.6 3.8-3.6s3.2 1.2 3.8 3.6"/><path d="M15.5 9.5h4M15.5 13h4"/></svg>
+                <span id="ms-label">Mit Microsoft anmelden</span>
+              </button>
+            </div>
+            <p class="ms-hint" id="ms-hint" hidden></p>
+            <p class="ms-status" id="ms-status" hidden></p>
 
-      <button id="play" class="play-btn" type="button">SPIELEN</button>
+            <button id="play" class="launch-btn" type="button">SPIELEN</button>
+            <div class="under-launch" id="under-launch">MINECRAFT 26.2 &middot; FABRIC 0.20.1</div>
 
-      <a class="promo-strip" id="promo-strip" href="#" title="Zur Website">
-        <span class="promo-badge" id="promo-badge">STORE</span>
-        <span class="promo-text" id="promo-text"></span>
-        <svg class="promo-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg>
-      </a>
+            <p class="status-line" id="status-line"></p>
+            <div class="progress-wrap" id="progress-wrap">
+              <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+              <span class="progress-text" id="progress-text">0%</span>
+            </div>
+          </div>
+        </section>
 
-      <p class="status-line" id="status-line"></p>
+        <!-- ============ MODS ============ -->
+        <section class="view" id="view-mods">
+          <div class="mods-toolbar">
+            <label class="mods-search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="mods-search" type="search" placeholder="Mods suchen &mdash; z. B. Sodium, JEI, MiniMap &hellip;" aria-label="Mods suchen">
+            </label>
+            <div class="select-wrap">
+              <select id="mods-source" aria-label="Mod-Quelle">
+                <option value="modrinth" selected>Modrinth</option>
+                <option value="curseforge">CurseForge</option>
+              </select>
+            </div>
+          </div>
+          <p class="mods-note" id="mods-note" hidden></p>
+          <div class="mods-list" id="mods-results"><div class="mods-empty">Suche oben nach Mods &mdash; passend zu Minecraft 26.2 + Fabric wird automatisch gefiltert.</div></div>
+          <h4 class="mods-installed-head">INSTALLIERTE MODS</h4>
+          <div class="mods-list mods-installed" id="mods-installed-list"></div>
+        </section>
 
-      <div class="progress-wrap" id="progress-wrap">
-        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
-        <span class="progress-text" id="progress-text">0%</span>
-      </div>
+      </main>
 
-      <p class="honest">
-        Hinweis: Microsoft-Login ben&ouml;tigt einmalig eine kostenlose App-Registrierung bei Microsoft
-        (Anleitung im Support). Ohne Anmeldung l&auml;uft der Launcher mit Offline-Profil. Der Launcher
-        l&auml;dt Minecraft, Fabric und Mods beim ersten Start herunter &mdash; das kann ein paar Minuten dauern.
-      </p>
-    </section>
-  </main>
+      <aside class="news" aria-label="Neuigkeiten">
+        <a class="news-card promo" id="promo-strip" href="#" title="Mehr erfahren">
+          <span class="news-eyebrow"><span class="promo-badge" id="promo-badge">STORE</span></span>
+          <span class="promo-text" id="promo-text"></span>
+          <svg class="news-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg>
+        </a>
+        <a class="news-card" href="#" data-open="updates.html">
+          <span class="news-eyebrow">WAS IST NEU</span>
+          <b>v1.0.1 &mdash; Neues Ingame-Men&uuml;</b>
+          <p>Rechts-Shift im Spiel &ouml;ffnet das ADMINCLIENT-Men&uuml; mit Mod-Umschaltern im Rot/Schwarz-Design.</p>
+        </a>
+        <a class="news-card" href="#" data-open="profile.html">
+          <span class="news-eyebrow">COINS</span>
+          <b>Tagesbonus ohne echtes Geld</b>
+          <p>Jeden Tag in Folge mehr Coins verdienen: von 100 (Tag 1) bis 500 (ab Tag 9) &mdash; nie Echtgeld.</p>
+        </a>
+        <a class="news-card" href="#" data-open="support.html">
+          <span class="news-eyebrow">MICROSOFT-LOGIN</span>
+          <b>Einmaliges Setup</b>
+          <p>Mit echtem Minecraft-Account spielen. Kostenlose Schritt-f&uuml;r-Schritt-Anleitung im Support-Center.</p>
+        </a>
+      </aside>
 
-  <footer class="foot">
-    <span>ADMINCLIENT v1.0.0</span>
-    <span>Fabric Loader 0.20.1 &middot; Fabric API automatisch</span>
-    <span>Windows 10/11</span>
-  </footer>
+    </div>
+
+    <footer class="foot">
+      <span>ADMINCLIENT v1.0.0</span>
+      <span>Fabric Loader 0.20.1 &middot; Fabric API automatisch</span>
+      <span>Windows 10/11</span>
+    </footer>
+
+  </div>
 
   <script src="ui.js"></script>
 </body>
