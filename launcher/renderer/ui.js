@@ -9,24 +9,34 @@
   const progressText = $('progress-text');
   const charEl = $('mc-char');
   const charName = $('char-name');
-  const charSub = $('char-sub');
   const msBtn = $('ms-login');
   const msLabel = $('ms-label');
-  const msHint = $('ms-hint');
   const msStatus = $('ms-status');
-  const accountChip = $('account-chip');
-  const accountName = $('account-name');
   const underLaunch = $('under-launch');
   const promoStrip = $('promo-strip');
   const promoBadge = $('promo-badge');
   const promoText = $('promo-text');
+  const updateBtn = $('update-btn');
+  const updateDot = $('update-dot');
+  const footVersion = $('foot-version');
+  const footUpdate = $('foot-update');
+  const updateModal = $('update-modal');
+  const updateTitle = $('update-title');
+  const updateProgressWrap = $('update-progress-wrap');
+  const updateProgressFill = $('update-progress-fill');
+  const updateProgressText = $('update-progress-text');
+  const updateStatus = $('update-status');
+  const updateLaterBtn = $('update-later');
+  const updateNowBtn = $('update-now');
 
-  const MS_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="10" r="2.2"/><path d="M5.2 18c.6-2.4 2-3.6 3.8-3.6s3.2 1.2 3.8 3.6"/><path d="M15.5 9.5h4M15.5 13h4"/></svg>';
-  const OK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12.5 10 18 20 6"/></svg>';
   const MOD_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>';
+
+  const BASE_URL = 'https://nevedone.github.io/zwischen-schule-liebe-gaming/adminclient/';
 
   let session = null;
   let launched = false;
+  let updateInfo = null;
+  let updateBusy = false;
 
   function esc(s) {
     return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -85,21 +95,16 @@
     session = s;
     if (s) {
       charName.textContent = s.name;
-      charSub.textContent = 'Microsoft-Konto verbunden';
       renderCharacter(s.uuid || s.name);
-      msLabel.textContent = 'Angemeldet \u2014 abmelden';
-      msHint.hidden = false;
-      msHint.textContent = 'Du spielst mit deinem echten Minecraft-Account (' + s.name + ').';
-      accountChip.classList.add('online');
-      accountName.textContent = s.name;
+      msLabel.textContent = 'ANGEMELDET \u2014 ' + String(s.name || '').toUpperCase();
+      msBtn.classList.add('online');
+      msBtn.title = 'Microsoft-Konto abmelden';
     } else {
       charName.textContent = nameInput.value.trim() || 'Spieler';
-      charSub.textContent = 'Offline-Profil \u00b7 Name eingeben oder Microsoft nutzen';
       renderCharacter(nameInput.value.trim());
-      msLabel.textContent = 'Mit Microsoft anmelden';
-      msHint.hidden = true;
-      accountChip.classList.remove('online');
-      accountName.textContent = 'Offline';
+      msLabel.textContent = 'MIT MICROSOFT ANMELDEN';
+      msBtn.classList.remove('online');
+      msBtn.title = 'Mit Microsoft-Konto anmelden';
     }
   }
 
@@ -124,7 +129,7 @@
       } else if (res && res.setup) {
         msStatus.className = 'ms-status';
         msStatus.textContent = 'Einmaliges Setup n\u00f6tig: Erstelle die Datei ' + res.idPath
-          + ' und f\u00fcge deine Microsoft-App-Client-ID ein (kostenlose Anleitung im Website-Support).';
+          + ' und f\u00fcge deine Microsoft-App-Client-ID ein (kostenlose Anleitung im Support).';
         setStatus('Microsoft-Login: Setup n\u00f6tig.', 'err');
       } else {
         msStatus.className = 'ms-status';
@@ -237,17 +242,21 @@
     });
   });
 
-  /* ---------- News-Karten ---------- */
-  const BASE_URL = 'https://nevedone.github.io/zwischen-schule-liebe-gaming/adminclient/';
-  document.querySelectorAll('.news-card[data-open]').forEach((card) => {
+  /* ---------- Seiten-Buttons (Topbar, Skins, Capes, News-Karten) ---------- */
+  $('support-btn').addEventListener('click', () => window.admin.openUrl(BASE_URL + 'support.html'));
+  $('open-skins').addEventListener('click', () => window.admin.openUrl('https://www.minecraft.net/de-de/profile'));
+  $('open-capes-store').addEventListener('click', () => window.admin.openUrl(BASE_URL + 'store.html'));
+  $('open-capes-updates').addEventListener('click', () => window.admin.openUrl(BASE_URL + 'updates.html'));
+  $('app-close').addEventListener('click', () => window.admin.appQuit());
+
+  document.querySelectorAll('.banner-card[data-open]').forEach((card) => {
     card.addEventListener('click', (e) => {
       e.preventDefault();
       window.admin.openUrl(BASE_URL + card.dataset.open);
     });
   });
-  $('rail-support').addEventListener('click', () => window.admin.openUrl(BASE_URL + 'support.html'));
 
-  /* ---------- Promo-Karte (echte Inhalte, rotierend) ---------- */
+  /* ---------- Promo-Karte (rotierend) ---------- */
   const PROMOS = [
     { badge: 'MODS', text: '<b>Mods direkt im Launcher</b> \u2014 im MODS-Tab suchen und mit einem Klick installieren', url: null },
     { badge: 'COINS', text: '<b>Tagesbonus:</b> jeden Tag Coins verdienen \u2014 von 100 bis 500', url: BASE_URL + 'profile.html' },
@@ -271,6 +280,103 @@
     const url = PROMOS[promoIdx].url;
     if (url) window.admin.openUrl(url);
     else document.querySelector('.rail-btn[data-view="mods"]').click();
+  });
+
+  /* ---------- Auto-Update ---------- */
+  function setUpdateProgress(p) {
+    updateProgressWrap.hidden = false;
+    const pct = Math.max(0, Math.min(100, Math.round(p)));
+    updateProgressFill.style.width = pct + '%';
+    updateProgressText.textContent = pct + '%';
+  }
+
+  function showUpdateModal() {
+    if (!updateInfo) return;
+    updateTitle.textContent = 'Update auf v' + updateInfo.version + ' verf\u00fcgbar';
+    updateStatus.hidden = true;
+    updateStatus.className = 'modal-status';
+    updateStatus.textContent = '';
+    updateProgressWrap.hidden = true;
+    updateProgressFill.style.width = '0%';
+    updateProgressText.textContent = '0%';
+    updateNowBtn.disabled = false;
+    updateNowBtn.textContent = 'Jetzt updaten';
+    updateModal.hidden = false;
+  }
+
+  function hideUpdateModal() {
+    updateModal.hidden = true;
+  }
+
+  window.admin.onUpdateProgress((p) => {
+    if (p && typeof p.percent === 'number') setUpdateProgress(p.percent);
+  });
+
+  async function runUpdateCheck(showNothingFound) {
+    if (updateBusy) return;
+    updateBusy = true;
+    try {
+      const res = await window.admin.updateCheck();
+      if (res && res.ok) {
+        if (res.update) {
+          updateInfo = { version: res.version, exeUrl: res.exeUrl };
+          updateDot.hidden = false;
+          footUpdate.hidden = false;
+          showUpdateModal();
+        } else {
+          updateInfo = null;
+          updateDot.hidden = true;
+          footUpdate.hidden = true;
+          if (showNothingFound) setStatus('Du bist auf der neuesten Launcher-Version.', 'ok');
+        }
+      } else if (showNothingFound) {
+        setStatus('Update-Check fehlgeschlagen: ' + ((res && res.error) || 'unbekannt'), 'err');
+      }
+    } catch (err) {
+      if (showNothingFound) setStatus('Update-Check fehlgeschlagen: ' + ((err && err.message) || String(err)), 'err');
+    }
+    updateBusy = false;
+  }
+
+  updateBtn.addEventListener('click', () => runUpdateCheck(true));
+
+  footUpdate.addEventListener('click', () => {
+    if (updateInfo) showUpdateModal();
+    else runUpdateCheck(true);
+  });
+
+  updateLaterBtn.addEventListener('click', hideUpdateModal);
+
+  updateNowBtn.addEventListener('click', async () => {
+    if (!updateInfo || updateNowBtn.disabled) return;
+    updateNowBtn.disabled = true;
+    updateLaterBtn.disabled = true;
+    updateNowBtn.textContent = 'L\u00e4dt herunter ...';
+    updateStatus.hidden = true;
+    updateStatus.className = 'modal-status';
+    setUpdateProgress(0);
+    try {
+      const res = await window.admin.updateDownload(updateInfo.exeUrl);
+      if (res && res.ok) {
+        updateNowBtn.textContent = 'Installation startet ...';
+        updateStatus.hidden = false;
+        updateStatus.textContent = 'Update bereit \u2014 der Launcher tauscht sich aus und startet neu.';
+        await window.admin.updateApply();
+      } else {
+        updateStatus.hidden = false;
+        updateStatus.className = 'modal-status err';
+        updateStatus.textContent = (res && res.error) || 'Download fehlgeschlagen.';
+        updateNowBtn.disabled = false;
+        updateNowBtn.textContent = 'Erneut versuchen';
+      }
+    } catch (err) {
+      updateStatus.hidden = false;
+      updateStatus.className = 'modal-status err';
+      updateStatus.textContent = (err && err.message) || String(err);
+      updateNowBtn.disabled = false;
+      updateNowBtn.textContent = 'Erneut versuchen';
+    }
+    updateLaterBtn.disabled = false;
   });
 
   /* ---------- Mods-Browser ---------- */
@@ -413,11 +519,16 @@
   (async () => {
     renderCharacter('MHF_Steve');
     try {
+      const v = await window.admin.appVersion();
+      if (v) footVersion.textContent = 'v' + v;
+    } catch (err) { /* Fallback: statischer Text im HTML */ }
+    try {
       const src = await window.admin.modsSources();
       cfKeyAvailable = !!(src && src.curseforge);
       cfKeyPath = src && src.keyPath ? src.keyPath : null;
     } catch (err) { /* Modrinth bleibt Standard */ }
     refreshInstalled();
+    runUpdateCheck(false);
     const s = await window.admin.getSession();
     if (s) applySession(s);
   })();

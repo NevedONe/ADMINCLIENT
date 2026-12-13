@@ -1,7 +1,7 @@
 {
   "name": "adminclient-launcher",
   "productName": "ADMINCLIENT Launcher",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "ADMINCLIENT Launcher - PLAY DIFFERENT. Startet Minecraft 26.2 mit Fabric und dem ADMINCLIENT-Mod.",
   "main": "main.js",
   "author": "NevedONe",
@@ -35,7 +35,9 @@
       "target": [
         {
           "target": "portable",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ],
       "icon": "build/icon.ico",

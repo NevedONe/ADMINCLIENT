@@ -777,12 +777,118 @@ ipcMain.handle('mods-remove', async (_event, file) => {
   }
 });
 
+/* ---------- Auto-Update ---------- */
+const VERSION_URL = 'https://raw.githubusercontent.com/NevedONe/zwischen-schule-liebe-gaming/main/launcher/version.json';
+
+function isWindows() {
+  return process.platform === 'win32';
+}
+
+function compareVersions(a, b) {
+  const pa = String(a).split('.').map((n) => parseInt(n, 10) || 0);
+  const pb = String(b).split('.').map((n) => parseInt(n, 10) || 0);
+  for (let i = 0; i < 3; i++) {
+    if ((pa[i] || 0) > (pb[i] || 0)) return 1;
+    if ((pa[i] || 0) < (pb[i] || 0)) return -1;
+  }
+  return 0;
+}
+
+async function fetchRemoteVersion() {
+  const res = await fetch(VERSION_URL + '?t=' + Date.now());
+  if (!res.ok) throw new Error('Update-Check fehlgeschlagen (HTTP ' + res.status + ').');
+  const json = await res.json();
+  if (!json || !json.version || !json.exeUrl) throw new Error('Ungültige Update-Info.');
+  return json;
+}
+
+ipcMain.handle('app-version', () => app.getVersion());
+
+ipcMain.handle('app-quit', () => {
+  app.quit();
+  return { ok: true };
+});
+
+ipcMain.handle('update-check', async () => {
+  try {
+    const remote = await fetchRemoteVersion();
+    const update = compareVersions(remote.version, app.getVersion()) > 0;
+    return { ok: true, update, version: remote.version, exeUrl: remote.exeUrl };
+  } catch (err) {
+    return { ok: false, error: (err && err.message) || String(err) };
+  }
+});
+
+ipcMain.handle('update-download', async (_event, exeUrl) => {
+  try {
+    if (!isWindows()) throw new Error('Auto-Update gibt es aktuell nur unter Windows.');
+    if (!/^https:\/\//.test(String(exeUrl || ''))) throw new Error('Ungültige Download-Adresse.');
+    const dir = path.join(dataDir(), 'update');
+    await fsp.mkdir(dir, { recursive: true });
+    const dest = path.join(dir, 'ADMINCLIENT-Launcher-new.exe');
+    log('Lade Update herunter: ' + exeUrl);
+    const res = await fetch(exeUrl);
+    if (!res.ok) throw new Error('Update-Download fehlgeschlagen (HTTP ' + res.status + ').');
+    const total = Number(res.headers.get('content-length') || 0);
+    const chunks = [];
+    let received = 0;
+    let lastPct = -1;
+    const reader = res.body.getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(Buffer.from(value));
+      received += value.length;
+      if (total) {
+        const pct = Math.round((received / total) * 100);
+        if (pct !== lastPct) {
+          lastPct = pct;
+          send('update-progress', { percent: pct });
+        }
+      }
+    }
+    const buf = Buffer.concat(chunks);
+    await fsp.writeFile(dest, buf);
+    log('Update geladen: ' + Math.round(buf.length / 1048576) + ' MB');
+    return { ok: true, size: buf.length };
+  } catch (err) {
+    log('Update-Fehler: ' + ((err && err.message) || err));
+    return { ok: false, error: (err && err.message) || String(err) };
+  }
+});
+
+ipcMain.handle('update-apply', async () => {
+  try {
+    if (!isWindows()) throw new Error('Auto-Update gibt es aktuell nur unter Windows.');
+    const newExe = path.join(dataDir(), 'update', 'ADMINCLIENT-Launcher-new.exe');
+    if (!fs.existsSync(newExe)) throw new Error('Kein Update vorhanden.');
+    const currentExe = process.execPath;
+    const cmdPath = path.join(dataDir(), 'update', 'install-update.cmd');
+    const cmd = [
+      '@echo off',
+      'timeout /t 3 /nobreak >nul',
+      'copy /y "' + newExe + '" "' + currentExe + '"',
+      'del /q "' + newExe + '"',
+      'start "" "' + currentExe + '"',
+      'del /q "%~f0"'
+    ].join('\r\n');
+    await fsp.writeFile(cmdPath, cmd, 'utf8');
+    log('Update wird installiert \u2014 Launcher startet neu ...');
+    const child = spawn('cmd.exe', ['/c', cmdPath], { detached: true, stdio: 'ignore', windowsHide: true });
+    child.unref();
+    app.quit();
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: (err && err.message) || String(err) };
+  }
+});
+
 function createWindow() {
   win = new BrowserWindow({
-    width: 960,
-    height: 620,
-    minWidth: 860,
-    minHeight: 560,
+    width: 1080,
+    height: 660,
+    minWidth: 940,
+    minHeight: 600,
     backgroundColor: '#080808',
     icon: path.join(__dirname, 'icon.png'),
     autoHideMenuBar: true,
