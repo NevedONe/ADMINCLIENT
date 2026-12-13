@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, dialog } = require('electron');
 const { spawn, spawnSync } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -201,6 +201,40 @@ ipcMain.handle('ms-logout', async () => {
   return { ok: true };
 });
 
+function skinPath() {
+  return path.join(dataDir(), 'skin.png');
+}
+
+ipcMain.handle('skin-pick', async () => {
+  try {
+    const res = await dialog.showOpenDialog(win, {
+      title: 'Minecraft-Skin auswählen',
+      filters: [{ name: 'Minecraft Skin', extensions: ['png'] }],
+      properties: ['openFile']
+    });
+    if (res.canceled || !res.filePaths || !res.filePaths[0]) return { ok: false, canceled: true };
+    await fsp.mkdir(dataDir(), { recursive: true });
+    await fsp.copyFile(res.filePaths[0], skinPath());
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: (err && err.message) || String(err) };
+  }
+});
+
+ipcMain.handle('skin-get', async () => {
+  try {
+    const buf = await fsp.readFile(skinPath());
+    return 'data:image/png;base64,' + buf.toString('base64');
+  } catch (e) {
+    return null;
+  }
+});
+
+ipcMain.handle('skin-clear', async () => {
+  try { await fsp.unlink(skinPath()); } catch (e) {}
+  return { ok: true };
+});
+
 ipcMain.handle('ms-login', async () => {
   try {
     const session = await msAuthenticate((msg) => send('launcher-log', msg));
@@ -366,7 +400,7 @@ async function ensureFabricProfile(root, mcVersion) {
   return customId;
 }
 
-async function ensureAdminClientMod(root) {
+async function ensureAdminClientMod(root, mcVersion) {
   const modsDir = path.join(root, 'mods');
   await fsp.mkdir(modsDir, { recursive: true });
 
@@ -380,19 +414,24 @@ async function ensureAdminClientMod(root) {
   const bundled = path.join(__dirname, 'resources', 'mods');
   let files = [];
   try {
-    files = fs.readdirSync(bundled);
+    files = fs.readdirSync(bundled).filter((f) => f.startsWith('adminclient') && f.endsWith('.jar'));
   } catch (e) {
     log('Warnung: ADMINCLIENT-Mod fehlt in der Launcher-Installation.');
     return;
   }
-  for (const f of files) {
-    if (f.startsWith('adminclient') && f.endsWith('.jar')) {
-      await fsp.copyFile(path.join(bundled, f), path.join(modsDir, f));
-      log('Mod installiert: ' + f);
-      return;
-    }
+  if (!files.length) {
+    log('Warnung: keine ADMINCLIENT-Mod gefunden.');
+    return;
   }
-  log('Warnung: keine ADMINCLIENT-Mod gefunden.');
+
+  const suffix = 'mc' + mcVersion + '.jar';
+  const exact = files.find((f) => f.toLowerCase().endsWith(suffix.toLowerCase()));
+  const chosen = exact || files[0];
+  if (!exact) {
+    log('Hinweis: keine Mod fuer ' + mcVersion + ' gebuendelt, nutze ' + files[0]);
+  }
+  await fsp.copyFile(path.join(bundled, chosen), path.join(modsDir, chosen));
+  log('Mod installiert: ' + chosen);
 }
 
 async function ensureFabricApi(root, mcVersion) {
@@ -476,7 +515,7 @@ ipcMain.handle('launch', async (_event, name, mcVersion, mode) => {
     log('Spiel-Ordner: ' + root);
 
     const customId = await ensureFabricProfile(root, version);
-    await ensureAdminClientMod(root);
+    await ensureAdminClientMod(root, version);
     await ensureFabricApi(root, version);
 
     const launcher = new Client();

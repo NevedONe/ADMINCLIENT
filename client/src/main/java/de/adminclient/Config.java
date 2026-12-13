@@ -11,6 +11,10 @@ import java.nio.file.Path;
 public class Config {
     public boolean fpsCounter = true;
     public boolean coordinates = true;
+    public boolean direction = true;
+    public boolean biome = false;
+    public boolean serverInfo = true;
+    public boolean sessionTime = false;
     public boolean fullbright = false;
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -23,6 +27,10 @@ public class Config {
                 if (data != null) {
                     fpsCounter = data.fpsCounter;
                     coordinates = data.coordinates;
+                    direction = data.direction;
+                    biome = data.biome;
+                    serverInfo = data.serverInfo;
+                    sessionTime = data.sessionTime;
                     fullbright = data.fullbright;
                 }
             }
