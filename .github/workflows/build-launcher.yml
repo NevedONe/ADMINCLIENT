@@ -30,21 +30,36 @@ jobs:
         with:
           gradle-version: "9.9.4"
 
-      - name: Build client jar
-        working-directory: client
-        run: gradle build --no-daemon
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "20"
 
-      - name: Copy client jar into launcher
-        shell: pwsh
+      - name: Build client jars for all MC versions
+        working-directory: client
+        shell: bash
         run: |
-          New-Item -ItemType Directory -Force -Path launcher/resources/mods | Out-Null
-          $jar = Get-ChildItem "client/build/libs/adminclient-*.jar" | Select-Object -First 1
-          Copy-Item $jar.FullName ("launcher/resources/mods/" + $jar.Name)
+          set -e
+          mkdir -p ../launcher/resources/mods
+          for mcver in 26.1 26.1.2 26.2 26.3; do
+            case "$mcver" in
+              26.1|26.1.2) fab="0.155.5+26.1.2" ;;
+              26.2) fab="0.161.1+26.2" ;;
+              26.3) fab="0.169.4+26.3" ;;
+              *) echo "Kein Fabric-API-Pin fuer $mcver"; exit 1 ;;
+            esac
+            echo "=== Minecraft $mcver -> Fabric API $fab ==="
+            gradle build --no-daemon -Pminecraft_version="$mcver" -Pfabric_version="$fab"
+            modver=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
+            jarfile=$(ls build/libs/*.jar | grep -v -e sources -e javadoc | head -n 1)
+            cp "$jarfile" "../launcher/resources/mods/adminclient-${modver}-mc${mcver}.jar"
+            if [ "$mcver" = "26.2" ]; then
+              mkdir -p ../downloads
+              cp "$jarfile" ../downloads/ADMINCLIENT.jar
+            fi
+            gradle clean --no-daemon
+          done
+          ls -la ../launcher/resources/mods
 
       - name: Install launcher dependencies
         working-directory: launcher
@@ -78,7 +93,7 @@ jobs:
           printf '{"version":"%s","exeUrl":"https://raw.githubusercontent.com/NevedONe/zwischen-schule-liebe-gaming/main/downloads/ADMINCLIENT-Launcher.exe"}\n' "$ver" > launcher/version.json
           git config user.name "Vibe Nuage Agent"
           git config user.email "vibe@mistral.ai"
-          git add downloads/ADMINCLIENT-Launcher.exe downloads/ADMINCLIENT-Launcher.zip launcher/version.json
+          git add downloads/ADMINCLIENT-Launcher.exe downloads/ADMINCLIENT-Launcher.zip downloads/ADMINCLIENT.jar launcher/version.json
           git diff --cached --quiet || (git commit -m "Update launcher on website [skip ci]" && git pull --rebase origin main && git push)
 
       - name: Publish release
@@ -94,9 +109,11 @@ jobs:
             der Launcher richtet Minecraft, Fabric und alle Mods automatisch ein.
 
             **Enthalten:**
-            - Minecraft 26.2 (Hauptversion), umschaltbar: 26.3 / 26.2 / 26.1.2 / 26.1
+            - Alle Minecraft-Versionen lauffaehig: 26.3 / 26.2 (Hauptversion) / 26.1.2 / 26.1
             - Fabric Loader 0.20.1 + passende Fabric API (laedt automatisch)
-            - ADMINCLIENT-Mod wird automatisch aktuell gehalten (Menue im Spiel: Rechts-Shift)
+            - ADMINCLIENT-Mod 1.1.0 pro Version passend gebundelt (Menue im Spiel: Rechts-Shift)
+            - Skin-Anzeige: eigene Skin-PNG-Datei direkt im Launcher hochladen (SKINS-Bereich)
+            - Neues Ingame-HUD mit FPS, Koordinaten, Blickrichtung, Biom, Server-Info & Session-Zeit
             - Mods-Browser: Modrinth sofort nutzbar, CurseForge mit kostenlosem API-Key
             - Microsoft-Login (einmaliges Setup, Anleitung im Website-Support)
             - Auto-Update: Launcher prueft beim Start auf neue Version und installiert sie selbststaendig - keine ZIP mehr noetig

@@ -133,10 +133,17 @@
             <span class="eyebrow">SKINS</span>
             <h2>Dein <span class="accent">Skin</span></h2>
             <p>Dein Skin kommt direkt von Mojang &mdash; hier siehst du sofort deinen echten Look, sobald du mit Microsoft angemeldet bist.</p>
-            <p>Den Skin &auml;nderst du direkt auf minecraft.net mit deinem Konto &mdash; der Launcher &uuml;bernimmt ihn automatisch.</p>
-            <button class="btn-line" id="open-skins" type="button">Skin auf minecraft.net &auml;ndern
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M7 17 17 7M9 7h8v8"/></svg>
-            </button>
+            <p>Du hast eine Skin-Datei als PNG? Lade sie hier direkt hoch &mdash; der Launcher nutzt sie sofort f&uuml;r deinen Charakter.</p>
+            <div style="display:flex;gap:12px;flex-wrap:wrap">
+              <button class="btn-line" id="skin-pick-btn" type="button">Skin-Datei w&auml;hlen (PNG)
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+              <button class="btn-line ghost" id="skin-clear-btn" type="button">Hochgeladenen Skin zur&uuml;cksetzen</button>
+              <button class="btn-line ghost" id="open-skins" type="button">Skin auf minecraft.net &auml;ndern
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </button>
+            </div>
+            <p class="skin-note" id="skin-note" hidden></p>
           </div>
         </section>
 
@@ -166,7 +173,7 @@
         </a>
         <a class="banner-card" href="#" data-open="updates.html">
           <span class="banner-title">WAS IST NEU</span>
-          <span class="banner-sub">v1.0.1 &mdash; Ingame-Men&uuml; per Rechts-Shift</span>
+          <span class="banner-sub">v1.2.0 &mdash; Alle MC-Versionen &amp; neues HUD</span>
           <svg class="news-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg>
         </a>
         <a class="banner-card" href="#" data-open="profile.html">
@@ -184,7 +191,7 @@
     </div>
 
     <footer class="foot">
-      <span>ADMINCLIENT <span id="foot-version">v1.1.1</span></span>
+      <span>ADMINCLIENT <span id="foot-version">v1.2.0</span></span>
       <span id="foot-update" style="color:var(--red-bright);cursor:pointer" hidden>Update verf&uuml;gbar &mdash; klicken zum Installieren</span>
       <span>Fabric Loader 0.20.1 &middot; Windows 10/11</span>
     </footer>

@@ -17,6 +17,14 @@ loom {
     }
 }
 
+def compatDir = 'src/compat262/java'
+if (project.minecraft_version.startsWith('26.1')) {
+    compatDir = 'src/compat261/java'
+} else if (project.minecraft_version.startsWith('26.3')) {
+    compatDir = 'src/compat263/java'
+}
+sourceSets.main.java.srcDir compatDir
+
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"

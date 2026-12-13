@@ -1,14 +1,13 @@
 package de.adminclient.client.gui;
 
 import de.adminclient.AdminClient;
+import de.adminclient.client.compat.PlatformCompat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Util;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,7 +27,7 @@ public class AdminScreen extends Screen {
 
     private static final int PANEL_W = 340;
     private static final int HEADER_H = 42;
-    private static final int CONTENT_H = 118;
+    private static final int CONTENT_H = 138;
     private static final int BAR_H = 64;
     private static final int PANEL_H = HEADER_H + CONTENT_H + BAR_H;
 
@@ -56,10 +55,17 @@ public class AdminScreen extends Screen {
 
         int contentTop = top + HEADER_H;
         int cx = this.width / 2;
+        int colL = cx - 163;
+        int colR = cx + 7;
+        int rowH = 30;
 
-        addToggle("FPS-Anzeige", contentTop + 14, () -> AdminClient.CONFIG.fpsCounter, v -> AdminClient.CONFIG.fpsCounter = v);
-        addToggle("Koordinaten", contentTop + 42, () -> AdminClient.CONFIG.coordinates, v -> AdminClient.CONFIG.coordinates = v);
-        addToggle("Fullbright", contentTop + 70, () -> AdminClient.CONFIG.fullbright, v -> {
+        addToggle("FPS", colL, contentTop + 14, () -> AdminClient.CONFIG.fpsCounter, v -> AdminClient.CONFIG.fpsCounter = v);
+        addToggle("Koordinaten", colR, contentTop + 14, () -> AdminClient.CONFIG.coordinates, v -> AdminClient.CONFIG.coordinates = v);
+        addToggle("Blickrichtung", colL, contentTop + 14 + rowH, () -> AdminClient.CONFIG.direction, v -> AdminClient.CONFIG.direction = v);
+        addToggle("Biom", colR, contentTop + 14 + rowH, () -> AdminClient.CONFIG.biome, v -> AdminClient.CONFIG.biome = v);
+        addToggle("Server-Info", colL, contentTop + 14 + 2 * rowH, () -> AdminClient.CONFIG.serverInfo, v -> AdminClient.CONFIG.serverInfo = v);
+        addToggle("Session-Zeit", colR, contentTop + 14 + 2 * rowH, () -> AdminClient.CONFIG.sessionTime, v -> AdminClient.CONFIG.sessionTime = v);
+        addToggle("Fullbright", colL, contentTop + 14 + 3 * rowH, () -> AdminClient.CONFIG.fullbright, v -> {
             AdminClient.CONFIG.fullbright = v;
             applyFullbright(this.minecraft, v);
         });
@@ -75,13 +81,13 @@ public class AdminScreen extends Screen {
         }
     }
 
-    private void addToggle(String name, int y, BooleanSupplier get, java.util.function.Consumer<Boolean> set) {
+    private void addToggle(String name, int x, int y, BooleanSupplier get, java.util.function.Consumer<Boolean> set) {
         Button button = Button.builder(toggleLabel(name, get.getAsBoolean()), (b) -> {
             boolean now = !get.getAsBoolean();
             set.accept(now);
             AdminClient.CONFIG.save();
             b.setMessage(toggleLabel(name, now));
-        }).bounds(this.width / 2 - 130, y, 260, 20).build();
+        }).bounds(x, y, 156, 20).build();
         addRenderableWidget(button);
     }
 
@@ -116,10 +122,10 @@ public class AdminScreen extends Screen {
             }
             case OPTIONEN -> {
                 if (this.minecraft != null) {
-                    this.minecraft.setScreenAndShow(new OptionsScreen(this, this.minecraft.options, false));
+                    this.minecraft.setScreenAndShow(PlatformCompat.optionsScreen(this, this.minecraft));
                 }
             }
-            case STORE -> Util.getPlatform().openUri(STORE_URL);
+            case STORE -> PlatformCompat.openUri(STORE_URL);
             case SCHLIESSEN -> onClose();
         }
     }

@@ -77,9 +77,16 @@
     waveTimer = setTimeout(() => charEl.classList.remove('waving'), 2300);
   }
 
-  function renderCharacter(idOrName) {
+  async function renderCharacter(idOrName) {
     const key = String(idOrName || '').trim() || 'MHF_Steve';
     if (!charEl) return;
+    let localSkin = null;
+    try { localSkin = await window.admin.skinGet(); } catch (e) {}
+    if (localSkin) {
+      charEl.style.setProperty('--skin-url', 'url("' + localSkin + '")');
+      wave();
+      return;
+    }
     const img = new Image();
     img.onload = () => {
       charEl.style.setProperty('--skin-url', 'url("' + img.src + '")');
@@ -245,6 +252,43 @@
   /* ---------- Seiten-Buttons (Topbar, Skins, Capes, News-Karten) ---------- */
   $('support-btn').addEventListener('click', () => window.admin.openUrl(BASE_URL + 'support.html'));
   $('open-skins').addEventListener('click', () => window.admin.openUrl('https://www.minecraft.net/de-de/profile'));
+
+  function currentSkinKey() {
+    return session ? (session.uuid || session.name) : nameInput.value.trim();
+  }
+
+  function setSkinNote(text, cls) {
+    const note = $('skin-note');
+    if (!note) return;
+    note.hidden = false;
+    note.textContent = text;
+    note.className = cls || 'skin-note';
+  }
+
+  $('skin-pick-btn').addEventListener('click', async () => {
+    try {
+      const res = await window.admin.skinPick();
+      if (res && res.ok) {
+        setSkinNote('Skin hochgeladen \u2014 dein Charakter zeigt jetzt deinen Look!', 'skin-note ok');
+        renderCharacter(currentSkinKey());
+        setStatus('Skin erfolgreich hochgeladen.', 'ok');
+      } else if (res && !res.canceled) {
+        setSkinNote((res && res.error) || 'Skin konnte nicht geladen werden.', 'skin-note err');
+      }
+    } catch (err) {
+      setSkinNote((err && err.message) || String(err), 'skin-note err');
+    }
+  });
+
+  $('skin-clear-btn').addEventListener('click', async () => {
+    try {
+      await window.admin.skinClear();
+      setSkinNote('Hochgeladener Skin entfernt \u2014 zur\u00fcck zum Standard-Look.');
+      renderCharacter(currentSkinKey());
+    } catch (err) {
+      setSkinNote((err && err.message) || String(err), 'skin-note err');
+    }
+  });
   $('open-capes-store').addEventListener('click', () => window.admin.openUrl(BASE_URL + 'store.html'));
   $('open-capes-updates').addEventListener('click', () => window.admin.openUrl(BASE_URL + 'updates.html'));
   $('app-close').addEventListener('click', () => window.admin.appQuit());
