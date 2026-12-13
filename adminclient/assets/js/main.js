@@ -14,10 +14,6 @@
     set user(v) { v ? localStorage.setItem("ac_user", JSON.stringify(v)) : localStorage.removeItem("ac_user"); },
     get coins() { return parseInt(localStorage.getItem("ac_coins") || "12500", 10); },
     set coins(v) { localStorage.setItem("ac_coins", String(v)); },
-    get owned() { try { return JSON.parse(localStorage.getItem("ac_owned")) || ["cape-admin-order", "aura-crimson", "part-crimsonsparks", "title-admin"]; } catch { return []; } },
-    set owned(v) { localStorage.setItem("ac_owned", JSON.stringify(v)); },
-    get equipped() { try { return JSON.parse(localStorage.getItem("ac_equipped")) || { capes: "cape-admin-order", auras: "aura-crimson", titles: "title-admin" }; } catch { return {}; } },
-    set equipped(v) { localStorage.setItem("ac_equipped", JSON.stringify(v)); },
     get daily() { try { return JSON.parse(localStorage.getItem("ac_daily")); } catch { return null; } },
     set daily(v) { v ? localStorage.setItem("ac_daily", JSON.stringify(v)) : localStorage.removeItem("ac_daily"); }
   };
@@ -53,9 +49,10 @@
   }
 
   /* ---------- Icons ---------- */
+  const coinIcon = (size = 20) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#e50924"/><circle cx="12" cy="12" r="6.4" fill="none" stroke="#ffd9dd" stroke-opacity=".55" stroke-width="1.4"/><path d="M12 8.2 L13 11 L15.8 12 L13 13 L12 15.8 L11 13 L8.2 12 L11 11 Z" fill="#fff"/></svg>`;
   const ICONS = {
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12.5 L10 18 L20 6"/></svg>',
-    coin: acCoinIcon(20),
+    coin: coinIcon(20),
     info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 11v5"/></svg>',
     spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 L14 9 L21 12 L14 15 L12 22 L10 15 L3 12 L10 9 Z"/></svg>'
   };
@@ -135,7 +132,6 @@
             <div class="footer-col">
               <h4>Account</h4>
               <a href="profile.html">Mein Profil</a>
-              <a href="profile.html">Inventar</a>
               <a href="profile.html">Coins verdienen</a>
             </div>
             <div class="footer-col">
@@ -281,104 +277,7 @@
     });
   }
 
-  /* ---------- Store ---------- */
   const fmt = (n) => n.toLocaleString("en-US");
-  let tryOnId = null;
-
-  function productCard(item, extra = "") {
-    const owned = DB.owned.includes(item.id);
-    return `
-      <article class="product-card reveal" data-id="${item.id}">
-        <div class="product-preview" data-action="try" data-id="${item.id}" role="button" tabindex="0" aria-label="${item.name} anprobieren">
-          ${acRarityTag(item)}
-          <span class="coll-tag">${AC_COLLECTIONS[item.coll].name}</span>
-          ${acCosmeticSVG(item)}
-        </div>
-        <div class="product-info">
-          <h3>${item.name}</h3>
-          <span class="cat">${acCategoryName(item.cat)}</span>
-          <div class="product-foot">
-            <span class="price">${acCoinIcon()}${fmt(item.price)}</span>
-            ${owned
-              ? `<button class="btn btn-ghost btn-sm" data-action="equip" data-id="${item.id}">Equip</button>`
-              : `<button class="btn btn-ghost btn-sm" data-action="try" data-id="${item.id}">Anprobe</button><button class="btn btn-primary btn-sm" data-action="buy" data-id="${item.id}">Kaufen</button>`}
-          </div>
-        </div>${extra}
-      </article>`;
-  }
-
-  function initStore() {
-    const grid = $("#store-grid");
-    if (!grid) return;
-
-    const state = { cats: new Set(), rarities: new Set(), colls: new Set(), q: "", sort: "featured" };
-
-    function apply() {
-      let items = AC_COSMETICS.filter((it) =>
-        (!state.cats.size || state.cats.has(it.cat)) &&
-        (!state.rarities.size || state.rarities.has(it.rarity)) &&
-        (!state.colls.size || state.colls.has(it.coll)) &&
-        (!state.q || (it.name + " " + acCategoryName(it.cat) + " " + AC_COLLECTIONS[it.coll].name).toLowerCase().includes(state.q))
-      );
-      if (state.sort === "price-asc") items.sort((a, b) => a.price - b.price);
-      if (state.sort === "price-desc") items.sort((a, b) => b.price - a.price);
-      if (state.sort === "name") items.sort((a, b) => a.name.localeCompare(b.name));
-
-      $("#store-count").innerHTML = `<b>${items.length}</b> Cosmetics`;
-      grid.innerHTML = items.length
-        ? items.map((it) => productCard(it)).join("")
-        : `<div class="glass" style="grid-column:1/-1;padding:50px;text-align:center;color:var(--muted)">Kein Cosmetic gefunden. Passe deine Filter an.</div>`;
-      initReveal();
-    }
-
-    $$("#store-filters .filter-option input").forEach((inp) => {
-      inp.addEventListener("change", () => {
-        const set = { cat: state.cats, rarity: state.rarities, coll: state.colls }[inp.dataset.type];
-        inp.checked ? set.add(inp.value) : set.delete(inp.value);
-        apply();
-      });
-    });
-    $("#store-search-input")?.addEventListener("input", (e) => { state.q = e.target.value.trim().toLowerCase(); apply(); });
-    $("#store-sort")?.addEventListener("change", (e) => { state.sort = e.target.value; apply(); });
-    $("#clear-filters")?.addEventListener("click", () => {
-      $$("#store-filters .filter-option input").forEach((i) => { i.checked = false; });
-      state.cats.clear(); state.rarities.clear(); state.colls.clear(); state.q = "";
-      if ($("#store-search-input")) $("#store-search-input").value = "";
-      apply();
-    });
-
-    $("#clear-tryon")?.addEventListener("click", () => {
-      tryOnId = null;
-      renderCharacterPreview();
-    });
-
-    grid.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-action]");
-      if (!btn) return;
-      const item = AC_COSMETICS.find((i) => i.id === btn.dataset.id);
-      if (!item) return;
-      if (btn.dataset.action === "buy") {
-        if (DB.coins < item.price) { toast("Nicht genug Coins für " + item.name, "info"); return; }
-        DB.coins -= item.price;
-        DB.owned = [...DB.owned, item.id];
-        updateCoins();
-        toast(item.name + " gekauft! −" + fmt(item.price) + " Coins", "coin");
-        apply(); renderCharacterPreview();
-      } else if (btn.dataset.action === "equip") {
-        const eq = DB.equipped;
-        eq[item.cat] = eq[item.cat] === item.id ? undefined : item.id;
-        DB.equipped = eq;
-        if (eq[item.cat] === item.id && tryOnId === item.id) tryOnId = null;
-        toast(item.name + (eq[item.cat] ? " ausgerüstet" : " abgelegt"), "spark");
-        renderCharacterPreview();
-      } else if (btn.dataset.action === "try") {
-        tryOnId = tryOnId === item.id ? null : item.id;
-        renderCharacterPreview();
-      }
-    });
-
-    apply();
-  }
 
   function updateCoins() {
     $$(".coin-pill").forEach((p) => { p.innerHTML = ICONS.coin + DB.coins.toLocaleString("en-US"); });
@@ -412,86 +311,6 @@
       toast("+" + fmt(res.next) + " Coins \u2014 Tagesbonus Tag " + res.streak + "!", "coin");
       renderDailyBonus();
     });
-  }
-
-  /* ---------- Character preview (store) ---------- */
-  window.__acSkinError = function (img) {
-    if (!img.dataset.tried) {
-      img.dataset.tried = "1";
-      img.src = img.dataset.fb;
-      return;
-    }
-    const stage = img.closest(".skin-stage");
-    if (stage && window.acCharacterSVG) {
-      const items = window.__acSkinItems || { behind: null, front: [] };
-      stage.outerHTML = window.acCharacterSVG(items.behind, items.front);
-    }
-  };
-
-  function renderCharacterPreview() {
-    const stage = $("#character-preview");
-    if (!stage) return;
-    const eq = DB.equipped;
-    const behindCats = ["capes", "animated-capes", "wings", "auras"];
-    let behind = null, front = [];
-    behindCats.forEach((c) => { if (eq[c]) behind = AC_COSMETICS.find((i) => i.id === eq[c]) || behind; });
-    ["hats", "particles", "nametags", "titles", "effects", "auras"].forEach((c) => {
-      if (eq[c]) { const it = AC_COSMETICS.find((i) => i.id === eq[c]); if (it) front.push(it); }
-    });
-
-    const user = DB.user;
-    const tryIt = tryOnId ? AC_COSMETICS.find((i) => i.id === tryOnId) : null;
-    if (tryIt) {
-      if (behindCats.includes(tryIt.cat)) behind = tryIt;
-      else if (!front.some((i) => i.id === tryIt.id)) front.push(tryIt);
-    }
-    if (user && user.type === "minecraft") {
-      window.__acSkinItems = { behind, front };
-      stage.innerHTML = acSkinStageHTML(user.name, behind, front);
-    } else {
-      stage.innerHTML = acCharacterSVG(behind, front);
-    }
-
-    const label = $("#character-preview-label");
-    if (label) {
-      if (tryIt) {
-        label.innerHTML = `<b>Anprobe:</b> ${tryIt.name} — gefällt dir? Kaufen & Equip, um sie dauerhaft anzuziehen.`;
-      } else {
-        const parts = Object.values(eq).filter(Boolean).map((id) => (AC_COSMETICS.find((i) => i.id === id) || {}).name).filter(Boolean);
-        label.textContent = parts.length ? parts.join(" · ") : "Keine Cosmetics ausgerüstet – probiere etwas an!";
-      }
-    }
-    const clearBtn = $("#clear-tryon");
-    if (clearBtn) clearBtn.style.display = tryIt ? "" : "none";
-  }
-
-  /* ---------- Teaser grids (index) ---------- */
-  function initTeasers() {
-    const teaser = $("#teaser-products");
-    if (teaser) {
-      const picks = ["hats-golden-crown", "wings-phoenix", "acape-pulse", "title-admin", "fx-voidrift", "aura-goldenhalo", "cape-voidweaver"];
-      teaser.innerHTML = picks.map((id) => productCard(AC_COSMETICS.find((i) => i.id === id))).join("");
-      teaser.addEventListener("click", (e) => {
-        const btn = e.target.closest("[data-action]");
-        if (btn) location.href = "store.html";
-      });
-      initReveal();
-    }
-    const collGrid = $("#collection-grid");
-    if (collGrid) {
-      const counts = {};
-      AC_COSMETICS.forEach((i) => { counts[i.coll] = (counts[i.coll] || 0) + 1; });
-      collGrid.innerHTML = Object.entries(AC_COLLECTIONS).map(([id, c]) => {
-        const picks = AC_COSMETICS.filter((i) => i.coll === id).slice(0, 3);
-        return `
-        <a class="collection-card reveal" href="store.html?collection=${id}" style="--coll-bg:${c.bg};--coll-glow:${c.glow}">
-          <span class="coll-count">${counts[id] || 0} ITEMS</span>
-          <div class="coll-preview">${picks.map((p) => acCosmeticSVG(p)).join("")}</div>
-          <div><h3>${c.name}</h3><p>Exklusive Cosmetics der ${c.name.split(" ")[0]}-Kollektion.</p></div>
-        </a>`;
-      }).join("");
-      initReveal();
-    }
   }
 
   /* ---------- Auth (demo) ---------- */
@@ -581,35 +400,6 @@
     updateCoins();
     renderDailyBonus();
 
-    const owned = DB.owned.map((id) => AC_COSMETICS.find((i) => i.id === id)).filter(Boolean);
-    $("#dash-owned-count").textContent = owned.length;
-    $("#dash-rarity").textContent = owned.some((i) => i.rarity === "mythic") ? "Mythic" : owned.some((i) => i.rarity === "legendary") ? "Legendary" : "Epic";
-
-    const eq = DB.equipped;
-    const slotOrder = ["hats", "capes", "wings", "auras", "particles", "nametags", "titles"];
-    $("#dash-equipped").innerHTML = slotOrder.map((cat) => {
-      const it = eq[cat] ? AC_COSMETICS.find((i) => i.id === eq[cat]) : null;
-      return it
-        ? `<div class="equipped-slot">${acCosmeticSVG(it, { uid: "eq" + it.id })}<b>${it.name}</b><span>${acCategoryName(it.cat)}</span></div>`
-        : `<div class="equipped-slot empty">${acCategoryName(cat)}<br>leer</div>`;
-    }).join("");
-
-    const inv = $("#dash-inventory");
-    inv.innerHTML = owned.length
-      ? owned.map((it) => productCard(it)).join("")
-      : `<div class="glass" style="grid-column:1/-1;padding:40px;text-align:center;color:var(--muted)">Dein Inventar ist leer. Besuche den <a href="store.html" style="color:var(--red-bright)">Cosmetics Store</a>.</div>`;
-
-    inv.onclick = (e) => {
-      const btn = e.target.closest("[data-action]");
-      if (!btn) return;
-      const it = AC_COSMETICS.find((i) => i.id === btn.dataset.id);
-      if (!it) return;
-      const eqc = DB.equipped;
-      eqc[it.cat] = eqc[it.cat] === it.id ? undefined : it.id;
-      DB.equipped = eqc;
-      toast(it.name + (eqc[it.cat] ? " ausgerüstet" : " abgelegt"), "spark");
-      renderDashboard();
-    };
     initReveal();
   }
 
@@ -648,18 +438,6 @@
     });
   }
 
-  /* ---------- Store deep link (?collection=) ---------- */
-  function initDeepLink() {
-    const q = new URLSearchParams(location.search);
-    const coll = q.get("collection");
-    const cat = q.get("category");
-    if (!coll && !cat) return;
-    requestAnimationFrame(() => {
-      if (coll) { const i = $(`input[data-type="coll"][value="${coll}"]`); if (i) { i.checked = true; i.dispatchEvent(new Event("change")); } }
-      if (cat) { const i = $(`input[data-type="cat"][value="${cat}"]`); if (i) { i.checked = true; i.dispatchEvent(new Event("change")); } }
-    });
-  }
-
   /* ---------- Boot ---------- */
   let booted = false;
   const boot = () => {
@@ -671,16 +449,12 @@
     initHeroMockup();
     initClientPreview();
     initLauncherTabs();
-    initStore();
-    initTeasers();
-    renderCharacterPreview();
     initAuth();
     initLogout();
     renderDashboard();
     renderDailyBonus();
     initFaq();
     initForms();
-    initDeepLink();
     updateCoins();
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
