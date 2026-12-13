@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cosmetics Store – ADMINCLIENT</title>
-  <meta name="description" content="Der ADMINCLIENT Cosmetics Store: Capes, Animated Capes, Wings, Auras, Particles, Emotes, Nametags, Effects und Titles in 6 exklusiven Kollektionen. Ausschließlich Ingame-Cosmetics.">
+  <title>Cosmetics Store (bald) – ADMINCLIENT</title>
+  <meta name="description" content="Der ADMINCLIENT Cosmetics Store ist gerade im Aufbau. Capes, Wings, Auren, Particles, Emotes, Nametags, Effects und Titles – ausschließlich ingame Cosmetics.">
   <link rel="icon" type="image/svg+xml" href="assets/img/app-icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,94 +20,66 @@
       <div class="container">
         <nav class="breadcrumbs" aria-label="Brotkrumen"><a href="index.html">Home</a><span class="sep">/</span><span>Cosmetics Store</span></nav>
         <h1>Cosmetics <span class="accent">Store</span></h1>
-        <p class="section-sub">Ausschließlich ingame Cosmetics für deinen Minecraft-Look: Capes, Wings, Auren, Emotes und mehr – in 6 exklusiven Kollektionen.</p>
-        <p style="color:var(--muted);font-size:14px;margin-top:12px">Kein echtes Geld: Alle Preise sind Coins, die du mit dem <a href="profile.html" style="color:var(--red-bright)">Tagesbonus in deinem Profil</a> verdienst.</p>
+        <p class="section-sub">Der Store ist gerade im Aufbau. Statt Platzhalter-Items zeigen wir dir hier einfach ehrlich, was kommen wird – und wann es losgeht.</p>
       </div>
     </section>
 
-    <section class="section" style="padding-top:20px">
-      <div class="container">
-        <div class="store-layout">
+    <section class="section" style="padding-top:0">
+      <div class="container" style="max-width:860px">
 
-          <!-- Filters -->
-          <aside class="store-filters glass" id="store-filters" aria-label="Store-Filter">
-            <div class="filter-groups">
-              <div class="filter-group">
-                <h4>Kategorien</h4>
-                <label class="filter-option"><input type="checkbox" data-type="cat" value="capes"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Capes</span></label>
-                <label class="filter-option"><input type="checkbox" data-type="cat" value="animated-capes"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Animated Capes</span></label>
-                <label class="filter-option"><input type="checkbox" data-type="cat" value="wings"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Wings</span></label>
-                <label class="filter-option"><input type="checkbox" data-type="cat" value="hats"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Hats</span></label>
-                <label class="filter-option"><input type="checkbox" data-type="cat" value="auras"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Auras</span></label>
-                <label class="filter-option"><input type="checkbox" data-type="cat" value="particles"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Particles</span></label>
-                <label class="filter-option"><input type="checkbox" data-type="cat" value="emotes"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Emotes</span></label>
-                <label class="filter-option"><input type="checkbox" data-type="cat" value="nametags"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Nametags</span></label>
-                <label class="filter-option"><input type="checkbox" data-type="cat" value="effects"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Effects</span></label>
-                <label class="filter-option"><input type="checkbox" data-type="cat" value="titles"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Titles</span></label>
-              </div>
-
-              <div class="filter-group">
-                <h4>Seltenheit</h4>
-                <label class="filter-option"><input type="checkbox" data-type="rarity" value="common"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Common</span></label>
-                <label class="filter-option"><input type="checkbox" data-type="rarity" value="uncommon"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Uncommon</span></label>
-                <label class="filter-option"><input type="checkbox" data-type="rarity" value="rare"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Rare</span></label>
-                <label class="filter-option"><input type="checkbox" data-type="rarity" value="epic"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Epic</span></label>
-                <label class="filter-option"><input type="checkbox" data-type="rarity" value="legendary"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Legendary</span></label>
-                <label class="filter-option"><input type="checkbox" data-type="rarity" value="mythic"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Mythic</span></label>
-              </div>
-
-              <div class="filter-group">
-                <h4>Kollektionen</h4>
-                <label class="filter-option"><input type="checkbox" data-type="coll" value="admin-red"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Admin Red</span></label>
-                <label class="filter-option"><input type="checkbox" data-type="coll" value="void"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Void Collection</span></label>
-                <label class="filter-option"><input type="checkbox" data-type="coll" value="shadow"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Shadow Collection</span></label>
-                <label class="filter-option"><input type="checkbox" data-type="coll" value="royal"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Royal Collection</span></label>
-                <label class="filter-option"><input type="checkbox" data-type="coll" value="blood"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Blood Collection</span></label>
-                <label class="filter-option"><input type="checkbox" data-type="coll" value="inferno"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12.5 10 18 20 6"/></svg></span><span class="label">Inferno Collection</span></label>
-              </div>
-
-              <div class="filter-group">
-                <button class="btn btn-ghost btn-sm btn-block" id="clear-filters">Filter zurücksetzen</button>
-              </div>
-            </div>
-          </aside>
-
-          <!-- Grid -->
-          <div>
-            <div class="store-toolbar">
-              <label class="store-search">
-                <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-                <input type="search" id="store-search-input" placeholder="Cosmetic suchen …" aria-label="Cosmetic suchen">
-              </label>
-              <select class="ac-select" id="store-sort" aria-label="Sortierung">
-                <option value="featured">Sortieren: Featured</option>
-                <option value="price-asc">Preis aufsteigend</option>
-                <option value="price-desc">Preis absteigend</option>
-                <option value="name">Name A–Z</option>
-              </select>
-              <span class="store-count" id="store-count"><b>0</b> Cosmetics</span>
-            </div>
-
-            <div class="store-grid-wrap">
-              <div class="product-grid" id="store-grid"></div>
-
-              <aside class="store-preview glass" aria-label="Charakter-Vorschau">
-                <h4>Deine Vorschau</h4>
-                <div class="character-stage" id="character-preview"></div>
-                <p class="preview-label" id="character-preview-label"></p>
-                <button class="btn btn-ghost btn-sm" id="clear-tryon" style="display:none;margin-top:8px">Anprobe zurücklegen</button>
-                <p style="font-size:12px;color:var(--muted-2);margin-top:10px">Klicke auf ein Bild oder <b style="color:#ffb9c1">Anprobe</b>, um Cosmetics am Charakter zu testen. Mit <b style="color:#ffb9c1">Equip</b> ziehst du sie dauerhaft an.</p>
-              </aside>
-            </div>
+        <div class="glass reveal" style="padding:42px;text-align:center">
+          <span class="eyebrow">Status</span>
+          <h2 style="font-size:clamp(24px,3.2vw,34px);text-transform:uppercase;margin:10px 0 14px">In <span class="accent">Arbeit</span></h2>
+          <p style="color:var(--muted);font-size:15.5px;max-width:560px;margin:0 auto">
+            Ingame-Cosmetics sind die nächste große Stufe für ADMINCLIENT. Wir bauen sie direkt in den Client –
+            erst wenn sie wirklich im Spiel laufen, landen sie im Store. Keine Fake-Produkte, keine toten Buttons.
+          </p>
+          <div style="margin-top:28px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+            <a class="btn btn-primary" href="updates.html">
+              Roadmap ansehen
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            <a class="btn btn-ghost" href="profile.html">Tagesbonus-Coins sammeln</a>
           </div>
-
         </div>
+
+        <div class="dash-section" style="margin-top:40px">
+          <h3>Geplante Kategorien</h3>
+          <div class="perk-list">
+            <div class="perk"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 18c4-10 12-10 16 0"/><path d="M4 18h16"/></svg></div><div><h4>Capes &amp; Animated Capes</h4><p>Klassisch und animiert, direkt am Rücken deines Skins.</p></div></div>
+            <div class="perk"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 18c4-10 12-10 16 0"/><circle cx="12" cy="6" r="2"/></svg></div><div><h4>Wings &amp; Auras</h4><p>Effekte um und hinter deinem Charakter.</p></div></div>
+            <div class="perk"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 2 L14 9 L21 12 L14 15 L12 22 L10 15 L3 12 L10 9 Z"/></svg></div><div><h4>Particles, Effects &amp; Emotes</h4><p>Bewegte Effekte und kurze Animationen.</p></div></div>
+            <div class="perk"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="4" y="5" width="16" height="4" rx="1"/><path d="M6 13h12M6 17h8"/></svg></div><div><h4>Nametags &amp; Titles</h4><p>Dein Name über dem Kopf, dein Titel im Chat.</p></div></div>
+          </div>
+        </div>
+
+        <div class="dash-section" style="margin-top:8px">
+          <h3>Geplante Kollektionen</h3>
+          <p style="color:var(--muted);font-size:14px;margin-bottom:18px">Sechs Kollektionen sind geplant – jedes Cosmetic bekommt eine eigene Karte mit Vorschau, Seltenheit und Preis in Coins.</p>
+          <div class="collection-grid">
+            <div class="collection-card reveal" style="cursor:default"><div><h3>Admin Red</h3><p>Die Signature-Kollektion.</p></div></div>
+            <div class="collection-card reveal" style="cursor:default;--d:.05s"><div><h3>Void Collection</h3><p>Tief, dunkel, ruhig.</p></div></div>
+            <div class="collection-card reveal" style="cursor:default;--d:.1s"><div><h3>Shadow Collection</h3><p>Dezente Dark-Styles.</p></div></div>
+            <div class="collection-card reveal" style="cursor:default;--d:.15s"><div><h3>Royal Collection</h3><p>Premium-Look.</p></div></div>
+            <div class="collection-card reveal" style="cursor:default;--d:.2s"><div><h3>Blood Collection</h3><p>Kräftiges Rot.</p></div></div>
+            <div class="collection-card reveal" style="cursor:default;--d:.25s"><div><h3>Inferno Collection</h3><p>Feurige Effekte.</p></div></div>
+          </div>
+        </div>
+
+        <div class="glass reveal" style="padding:28px;margin-top:40px">
+          <h4 style="font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted-2);margin-bottom:12px">Gut zu wissen</h4>
+          <p style="color:var(--muted);font-size:14.5px;margin:0">
+            Alles im Store kostet nur <b style="color:var(--red-bright)">Coins</b> – nie echtes Geld.
+            Du verdienst sie über den <a href="profile.html" style="color:var(--red-bright)">Tagesbonus in deinem Profil</a>
+            (Tag 1 = 100 Coins, ab Tag 9 = 500 Coins pro Tag).
+          </p>
+        </div>
+
       </div>
     </section>
   </main>
 
   <footer class="site-footer" id="site-footer"></footer>
-  <script src="assets/js/cosmetics.js"></script>
   <script src="assets/js/main.js"></script>
 </body>
 </html>

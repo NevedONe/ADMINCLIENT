@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Profil &amp; Dashboard – ADMINCLIENT</title>
-  <meta name="description" content="Dein ADMINCLIENT Account: Spielerprofil, Cosmetics, Coin-Guthaben, Inventar und Einstellungen.">
+  <meta name="description" content="Dein ADMINCLIENT Account: Spielerprofil, Coin-Guthaben, Tagesbonus und Einstellungen.">
   <link rel="icon" type="image/svg+xml" href="assets/img/app-icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,7 +20,7 @@
       <div class="container">
         <nav class="breadcrumbs" aria-label="Brotkrumen"><a href="index.html">Home</a><span class="sep">/</span><span>Profil</span></nav>
         <h1>Mein <span class="accent">Account</span></h1>
-        <p class="section-sub">Dein Spielerprofil, deine Cosmetics und dein Coin-Guthaben – alles an einem Ort.</p>
+        <p class="section-sub">Dein Spielerprofil und dein Coin-Guthaben – alles an einem Ort.</p>
       </div>
     </section>
 
@@ -63,7 +63,7 @@
             <div class="perk-list">
               <div class="perk">
                 <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 3l2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5L12 3Z"/></svg></div>
-                <div><h4>Cosmetics synchronisieren</h4><p>Deine gekauften Cosmetics sind auf jedem Gerät verfügbar – automatisch.</p></div>
+                <div><h4>Store-Start sichern</h4><p>Wenn der Cosmetics-Store startet, warten deine gesammelten Coins schon auf dich.</p></div>
               </div>
               <div class="perk">
                 <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
@@ -93,10 +93,6 @@
               <div class="profile-avatar" id="dash-avatar">A</div>
               <h3 id="dash-username">Spieler</h3>
               <p class="uid" id="dash-uid">UID: AC-000000</p>
-              <div class="profile-badges">
-                <span class="badge">Founder</span>
-                <span class="badge gold" id="dash-rarity">Epic</span>
-              </div>
               <div style="margin-top:22px;display:grid;gap:10px">
                 <a class="btn btn-ghost btn-sm btn-block" href="store.html">Coins verdienen &amp; ausgeben</a>
                 <button class="btn btn-ghost btn-sm btn-block" id="logout-btn">Ausloggen</button>
@@ -116,20 +112,17 @@
           <div>
             <div class="stat-cards">
               <div class="stat-card reveal"><b id="dash-coins">0</b><span>Coins</span></div>
-              <div class="stat-card reveal" style="--d:.05s"><b id="dash-owned-count">0</b><span>Cosmetics im Inventar</span></div>
               <div class="stat-card reveal" style="--d:.1s"><b id="dash-streak">0</b><span>Tage Streak</span></div>
             </div>
 
             <div class="glass reveal" id="daily-bonus-card" style="padding:26px;margin-top:22px;--d:.15s"></div>
 
-            <div class="dash-section">
-              <h3>Ausgewählte Cosmetics</h3>
-              <div class="equipped-row" id="dash-equipped"></div>
-            </div>
-
-            <div class="dash-section">
-              <h3>Inventar</h3>
-              <div class="product-grid" id="dash-inventory" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))"></div>
+            <div class="glass reveal" style="padding:28px;--d:.2s">
+              <h4 style="font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted-2);margin-bottom:12px">Cosmetics</h4>
+              <p style="color:var(--muted);font-size:14.5px;margin:0">
+                Der Cosmetics-Store ist gerade im Aufbau – Ingame-Cosmetics kommen mit einem der nächsten Updates.
+                Bis dahin kannst du über den <a href="#daily-bonus-card" style="color:var(--red-bright)">Tagesbonus</a> weiter Coins sammeln.
+              </p>
             </div>
           </div>
         </div>
@@ -138,7 +131,6 @@
   </main>
 
   <footer class="site-footer" id="site-footer"></footer>
-  <script src="assets/js/cosmetics.js"></script>
   <script src="assets/js/main.js"></script>
 </body>
 </html>
