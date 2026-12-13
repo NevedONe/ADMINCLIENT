@@ -72,6 +72,7 @@ jobs:
           exe=$(ls launcher/dist/*.exe | head -n 1)
           mkdir -p downloads
           cp "$exe" downloads/ADMINCLIENT-Launcher.exe
+          rm -f downloads/ADMINCLIENT-Launcher.zip
           7z a -tzip downloads/ADMINCLIENT-Launcher.zip "$exe" > /dev/null
           ver=$(node -p "require('./launcher/package.json').version")
           printf '{"version":"%s","exeUrl":"https://raw.githubusercontent.com/NevedONe/zwischen-schule-liebe-gaming/main/downloads/ADMINCLIENT-Launcher.exe"}\n' "$ver" > launcher/version.json
