@@ -1,8 +1,12 @@
 ## Summary
-- Der Launcher-Build von PR #48 scheiterte im letzten Schritt: `build-launcher` und `build-client` schreiben beide `downloads/ADMINCLIENT.jar` auf main — beim `git pull --rebase` gab es einen Binär-Konflikt (Run 49136068601)
-- Fix: beide Workflows rebasen jetzt mit `-X theirs` (frischer Build gewinnt) und wiederholen Commit/Push bis zu 3-mal
-- `shell: bash` im build-client Publish-Step explizit gesetzt (Ubuntu-Default, aber explizit ist sicher)
-- Der Launcher-Exe 1.2.0 selbst wurde erfolgreich gebaut — nur das Veröffentlichen auf Website/Release ist am Konflikt hängen geblieben; nach diesem Fix läuft der Build komplett durch
+- **Mod-Menü im NoRisk-Stil**: Titel oben (ADMINCLIENT · MOD-MENÜ), darunter Modul-Liste mit echten Schaltern (FPS, Koordinaten, Blickrichtung, Biom, Server-Info, Session-Zeit, Fullbright), Icon-Leiste unten (MODS · OPTIONEN · STORE · SCHLIESSEN)
+- **STORE öffnet jetzt im Spiel** statt auf der Website: neuer `CosmeticShopScreen` mit Kategorien-Tabs (Capes, Wings, Auren, Partikel, Emotes, Titel), 14 Cosmetics mit Seltenheit + Preis, Kaufen/Aktivieren per Klick — alles im Rot/Schwarz-Design
+- **Coins-System im Spiel**: 250 Coins Tagesbonus pro Store-Opening (ohne echtes Geld), Kauf & aktivierte Cosmetics werden in config/adminclient.json gespeichert
+- **Minimal-Design**: Titelbildschirm-Branding jetzt schlicht (weißer Text wie Referenz, kein roter Block), HUD ohne Glas-Panel — saubere Textzeilen mit rotem ADMINCLIENT-Akzent
+- Launcher 1.2.1 (liefert Mod 1.2.0 aus), Changelog-Eintrag auf der Website
 
 ## Verification
-- Beide Workflow-YAMLs validiert (yaml.safe_load OK)
+- Client kompiliert für alle 4 Versionen lokal grün (26.1, 26.1.2, 26.2, 26.3)
+- jsdom: launchtest2.js 27/27 grün, modalcss.js 6/6 grün
+- `node --check` für Launcher-Dateien OK
+- Ehrlichkeit: Cosmetics sind kaufbar/aktivierbar; das Rendern am Charakter (Cape am Rücken) kommt als nächster Schritt
