@@ -24,7 +24,12 @@
           <span>LAUNCHER</span>
         </div>
       </div>
-      <div class="top-tag"><span class="live-dot"></span>PLAY DIFFERENT.</div>
+
+      <button class="top-account" id="ms-login" type="button" title="Microsoft-Konto">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="10" r="2.2"/><path d="M5.2 18c.6-2.4 2-3.6 3.8-3.6s3.2 1.2 3.8 3.6"/><path d="M15.5 9.5h4M15.5 13h4"/></svg>
+        <span id="ms-label">MIT MICROSOFT ANMELDEN</span>
+      </button>
+
       <div class="top-right">
         <div class="select-wrap top-version">
           <select id="mcversion" aria-label="Minecraft-Version">
@@ -34,10 +39,16 @@
             <option value="26.1">MC 26.1</option>
           </select>
         </div>
-        <div class="account-chip" id="account-chip" title="Konto">
-          <span class="chip-dot" aria-hidden="true"></span>
-          <span id="account-name">Offline</span>
-        </div>
+        <button class="icon-btn" id="update-btn" type="button" title="Nach Updates suchen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/></svg>
+          <span class="update-dot" id="update-dot" hidden></span>
+        </button>
+        <button class="icon-btn" id="support-btn" type="button" title="Hilfe &amp; Anleitungen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.6 2.24c-.7.34-1.1.9-1.1 1.66v.35"/><path d="M12 17h.01"/></svg>
+        </button>
+        <button class="icon-btn close" id="app-close" type="button" title="Schlie&szlig;en">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
       </div>
     </header>
 
@@ -52,10 +63,13 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>
           <span>MODS</span>
         </button>
-        <div class="rail-gap"></div>
-        <button class="rail-btn" id="rail-support" type="button" title="Support &amp; Anleitungen">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.6 2.24c-.7.34-1.1.9-1.1 1.66v.35"/><path d="M12 17h.01"/></svg>
-          <span>SUPPORT</span>
+        <button class="rail-btn" data-view="skins" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8.5 10h.01M15.5 10h.01"/><path d="M8.5 14.5c1 .9 2.2 1.4 3.5 1.4s2.5-.5 3.5-1.4"/></svg>
+          <span>SKINS</span>
+        </button>
+        <button class="rail-btn" data-view="capes" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18c4-10 12-10 16 0"/><path d="M4 18h16"/><path d="M8 14v4M12 12v6M16 14v4"/></svg>
+          <span>CAPES</span>
         </button>
       </nav>
 
@@ -76,23 +90,15 @@
                 <div class="mc-part mc-leg leg-l"></div>
               </div>
             </div>
-            <div class="char-sub" id="char-sub">Offline-Profil &middot; Name eingeben oder Microsoft nutzen</div>
+            <button id="play" class="launch-btn" type="button">SPIELEN</button>
+            <div class="under-launch" id="under-launch">MINECRAFT 26.2 &middot; FABRIC 0.20.1</div>
           </div>
 
           <div class="play-bottom">
             <div class="play-row">
-              <input id="playername" type="text" maxlength="16" placeholder="Spielername" autocomplete="off" spellcheck="false">
-              <button id="ms-login" class="ms-btn" type="button">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="10" r="2.2"/><path d="M5.2 18c.6-2.4 2-3.6 3.8-3.6s3.2 1.2 3.8 3.6"/><path d="M15.5 9.5h4M15.5 13h4"/></svg>
-                <span id="ms-label">Mit Microsoft anmelden</span>
-              </button>
+              <input id="playername" type="text" maxlength="16" placeholder="Spielername (f&uuml;r Offline)" autocomplete="off" spellcheck="false">
+              <p class="ms-status" id="ms-status" hidden></p>
             </div>
-            <p class="ms-hint" id="ms-hint" hidden></p>
-            <p class="ms-status" id="ms-status" hidden></p>
-
-            <button id="play" class="launch-btn" type="button">SPIELEN</button>
-            <div class="under-launch" id="under-launch">MINECRAFT 26.2 &middot; FABRIC 0.20.1</div>
-
             <p class="status-line" id="status-line"></p>
             <div class="progress-wrap" id="progress-wrap">
               <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
@@ -121,39 +127,86 @@
           <div class="mods-list mods-installed" id="mods-installed-list"></div>
         </section>
 
+        <!-- ============ SKINS ============ -->
+        <section class="view" id="view-skins">
+          <div class="page-panel glass">
+            <span class="eyebrow">SKINS</span>
+            <h2>Dein <span class="accent">Skin</span></h2>
+            <p>Dein Skin kommt direkt von Mojang &mdash; hier siehst du sofort deinen echten Look, sobald du mit Microsoft angemeldet bist.</p>
+            <p>Den Skin &auml;nderst du direkt auf minecraft.net mit deinem Konto &mdash; der Launcher &uuml;bernimmt ihn automatisch.</p>
+            <button class="btn-line" id="open-skins" type="button">Skin auf minecraft.net &auml;ndern
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M7 17 17 7M9 7h8v8"/></svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- ============ CAPES ============ -->
+        <section class="view" id="view-capes">
+          <div class="page-panel glass">
+            <span class="eyebrow">CAPES</span>
+            <h2>Capes <span class="accent">kommen bald</span></h2>
+            <p>Ingame-Cosmetics (Capes, Wings, Auren &amp; mehr) sind die n&auml;chste gro&szlig;e Stufe f&uuml;r ADMINCLIENT. Wir bauen sie direkt in den Client &mdash; siehe Roadmap.</p>
+            <p>Bis dahin sammelst du im Profil schon Coins f&uuml;r den Store-Start: Tagesbonus von 100 bis 500 Coins pro Tag, ganz ohne echtes Geld.</p>
+            <div style="display:flex;gap:12px;flex-wrap:wrap">
+              <button class="btn-line" id="open-capes-store" type="button">Store-Status ansehen
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </button>
+              <button class="btn-line ghost" id="open-capes-updates" type="button">Roadmap ansehen</button>
+            </div>
+          </div>
+        </section>
+
       </main>
 
       <aside class="news" aria-label="Neuigkeiten">
-        <a class="news-card promo" id="promo-strip" href="#" title="Mehr erfahren">
-          <span class="news-eyebrow"><span class="promo-badge" id="promo-badge">STORE</span></span>
-          <span class="promo-text" id="promo-text"></span>
+        <a class="banner-card promo" id="promo-strip" href="#" title="Mehr erfahren">
+          <span class="banner-title"><span class="promo-badge" id="promo-badge">MODS</span></span>
+          <span class="banner-sub promo-text" id="promo-text"></span>
           <svg class="news-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg>
         </a>
-        <a class="news-card" href="#" data-open="updates.html">
-          <span class="news-eyebrow">WAS IST NEU</span>
-          <b>v1.0.1 &mdash; Neues Ingame-Men&uuml;</b>
-          <p>Rechts-Shift im Spiel &ouml;ffnet das ADMINCLIENT-Men&uuml; mit Mod-Umschaltern im Rot/Schwarz-Design.</p>
+        <a class="banner-card" href="#" data-open="updates.html">
+          <span class="banner-title">WAS IST NEU</span>
+          <span class="banner-sub">v1.0.1 &mdash; Ingame-Men&uuml; per Rechts-Shift</span>
+          <svg class="news-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg>
         </a>
-        <a class="news-card" href="#" data-open="profile.html">
-          <span class="news-eyebrow">COINS</span>
-          <b>Tagesbonus ohne echtes Geld</b>
-          <p>Jeden Tag in Folge mehr Coins verdienen: von 100 (Tag 1) bis 500 (ab Tag 9) &mdash; nie Echtgeld.</p>
+        <a class="banner-card" href="#" data-open="profile.html">
+          <span class="banner-title">COINS</span>
+          <span class="banner-sub">Jeden Tag ein Bonus &mdash; ohne echtes Geld</span>
+          <svg class="news-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg>
         </a>
-        <a class="news-card" href="#" data-open="support.html">
-          <span class="news-eyebrow">MICROSOFT-LOGIN</span>
-          <b>Einmaliges Setup</b>
-          <p>Mit echtem Minecraft-Account spielen. Kostenlose Schritt-f&uuml;r-Schritt-Anleitung im Support-Center.</p>
+        <a class="banner-card" href="#" data-open="support.html">
+          <span class="banner-title">MICROSOFT-LOGIN</span>
+          <span class="banner-sub">Einmaliges Setup &mdash; Anleitung im Support</span>
+          <svg class="news-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg>
         </a>
       </aside>
 
     </div>
 
     <footer class="foot">
-      <span>ADMINCLIENT v1.0.0</span>
-      <span>Fabric Loader 0.20.1 &middot; Fabric API automatisch</span>
-      <span>Windows 10/11</span>
+      <span>ADMINCLIENT <span id="foot-version">v1.1.0</span></span>
+      <span id="foot-update" style="color:var(--red-bright);cursor:pointer" hidden>Update verf&uuml;gbar &mdash; klicken zum Installieren</span>
+      <span>Fabric Loader 0.20.1 &middot; Windows 10/11</span>
     </footer>
 
+  </div>
+
+  <!-- Update-Modal -->
+  <div class="modal-backdrop" id="update-modal" hidden>
+    <div class="modal glass">
+      <span class="eyebrow">UPDATE</span>
+      <h3 id="update-title">Update verf&uuml;gbar</h3>
+      <p id="update-text">Eine neue Version des Launchers ist bereit. Installieren? Der Launcher l&auml;dt sie herunter, tauscht sich selbst aus und startet neu &mdash; du musst keine ZIP mehr herunterladen.</p>
+      <div class="progress-wrap show" id="update-progress-wrap" hidden>
+        <div class="progress-bar"><div class="progress-fill" id="update-progress-fill"></div></div>
+        <span class="progress-text" id="update-progress-text">0%</span>
+      </div>
+      <p class="modal-status" id="update-status" hidden></p>
+      <div class="modal-actions">
+        <button class="btn-line ghost" id="update-later" type="button">Sp&auml;ter</button>
+        <button class="btn-line primary" id="update-now" type="button">Jetzt updaten</button>
+      </div>
+    </div>
   </div>
 
   <script src="ui.js"></script>

@@ -61,37 +61,46 @@ jobs:
           path: launcher/dist/ADMINCLIENT-Launcher-*
           if-no-files-found: error
 
-      - name: Publish launcher to website (direct download)
+      - name: Read launcher version
+        id: lversion
+        shell: bash
+        run: echo "version=$(node -p "require('./launcher/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Publish launcher to website (direct download + version manifest)
         shell: bash
         run: |
           exe=$(ls launcher/dist/*.exe | head -n 1)
           mkdir -p downloads
           cp "$exe" downloads/ADMINCLIENT-Launcher.exe
           7z a -tzip downloads/ADMINCLIENT-Launcher.zip "$exe" > /dev/null
+          ver=$(node -p "require('./launcher/package.json').version")
+          printf '{"version":"%s","exeUrl":"https://raw.githubusercontent.com/NevedONe/zwischen-schule-liebe-gaming/main/downloads/ADMINCLIENT-Launcher.exe"}\n' "$ver" > launcher/version.json
           git config user.name "Vibe Nuage Agent"
           git config user.email "vibe@mistral.ai"
-          git add downloads/ADMINCLIENT-Launcher.exe downloads/ADMINCLIENT-Launcher.zip
+          git add downloads/ADMINCLIENT-Launcher.exe downloads/ADMINCLIENT-Launcher.zip launcher/version.json
           git diff --cached --quiet || (git commit -m "Update launcher on website [skip ci]" && git pull --rebase origin main && git push)
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: launcher-v1.0.0
-          name: ADMINCLIENT Launcher v1.0.0
+          tag_name: launcher-v${{ steps.lversion.outputs.version }}
+          name: ADMINCLIENT Launcher v${{ steps.lversion.outputs.version }}
           body: |
-            **ADMINCLIENT Launcher v1.0.0** - PLAY DIFFERENT.
+            **ADMINCLIENT Launcher v${{ steps.lversion.outputs.version }}** - PLAY DIFFERENT.
 
-            Der eigene ADMINCLIENT-Launcher (wie bei grossen Client-Launchern):
-            App oeffnen, Spielernamen eingeben, SPIELEN - der Launcher richtet
-            Minecraft, Fabric und alle Mods automatisch ein.
+            Der eigene ADMINCLIENT-Launcher im NoRisk-Stil (Rot/Schwarz):
+            App oeffnen, Spielernamen eingeben oder mit Microsoft anmelden, SPIELEN -
+            der Launcher richtet Minecraft, Fabric und alle Mods automatisch ein.
 
             **Enthalten:**
             - Minecraft 26.2 (Hauptversion), umschaltbar: 26.3 / 26.2 / 26.1.2 / 26.1
             - Fabric Loader 0.20.1 + passende Fabric API (laedt automatisch)
-            - ADMINCLIENT-Mod v1.0.0 wird automatisch installiert (Taste O = Menue)
+            - ADMINCLIENT-Mod wird automatisch aktuell gehalten (Menue im Spiel: Rechts-Shift)
+            - Mods-Browser: Modrinth sofort nutzbar, CurseForge mit kostenlosem API-Key
+            - Microsoft-Login (einmaliges Setup, Anleitung im Website-Support)
+            - Auto-Update: Launcher prueft beim Start auf neue Version und installiert sie selbststaendig - keine ZIP mehr noetig
 
             **Ehrlich gesagt:**
-            - Aktuell Offline-Profil (Spielername, kein Microsoft-Login) - Microsoft-Anmeldung kommt mit dem naechsten Update
             - Windows 10/11 (Mac & Linux kommen spaeter)
             - Nicht signiert: Windows SmartScreen zeigt beim ersten Start einen Hinweis ("Weitere Infos" > "Trotzdem ausfuehren")
           files: |
