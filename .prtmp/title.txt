@@ -1,1 +1,1 @@
-CI-Fix: Konflikte an downloads/ beim Veröffentlichen selbst auflösen
+Mod 1.2.0: NoRisk-Mod-Menü, Ingame-Store mit Coins & minimales Design
