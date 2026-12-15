@@ -1,11 +1,15 @@
 ## Summary
-- Das originale Schild-Logo (rot, A) ist zurück — Website-Header/Footer, Hero-Mockups, Favicon auf allen 8 Seiten, Launcher-Topbar
-- App-Icon wieder das Original (512px PNG + ICO aus der Historie wiederhergestellt)
-- Weihnachtliches bleibt komplett: Schnee auf Website + in der App, festive Banner
-- Launcher 1.3.3: Version bump + Banner-Text, damit alle installierten Launcher das Update automatisch ziehen und wieder das Schild-Icon bekommen
-- updates.html Changelog ehrlich angepasst ("Das klassische Schild-Logo ist zurück"); alte Logo-Bilder (logo.png) entfernt
+- **Weihnachts-Mütze aufs A**: das Schild-Logo bleibt, das A trägt jetzt eine kleine rote Mütze mit weißem Fellband + Bommel — Website, Favicon, Launcher-Topbar, App-Icon (PNG + ICO)
+- **3D-Skin im Launcher**: der Charakter auf der SPIELEN-Seite ist jetzt echt 3D (skinview3d, lokal gebündelt — funktioniert offline)
+  - **Ziehen = drehen**, **scrollen = zoomen** (mit Maus/Touchpad)
+  - rotiert langsam von selbst, Idle-Animation (atmet/steht lebendig)
+  - zeigt deinen Skin: hochgeladene Skin-Datei hat Vorrang, sonst mc-heads
+  - Hinweistext "ziehen = drehen · scrollen = zoomen" unter der Figur
+  - Falls 3D/WebGL nicht verfügbar ist: automatisch die bekannte 2D-Figur (Fallback)
+- Schnee + Weihnachtsbanner bleiben; Launcher **1.3.4** (auto-Update zieht an)
 
 ## Verification
-- `node --check` auf alle JS-Dateien: OK
-- jsdom-Checks (29/29): Favicon = app-icon.svg auf allen 8 Seiten, main.js 3× logo-mark.svg, Launcher brand-mark = logo-mark.svg, snow-canvas/festive-banner/festive-bar bleiben, package.json = 1.3.3
-- App-Icon visuell geprüft: Schild-Logo mit A
+- App-Icon visuell geprüft: Mütze sitzt sauber auf dem A
+- `node --check` auf main.js/preload.js/ui.js: OK
+- jsdom-Test skin3d.js: 13/13 (Bundle lokal, Canvas + Fallback-DOM, Fallback greift wenn WebGL fehlt, Idle+AutoRotate+Zoom konfiguriert)
+- jsdom-Regression logostar.js: 29/29
