@@ -1,11 +1,11 @@
 ## Summary
-- **Logo statt Bild-Klebung neu nachgebaut**: Der Weihnachts-Baum ist jetzt eine handgezeichnete SVG-Vektor-Grafik im Marken-Look (rote Wireframe-Tiers mit weißen Kanten, warmweiße Lichter mit Glow, Schnee-Punkte, weißer Spitzenpunkt) — knackscharf in jeder Größe
-- Eingebaut auf der ganzen Website (Header/Footer/Mobile über main.js, Hero-Mockups), im Launcher-Topbar und als **Browser-Favicon** auf allen 8 Seiten
-- **App-Icon komplett neu gerendert** (nicht mehr das Original-Bild): dunkles Rounded-Tile mit rotem Glow + Baum, als icon.png 512px und icon.ico (16–256px)
-- Alte Weihnachts-PNGs entfernt (keine Bild-Kopie mehr im Repo)
-- Launcher **1.3.1**, Changelog aktualisiert
+- Neues Logo 1:1 nach User-Vorlage: das geschickte Stern-Bild (roter Facetten-Stern, weiße Highlights, dunkler Verlaufs-Hintergrund mit Partikeln) wird jetzt direkt verwendet — sauber quadratisch geschnitten, Stern komplett sichtbar
+- Überall ausgetauscht: Website-Header/Footer (main.js), Hero-Mockups, Favicon (PNG) auf allen 8 Seiten, Launcher-Topbar, App-Icon (512px PNG + ICO neu erzeugt)
+- Alles andere Weihnachtliche bleibt: Schnee auf der Website + in der App, festive Banner — unverändert
+- Launcher 1.3.2: Version bump, Footer, Banner-Text; Bugfix: kaputte verschachtelte Banner-Zeile in der App repariert
+- updates.html Changelog angepasst
 
 ## Verification
-- Icon-Rendering visuell geprüft: saubere Tiers, keine Artefakte
-- jsdom: Launcher 3/3 grün (SVG-Logo, Footer v1.3.1, Schnee aktiv)
-- `node --check` für alle JS-Dateien OK
+- `node --check` auf alle berührten JS-Dateien: OK
+- jsdom-Checks (29/29): Favicon = logo-star.png auf allen 8 Seiten, main.js 3× logo-star.png, Launcher brand-mark, snow.js/snow-canvas/festive-banner/festive-bar bleiben, keine christmas-Logo-Referenzen mehr, package.json = 1.3.2
+- App-Icon visuell geprüft: Stern 1:1, nichts abgeschnitten
