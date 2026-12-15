@@ -1,11 +1,11 @@
 ## Summary
-- **Logo statt Bild-Klebung neu nachgebaut**: Der Weihnachts-Baum ist jetzt eine handgezeichnete SVG-Vektor-Grafik im Marken-Look (rote Wireframe-Tiers mit weißen Kanten, warmweiße Lichter mit Glow, Schnee-Punkte, weißer Spitzenpunkt) — knackscharf in jeder Größe
-- Eingebaut auf der ganzen Website (Header/Footer/Mobile über main.js, Hero-Mockups), im Launcher-Topbar und als **Browser-Favicon** auf allen 8 Seiten
-- **App-Icon komplett neu gerendert** (nicht mehr das Original-Bild): dunkles Rounded-Tile mit rotem Glow + Baum, als icon.png 512px und icon.ico (16–256px)
-- Alte Weihnachts-PNGs entfernt (keine Bild-Kopie mehr im Repo)
-- Launcher **1.3.1**, Changelog aktualisiert
+- **Neues Weihnachts-Logo** (roter Baum aus der Community): auf der kompletten Website (Header, Footer, Mobile-Menü, Hero-Mockups), im Launcher-Topbar und als **neues App-Icon** (icon.png 512×512 + icon.ico für Windows)
+- **Schneefall-Effekt** auf allen 8 Website-Seiten (neues `assets/js/snow.js`, Canvas, respektiert prefers-reduced-motion) und in der Launcher-App
+- **Weihnachtsbanner** „🎄 Frohe Feiertage — Play Different. 🎁" auf jeder Website-Seite und in der App
+- Launcher **1.3.0**, Changelog-Eintrag auf der Updates-Seite, Website-Version auf 1.3.0 Weihnachtsedition
+- Mod bleibt bei 1.2.2 (keine Änderungen nötig)
 
 ## Verification
-- Icon-Rendering visuell geprüft: saubere Tiers, keine Artefakte
-- jsdom: Launcher 3/3 grün (SVG-Logo, Footer v1.3.1, Schnee aktiv)
-- `node --check` für alle JS-Dateien OK
+- Logo-Bild zentriert auf Quadrat gezipt (628×628) und auf 512×512 / ICO (16–256px) skaliert
+- jsdom-Tests: Launcher 5/5 grün (Schnee-Canvas, Banner, neues Logo, Footer v1.3.0, Skin-Button), Website 8/8 Seiten grün (snow.js eingebunden)
+- `node --check` für alle geänderten JS-Dateien OK; Snow-Code defensiv ohne Canvas-Umgebung
