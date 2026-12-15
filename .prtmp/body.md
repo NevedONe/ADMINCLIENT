@@ -1,11 +1,11 @@
 ## Summary
-- **Neues Weihnachts-Logo** (roter Baum aus der Community): auf der kompletten Website (Header, Footer, Mobile-Menü, Hero-Mockups), im Launcher-Topbar und als **neues App-Icon** (icon.png 512×512 + icon.ico für Windows)
-- **Schneefall-Effekt** auf allen 8 Website-Seiten (neues `assets/js/snow.js`, Canvas, respektiert prefers-reduced-motion) und in der Launcher-App
-- **Weihnachtsbanner** „🎄 Frohe Feiertage — Play Different. 🎁" auf jeder Website-Seite und in der App
-- Launcher **1.3.0**, Changelog-Eintrag auf der Updates-Seite, Website-Version auf 1.3.0 Weihnachtsedition
-- Mod bleibt bei 1.2.2 (keine Änderungen nötig)
+- Das Logo-Bild wird 1:1 verwendet und passend angepasst: sauber quadratisch geschnitten, Logo komplett sichtbar, Original-Hintergrund bleibt
+- Überall eingebaut: Website-Header/Footer (main.js), Hero-Mockups, Favicon (PNG) auf allen 8 Seiten, Launcher-Topbar, App-Icon (512px PNG + ICO)
+- Weihnachtliches bleibt: Schnee auf Website + in der App, festive Banner — unverändert
+- Launcher 1.3.2: Version bump, Footer, Banner-Text; Bugfix: kaputte verschachtelte Banner-Zeile in der App repariert
+- updates.html Changelog angepasst; alte Weihnachts-Logo-Dateien entfernt
 
 ## Verification
-- Logo-Bild zentriert auf Quadrat gezipt (628×628) und auf 512×512 / ICO (16–256px) skaliert
-- jsdom-Tests: Launcher 5/5 grün (Schnee-Canvas, Banner, neues Logo, Footer v1.3.0, Skin-Button), Website 8/8 Seiten grün (snow.js eingebunden)
-- `node --check` für alle geänderten JS-Dateien OK; Snow-Code defensiv ohne Canvas-Umgebung
+- `node --check` auf alle berührten JS-Dateien: OK
+- jsdom-Checks (29/29): Favicon = logo.png auf allen 8 Seiten, main.js 3× logo.png, Launcher brand-mark, snow.js/snow-canvas/festive-banner/festive-bar bleiben, keine logo-christmas-Referenzen mehr, package.json = 1.3.2
+- App-Icon visuell geprüft: Logo 1:1, nichts abgeschnitten
