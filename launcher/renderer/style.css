@@ -517,3 +517,24 @@ select:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 3px rg
   .shell { grid-template-columns: 76px 1fr; }
   .news { display: none; }
 }
+
+/* Weihnachts-Edition */
+.brand-mark { border-radius: 10px; }
+#snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9998;
+}
+.festive-bar {
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #f2f2f2;
+  padding: 4px 0;
+  background: linear-gradient(90deg, rgba(121, 0, 20, 0.85), rgba(229, 9, 36, 0.75), rgba(121, 0, 20, 0.85));
+  border-bottom: 1px solid rgba(229, 9, 36, 0.4);
+}

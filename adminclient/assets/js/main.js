@@ -83,9 +83,10 @@
     if (header) {
       const user = DB.user;
       header.innerHTML = `
+        <div class="festive-banner">🎄 <b>Frohe Feiertage</b> — Play Different. 🎁</div>
         <div class="header-inner">
           <a href="index.html" class="brand" aria-label="ADMINCLIENT home">
-            <img class="brand-mark" src="assets/img/logo-mark.svg" alt="ADMINCLIENT Logo" width="38" height="38">
+            <img class="brand-mark" src="assets/img/logo-christmas.png" alt="ADMINCLIENT Logo" width="38" height="38">
             <span class="brand-name">ADMIN<b>CLIENT</b></span>
           </a>
           <button class="nav-toggle" aria-label="Menü öffnen"><span></span></button>
@@ -93,7 +94,7 @@
           <div class="header-actions">
             <span class="coin-pill" title="Dein Coin-Guthaben">${ICONS.coin}${DB.coins.toLocaleString("en-US")}</span>
             <a class="avatar-btn" href="profile.html" aria-label="Profil">
-              <img src="assets/img/logo-mark.svg" alt="">
+              <img src="assets/img/logo-christmas.png" alt="">
             </a>
             <a class="btn btn-primary btn-sm" href="download.html">Download</a>
           </div>
@@ -116,7 +117,7 @@
           <div class="footer-grid">
             <div class="footer-brand">
               <a href="index.html" class="brand">
-                <img class="brand-mark" src="assets/img/logo-mark.svg" alt="" width="34" height="34">
+                <img class="brand-mark" src="assets/img/logo-christmas.png" alt="" width="34" height="34">
                 <span class="brand-name">ADMIN<b>CLIENT</b></span>
               </a>
               <p>More than a Client. A whole new experience. Der Premium-Minecraft-Client für Spieler, die mehr wollen.</p>
