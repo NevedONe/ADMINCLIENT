@@ -1,12 +1,11 @@
 ## Summary
-- **Mod-Menü im NoRisk-Stil**: Titel oben (ADMINCLIENT · MOD-MENÜ), darunter Modul-Liste mit echten Schaltern (FPS, Koordinaten, Blickrichtung, Biom, Server-Info, Session-Zeit, Fullbright), Icon-Leiste unten (MODS · OPTIONEN · STORE · SCHLIESSEN)
-- **STORE öffnet jetzt im Spiel** statt auf der Website: neuer `CosmeticShopScreen` mit Kategorien-Tabs (Capes, Wings, Auren, Partikel, Emotes, Titel), 14 Cosmetics mit Seltenheit + Preis, Kaufen/Aktivieren per Klick — alles im Rot/Schwarz-Design
-- **Coins-System im Spiel**: 250 Coins Tagesbonus pro Store-Opening (ohne echtes Geld), Kauf & aktivierte Cosmetics werden in config/adminclient.json gespeichert
-- **Minimal-Design**: Titelbildschirm-Branding jetzt schlicht (weißer Text wie Referenz, kein roter Block), HUD ohne Glas-Panel — saubere Textzeilen mit rotem ADMINCLIENT-Akzent
-- Launcher 1.2.1 (liefert Mod 1.2.0 aus), Changelog-Eintrag auf der Website
+- **Neues Weihnachts-Logo** (roter Baum aus der Community): auf der kompletten Website (Header, Footer, Mobile-Menü, Hero-Mockups), im Launcher-Topbar und als **neues App-Icon** (icon.png 512×512 + icon.ico für Windows)
+- **Schneefall-Effekt** auf allen 8 Website-Seiten (neues `assets/js/snow.js`, Canvas, respektiert prefers-reduced-motion) und in der Launcher-App
+- **Weihnachtsbanner** „🎄 Frohe Feiertage — Play Different. 🎁" auf jeder Website-Seite und in der App
+- Launcher **1.3.0**, Changelog-Eintrag auf der Updates-Seite, Website-Version auf 1.3.0 Weihnachtsedition
+- Mod bleibt bei 1.2.2 (keine Änderungen nötig)
 
 ## Verification
-- Client kompiliert für alle 4 Versionen lokal grün (26.1, 26.1.2, 26.2, 26.3)
-- jsdom: launchtest2.js 27/27 grün, modalcss.js 6/6 grün
-- `node --check` für Launcher-Dateien OK
-- Ehrlichkeit: Cosmetics sind kaufbar/aktivierbar; das Rendern am Charakter (Cape am Rücken) kommt als nächster Schritt
+- Logo-Bild zentriert auf Quadrat gezipt (628×628) und auf 512×512 / ICO (16–256px) skaliert
+- jsdom-Tests: Launcher 5/5 grün (Schnee-Canvas, Banner, neues Logo, Footer v1.3.0, Skin-Button), Website 8/8 Seiten grün (snow.js eingebunden)
+- `node --check` für alle geänderten JS-Dateien OK; Snow-Code defensiv ohne Canvas-Umgebung
