@@ -193,10 +193,11 @@ public class CosmeticShopScreen extends Screen {
         int bottom = top + PANEL_H;
         int cx = this.width / 2;
 
-        g.fill(left - 1, top - 1, right + 1, bottom + 1, PANEL_EDGE);
-        g.fill(left, top, right, bottom, PANEL);
-        g.fill(left, top, right, top + 2, RED);
-        g.fill(left, bottom - 2, right, bottom, DARK_RED);
+        UiFx.shadow(g, left, top, right, bottom, 12);
+        UiFx.vGradient(g, left, top, right, bottom, 0xF2160e11, 0xEA0a0509);
+        UiFx.rrectBorder(g, left, top, right, bottom, 12, 0x30ffffff);
+        g.fill(left + 16, top, right - 16, top + 2, RED);
+        g.fill(left + 26, top + 2, right - 26, top + 3, 0x60e50924);
 
         g.centeredText(this.font, "ADMINCLIENT", cx, top + 7, RED);
         g.centeredText(this.font, "STORE \u00b7 PLAY DIFFERENT.", cx, top + 21, MUTED);
@@ -209,7 +210,14 @@ public class CosmeticShopScreen extends Screen {
             int[] r = tabRects.get(i);
             boolean active = cat == i;
             boolean hover = in(r, mouseX, mouseY);
-            g.fill(r[0], r[1], r[2], r[3], active ? HOVER : 0xFF111114);
+            if (active) {
+                UiFx.vGradient(g, r[0], r[1], r[2], r[3], 0xFFc50b1f, 0xFF8f0517);
+            } else {
+                UiFx.rrect(g, r[0], r[1], r[2], r[3], 6, 0xFF191316);
+                if (hover) {
+                    UiFx.rrect(g, r[0], r[1], r[2], r[3], 6, 0x16ffffff);
+                }
+            }
             if (active) {
                 g.fill(r[0], r[3] - 2, r[2], r[3], RED);
             } else if (hover) {
@@ -226,8 +234,8 @@ public class CosmeticShopScreen extends Screen {
             boolean equipped = "AKTIV".equals(state);
             int rarity = RARITY_COLOR[it.rarity()];
 
-            g.fill(r[0], r[1], r[2], r[3], hover ? HOVER : CARD);
-            g.fill(r[0], r[1], r[0] + 2, r[3], equipped ? RED : rarity);
+            UiFx.rrect(g, r[0], r[1], r[2], r[3], 8, hover ? 0xFF1c1216 : CARD);
+            g.fill(r[0], r[1] + 2, r[0] + 2, r[3] - 2, equipped ? RED : rarity);
             g.text(this.font, it.name(), r[0] + 8, r[1] + 6, WHITE, true);
             g.text(this.font, RARITY[it.rarity()], r[0] + 8, r[1] + 18, rarity, true);
             int stateColor = equipped ? RED : "GEKAUFT".equals(state) ? MUTED : WHITE;
