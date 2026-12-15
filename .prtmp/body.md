@@ -1,11 +1,11 @@
 ## Summary
-- Das Logo-Bild wird 1:1 verwendet und passend angepasst: sauber quadratisch geschnitten, Logo komplett sichtbar, Original-Hintergrund bleibt
-- Überall eingebaut: Website-Header/Footer (main.js), Hero-Mockups, Favicon (PNG) auf allen 8 Seiten, Launcher-Topbar, App-Icon (512px PNG + ICO)
-- Weihnachtliches bleibt: Schnee auf Website + in der App, festive Banner — unverändert
-- Launcher 1.3.2: Version bump, Footer, Banner-Text; Bugfix: kaputte verschachtelte Banner-Zeile in der App repariert
-- updates.html Changelog angepasst; alte Weihnachts-Logo-Dateien entfernt
+- Das originale Schild-Logo (rot, A) ist zurück — Website-Header/Footer, Hero-Mockups, Favicon auf allen 8 Seiten, Launcher-Topbar
+- App-Icon wieder das Original (512px PNG + ICO aus der Historie wiederhergestellt)
+- Weihnachtliches bleibt komplett: Schnee auf Website + in der App, festive Banner
+- Launcher 1.3.3: Version bump + Banner-Text, damit alle installierten Launcher das Update automatisch ziehen und wieder das Schild-Icon bekommen
+- updates.html Changelog ehrlich angepasst ("Das klassische Schild-Logo ist zurück"); alte Logo-Bilder (logo.png) entfernt
 
 ## Verification
-- `node --check` auf alle berührten JS-Dateien: OK
-- jsdom-Checks (29/29): Favicon = logo.png auf allen 8 Seiten, main.js 3× logo.png, Launcher brand-mark, snow.js/snow-canvas/festive-banner/festive-bar bleiben, keine logo-christmas-Referenzen mehr, package.json = 1.3.2
-- App-Icon visuell geprüft: Logo 1:1, nichts abgeschnitten
+- `node --check` auf alle JS-Dateien: OK
+- jsdom-Checks (29/29): Favicon = app-icon.svg auf allen 8 Seiten, main.js 3× logo-mark.svg, Launcher brand-mark = logo-mark.svg, snow-canvas/festive-banner/festive-bar bleiben, package.json = 1.3.3
+- App-Icon visuell geprüft: Schild-Logo mit A
