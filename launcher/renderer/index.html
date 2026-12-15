@@ -82,7 +82,8 @@
             <b id="char-name" class="char-big">Spieler</b>
             <div class="char-stage">
               <div class="char-ring" aria-hidden="true"></div>
-              <div id="mc-char" class="mc-char" aria-label="Dein Minecraft-Charakter">
+              <canvas id="mc-canvas3d" class="mc-canvas3d" width="300" height="420" aria-label="Dein Minecraft-Charakter (3D, drehbar)"></canvas>
+              <div id="mc-char" class="mc-char" aria-label="Dein Minecraft-Charakter" hidden>
                 <div class="mc-part mc-head"></div>
                 <div class="mc-part mc-body"></div>
                 <div class="mc-part mc-arm arm-r"></div>
@@ -91,6 +92,7 @@
                 <div class="mc-part mc-leg leg-l"></div>
               </div>
             </div>
+            <p class="char-hint" aria-hidden="true">ziehen = drehen &middot; scrollen = zoomen</p>
             <button id="play" class="launch-btn" type="button">SPIELEN</button>
             <div class="under-launch" id="under-launch">MINECRAFT 26.2 &middot; FABRIC 0.20.1</div>
           </div>
@@ -217,6 +219,7 @@
     </div>
   </div>
 
+  <script src="vendor/skinview3d.bundle.js"></script>
   <script src="ui.js"></script>
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
 </body>

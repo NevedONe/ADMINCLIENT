@@ -66,9 +66,57 @@
     progressText.textContent = '0%';
   }
 
-  /* ---------- Charakter ---------- */
+  /* ---------- Charakter (3D, drehbar) ---------- */
+  const charCanvas = $('mc-canvas3d');
+  let skinViewer = null;
+  let currentSkinUrl = null;
+  let spinAnim = null; // {start, from, dur}
+
+  function initSkinViewer() {
+    if (skinViewer || !charCanvas || typeof skinview3d === 'undefined') return false;
+    try {
+      skinViewer = new skinview3d.SkinViewer({
+        canvas: charCanvas,
+        width: 300,
+        height: 420,
+        renderPaused: false
+      });
+      skinViewer.background = null;
+      skinViewer.animation = new skinview3d.IdleAnimation();
+      skinViewer.autoRotate = true;
+      skinViewer.autoRotateSpeed = 1.1;
+      skinViewer.zoom = 0.78;
+      if (skinViewer.controls) {
+        skinViewer.controls.enablePan = false;
+        skinViewer.controls.enableZoom = true;
+        skinViewer.controls.minDistance = 20;
+        skinViewer.controls.maxDistance = 90;
+      }
+      return true;
+    } catch (e) {
+      skinViewer = null;
+      return false;
+    }
+  }
+
+  function spinOnce() {
+    // kleine 360°-Drehung als "Winken"-Ersatz, bevorzugt ueber AutoRotate
+    if (!skinViewer) return;
+    spinAnim = { start: performance.now(), from: skinViewer.playerObject.rotation.y, dur: 1400 };
+    const step = () => {
+      if (!spinAnim || !skinViewer) return;
+      const t = Math.min(1, (performance.now() - spinAnim.start) / spinAnim.dur);
+      const ease = 0.5 - 0.5 * Math.cos(t * Math.PI);
+      skinViewer.playerObject.rotation.y = spinAnim.from + ease * Math.PI * 2;
+      if (t < 1) requestAnimationFrame(step);
+      else spinAnim = null;
+    };
+    requestAnimationFrame(step);
+  }
+
   let waveTimer = null;
   function wave() {
+    if (skinViewer) { spinOnce(); return; }
     if (!charEl) return;
     charEl.classList.remove('waving');
     void charEl.offsetWidth;
@@ -79,24 +127,33 @@
 
   async function renderCharacter(idOrName) {
     const key = String(idOrName || '').trim() || 'MHF_Steve';
-    if (!charEl) return;
-    let localSkin = null;
-    try { localSkin = await window.admin.skinGet(); } catch (e) {}
-    if (localSkin) {
-      charEl.style.setProperty('--skin-url', 'url("' + localSkin + '")');
+    let skinUrl = null;
+    try { skinUrl = await window.admin.skinGet(); } catch (e) {}
+    if (!skinUrl) skinUrl = 'https://mc-heads.net/skin/' + encodeURIComponent(key);
+    currentSkinUrl = skinUrl;
+
+    if (initSkinViewer()) {
+      charEl.hidden = true;
+      charCanvas.style.display = 'block';
+      try { await skinViewer.loadSkin(skinUrl); } catch (e) {
+        if (skinUrl !== 'https://mc-heads.net/skin/MHF_Steve') return renderCharacter('MHF_Steve');
+      }
       wave();
       return;
     }
-    const img = new Image();
-    img.onload = () => {
-      charEl.style.setProperty('--skin-url', 'url("' + img.src + '")');
-      wave();
-    };
-    img.onerror = () => { if (key !== 'MHF_Steve') renderCharacter('MHF_Steve'); };
-    img.src = 'https://mc-heads.net/skin/' + encodeURIComponent(key);
+
+    // Fallback: 2D-Figur, falls WebGL/3D nicht verfuegbar
+    if (charEl) charEl.hidden = false;
+    if (charCanvas) charCanvas.style.display = 'none';
+    if (!charEl) return;
+    charEl.style.setProperty('--skin-url', 'url("' + skinUrl + '")');
+    const probe = new Image();
+    probe.onerror = () => { if (key !== 'MHF_Steve') renderCharacter('MHF_Steve'); };
+    probe.src = skinUrl;
+    wave();
   }
 
-  setInterval(() => { if (charEl && !charEl.classList.contains('waving')) wave(); }, 15000);
+  setInterval(() => { wave(); }, 15000);
 
   function applySession(s) {
     session = s;
