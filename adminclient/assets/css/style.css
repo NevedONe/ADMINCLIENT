@@ -1550,3 +1550,18 @@ select.ac-select:focus, input.ac-input:focus, textarea.ac-input:focus { border-c
   font-weight: 600;
 }
 .store-btn svg { color: var(--red-bright, #e50924); }
+
+/* Cape-Badge auf der Store-Seite */
+.chip {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fff;
+  background: linear-gradient(90deg, #790014, #e50924);
+  border: 1px solid rgba(229, 9, 36, 0.5);
+  border-radius: 999px;
+  padding: 4px 12px;
+}
