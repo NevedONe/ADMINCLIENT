@@ -45,13 +45,13 @@
     namePlaceholder: { de: 'Spielername (f\u00fcr Offline)', en: 'Player name (for offline)' },
     msLabel: { de: 'MIT MICROSOFT ANMELDEN', en: 'SIGN IN WITH MICROSOFT' },
     bannerNew: { de: 'WAS IST NEU', en: "WHAT'S NEW" },
-    bannerNewSub: { de: 'v1.3.7 \u2014 neues Mod-Men\u00fc, Deutsch/English', en: 'v1.3.7 \u2014 new mod menu, English/German' },
+    bannerNewSub: { de: 'v1.3.8 \u2014 Skin-Bibliothek & Skin im Spiel', en: 'v1.3.8 \u2014 skin library & skin in-game' },
     bannerCoins: { de: 'COINS', en: 'COINS' },
     bannerCoinsSub: { de: 'Jeden Tag ein Bonus \u2014 ohne echtes Geld', en: 'Daily bonus \u2014 no real money' },
     bannerMs: { de: 'MICROSOFT-LOGIN', en: 'MICROSOFT LOGIN' },
     bannerMsSub: { de: 'Einmaliges Setup \u2014 Anleitung im Support', en: 'One-time setup \u2014 guide in Support' },
-    skinPick: { de: 'Skin-Datei w\u00e4hlen (PNG)', en: 'Choose skin file (PNG)' },
-    skinClear: { de: 'Hochgeladenen Skin zur\u00fccksetzen', en: 'Reset uploaded skin' },
+    skinAdd: { de: 'Skin hinzuf\u00fcgen (PNG)', en: 'Add skin (PNG)' },
+    skinClear: { de: 'Aktiven Skin zur\u00fccksetzen', en: 'Reset active skin' },
     skinWeb: { de: 'Skin auf minecraft.net \u00e4ndern', en: 'Change skin on minecraft.net' },
     installedMods: { de: 'INSTALLIERTE MODS', en: 'INSTALLED MODS' },
     modsSearchPh: { de: 'Mods suchen \u2014 z. B. Sodium, JEI, MiniMap \u2026', en: 'Search mods \u2014 e.g. Sodium, JEI, MiniMap \u2026' },
@@ -95,8 +95,8 @@
       if (key === 'COINS') { title.textContent = t('bannerCoins'); sub.textContent = t('bannerCoinsSub'); }
       if (key === 'MICROSOFT-LOGIN' || key === 'MICROSOFT LOGIN') { title.textContent = t('bannerMs'); sub.textContent = t('bannerMsSub'); }
     });
-    const pick = $('skin-pick-btn');
-    if (pick) { pick.childNodes[0].textContent = t('skinPick') + ' '; }
+    const add = $('skin-add-btn');
+    if (add) { add.childNodes[0].textContent = t('skinAdd') + ' '; }
     const clear = $('skin-clear-btn');
     if (clear) { clear.textContent = t('skinClear'); }
     const web = $('open-skins');
@@ -181,7 +181,6 @@
   const charCanvas = $('mc-canvas3d');
   let skinViewer = null;
   let currentSkinUrl = null;
-  let spinAnim = null; // {start, from, dur}
 
   function initSkinViewer() {
     if (skinViewer || !charCanvas || typeof skinview3d === 'undefined') return false;
@@ -193,9 +192,6 @@
         renderPaused: false
       });
       skinViewer.background = null;
-      skinViewer.animation = new skinview3d.IdleAnimation();
-      skinViewer.autoRotate = true;
-      skinViewer.autoRotateSpeed = 1.1;
       skinViewer.zoom = 0.78;
       if (skinViewer.controls) {
         skinViewer.controls.enablePan = false;
@@ -208,32 +204,6 @@
       skinViewer = null;
       return false;
     }
-  }
-
-  function spinOnce() {
-    // kleine 360°-Drehung als "Winken"-Ersatz, bevorzugt ueber AutoRotate
-    if (!skinViewer) return;
-    spinAnim = { start: performance.now(), from: skinViewer.playerObject.rotation.y, dur: 1400 };
-    const step = () => {
-      if (!spinAnim || !skinViewer) return;
-      const t = Math.min(1, (performance.now() - spinAnim.start) / spinAnim.dur);
-      const ease = 0.5 - 0.5 * Math.cos(t * Math.PI);
-      skinViewer.playerObject.rotation.y = spinAnim.from + ease * Math.PI * 2;
-      if (t < 1) requestAnimationFrame(step);
-      else spinAnim = null;
-    };
-    requestAnimationFrame(step);
-  }
-
-  let waveTimer = null;
-  function wave() {
-    if (skinViewer) { spinOnce(); return; }
-    if (!charEl) return;
-    charEl.classList.remove('waving');
-    void charEl.offsetWidth;
-    charEl.classList.add('waving');
-    clearTimeout(waveTimer);
-    waveTimer = setTimeout(() => charEl.classList.remove('waving'), 2300);
   }
 
   async function renderCharacter(idOrName) {
@@ -249,7 +219,6 @@
       try { await skinViewer.loadSkin(skinUrl); } catch (e) {
         if (skinUrl !== 'https://mc-heads.net/skin/MHF_Steve') return renderCharacter('MHF_Steve');
       }
-      wave();
       return;
     }
 
@@ -261,10 +230,131 @@
     const probe = new Image();
     probe.onerror = () => { if (key !== 'MHF_Steve') renderCharacter('MHF_Steve'); };
     probe.src = skinUrl;
-    wave();
   }
 
-  setInterval(() => { wave(); }, 15000);
+  /* ---------- Skin-Bibliothek (NoRisk-Style: Kacheln links, 3D rechts) ---------- */
+  const skinsGrid = $('skins-grid');
+  const skinsCanvas = $('skins-canvas3d');
+  let skinsViewer = null;
+
+  function initSkinsViewer() {
+    if (skinsViewer || !skinsCanvas || typeof skinview3d === 'undefined') return false;
+    try {
+      skinsViewer = new skinview3d.SkinViewer({
+        canvas: skinsCanvas,
+        width: 360,
+        height: 560,
+        renderPaused: false
+      });
+      skinsViewer.background = null;
+      skinsViewer.zoom = 0.85;
+      if (skinsViewer.controls) {
+        skinsViewer.controls.enablePan = false;
+        skinsViewer.controls.enableZoom = true;
+        skinsViewer.controls.minDistance = 20;
+        skinsViewer.controls.maxDistance = 90;
+      }
+      return true;
+    } catch (e) {
+      skinsViewer = null;
+      return false;
+    }
+  }
+
+  async function activeSkinUrl() {
+    try {
+      const u = await window.admin.skinGet();
+      if (u) return u;
+    } catch (e) {}
+    return 'https://mc-heads.net/skin/' + encodeURIComponent(currentSkinKey() || 'MHF_Steve');
+  }
+
+  async function refreshSkinsStage() {
+    if (!skinsCanvas) return;
+    const url = await activeSkinUrl();
+    if (initSkinsViewer()) {
+      skinsCanvas.style.display = 'block';
+      try { await skinsViewer.loadSkin(url); } catch (e) {}
+    }
+  }
+
+  function drawSkinPreview(canvas, thumbUrl) {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const c = canvas.getContext('2d');
+        c.imageSmoothingEnabled = false;
+        c.clearRect(0, 0, canvas.width, canvas.height);
+        const s = canvas.width / 16;
+        // Front-Ansicht aus dem 64x64-Skin: Kopf, Koerper, Arme, Beine
+        c.drawImage(img, 8, 8, 8, 8, 4 * s, 0, 8 * s, 8 * s);
+        c.drawImage(img, 20, 20, 8, 12, 4 * s, 8 * s, 8 * s, 12 * s);
+        c.drawImage(img, 44, 20, 4, 12, 0, 8 * s, 4 * s, 12 * s);
+        c.drawImage(img, 36, 52, 4, 12, 12 * s, 8 * s, 4 * s, 12 * s);
+        c.drawImage(img, 4, 20, 4, 12, 4 * s, 20 * s, 4 * s, 12 * s);
+        c.drawImage(img, 20, 52, 4, 12, 8 * s, 20 * s, 4 * s, 12 * s);
+      } catch (e) {}
+    };
+    img.src = thumbUrl;
+  }
+
+  async function refreshSkinsAll() {
+    await renderSkinsLibrary();
+    await refreshSkinsStage();
+  }
+
+  async function renderSkinsLibrary() {
+    if (!skinsGrid) return;
+    let skins = [];
+    try {
+      const res = await window.admin.skinsList();
+      skins = (res && res.skins) || [];
+    } catch (e) {}
+    skinsGrid.innerHTML = '';
+    if (!skins.length) {
+      const empty = document.createElement('div');
+      empty.className = 'skins-empty';
+      empty.textContent = 'Noch keine Skins \u2014 f\u00fcge oben eine PNG-Skin-Datei hinzu.';
+      skinsGrid.appendChild(empty);
+      return;
+    }
+    for (const sk of skins) {
+      const card = document.createElement('div');
+      card.className = 'skin-card' + (sk.active ? ' active' : '');
+      const cv = document.createElement('canvas');
+      cv.width = 64;
+      cv.height = 128;
+      const label = document.createElement('span');
+      label.className = 'skin-card-name';
+      label.textContent = sk.name;
+      const del = document.createElement('button');
+      del.className = 'skin-card-del';
+      del.type = 'button';
+      del.title = 'Skin l\u00f6schen';
+      del.setAttribute('aria-label', 'Skin ' + sk.name + ' l\u00f6schen');
+      del.textContent = '\u00d7';
+      del.addEventListener('click', async (ev) => {
+        ev.stopPropagation();
+        try { await window.admin.skinsDelete(sk.name); } catch (e) {}
+        await refreshSkinsAll();
+        renderCharacter(currentSkinKey());
+      });
+      card.appendChild(cv);
+      card.appendChild(label);
+      card.appendChild(del);
+      card.addEventListener('click', async () => {
+        if (sk.active) return;
+        try {
+          const r = await window.admin.skinsSelect(sk.name);
+          if (r && r.ok) setSkinNote('Skin "' + sk.name + '" ist jetzt aktiv \u2014 auch im Spiel.', 'skin-note ok');
+        } catch (e) {}
+        await refreshSkinsAll();
+        renderCharacter(currentSkinKey());
+      });
+      skinsGrid.appendChild(card);
+      if (sk.thumb) drawSkinPreview(cv, sk.thumb);
+    }
+  }
 
   function applySession(s) {
     session = s;
@@ -424,6 +514,9 @@
         runModsSearch();
         refreshInstalled();
       }
+      if (btn.dataset.view === 'skins') {
+        refreshSkinsAll();
+      }
     });
   });
 
@@ -443,15 +536,17 @@
     note.className = cls || 'skin-note';
   }
 
-  $('skin-pick-btn').addEventListener('click', async () => {
+  $('skin-add-btn').addEventListener('click', async () => {
     try {
-      const res = await window.admin.skinPick();
+      const res = await window.admin.skinsAdd();
       if (res && res.ok) {
-        setSkinNote('Skin hochgeladen \u2014 dein Charakter zeigt jetzt deinen Look!', 'skin-note ok');
+        try { await window.admin.skinsSelect(res.name); } catch (e) {}
+        setSkinNote('Skin "' + res.name + '" hinzugef\u00fcgt und aktiviert \u2014 auch im Spiel sichtbar.', 'skin-note ok');
+        setStatus('Skin hinzugef\u00fcgt: ' + res.name, 'ok');
+        await refreshSkinsAll();
         renderCharacter(currentSkinKey());
-        setStatus('Skin erfolgreich hochgeladen.', 'ok');
       } else if (res && !res.canceled) {
-        setSkinNote((res && res.error) || 'Skin konnte nicht geladen werden.', 'skin-note err');
+        setSkinNote((res && res.error) || 'Skin konnte nicht hinzugef\u00fcgt werden.', 'skin-note err');
       }
     } catch (err) {
       setSkinNote((err && err.message) || String(err), 'skin-note err');
@@ -461,7 +556,8 @@
   $('skin-clear-btn').addEventListener('click', async () => {
     try {
       await window.admin.skinClear();
-      setSkinNote('Hochgeladener Skin entfernt \u2014 zur\u00fcck zum Standard-Look.');
+      setSkinNote('Aktiver Skin entfernt \u2014 zur\u00fcck zum Standard-Look.');
+      await refreshSkinsAll();
       renderCharacter(currentSkinKey());
     } catch (err) {
       setSkinNote((err && err.message) || String(err), 'skin-note err');
