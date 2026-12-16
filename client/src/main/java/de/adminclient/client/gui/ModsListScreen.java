@@ -68,6 +68,7 @@ public class ModsListScreen extends Screen {
     private int[] searchRect;
     private int[] backRect;
     private int[] closeRect;
+    private int scrollOffset = 0;
     private long openTime;
 
     public ModsListScreen() {
@@ -76,6 +77,14 @@ public class ModsListScreen extends Screen {
 
     @Override
     protected void init() {
+        try {
+            initUi();
+        } catch (Throwable t) {
+            AdminClient.LOGGER.error("Mods init fehlgeschlagen", t);
+        }
+    }
+
+    private void initUi() {
         openTime = System.currentTimeMillis();
         catRects.clear();
         rows.clear();
@@ -102,6 +111,7 @@ public class ModsListScreen extends Screen {
         }
 
         searchRect = new int[]{left + PANEL_W - SEARCH_W - 12, top + 8, left + PANEL_W - 12, top + 8 + SEARCH_H};
+        scrollOffset = Math.max(0, Math.min(maxScroll(), scrollOffset));
         int barTop = contentBottom;
         int btnW = 104;
         backRect = new int[]{left + 12, barTop + 10, left + 12 + btnW, barTop + 32};
@@ -118,7 +128,15 @@ public class ModsListScreen extends Screen {
                 rows++;
             }
         }
-        return HEADER_H + 6 + Math.max(rows, 4) * ROW_H + 6 + BAR_H;
+        return Math.min(HEADER_H + 6 + Math.max(rows, 4) * ROW_H + 6 + BAR_H, Math.max(150, this.height - 24));
+    }
+
+    private int visibleRows() {
+        return Math.max(1, (contentBottom - contentTop - 8) / ROW_H);
+    }
+
+    private int maxScroll() {
+        return Math.max(0, rows.size() - visibleRows());
     }
 
     private int switchX(ToggleRow row) {
@@ -137,6 +155,7 @@ public class ModsListScreen extends Screen {
         }
         if (searchActive && event.key() == BACKSPACE && !search.isEmpty()) {
             search = search.substring(0, search.length() - 1);
+            scrollOffset = 0;
             this.init(this.width, this.height);
             return true;
         }
@@ -147,10 +166,21 @@ public class ModsListScreen extends Screen {
     public boolean charTyped(CharacterEvent event) {
         if (searchActive && event.isAllowedChatCharacter()) {
             search += event.codepointAsString();
+            scrollOffset = 0;
             this.init(this.width, this.height);
             return true;
         }
         return super.charTyped(event);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double xa, double ya) {
+        int before = scrollOffset;
+        scrollOffset = Math.max(0, Math.min(maxScroll(), scrollOffset - (int) Math.signum(ya)));
+        if (scrollOffset != before) {
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, xa, ya);
     }
 
     @Override
@@ -162,14 +192,19 @@ public class ModsListScreen extends Screen {
             if (in(catRects.get(i), mx, my)) {
                 if (cat != i) {
                     cat = i;
+                    scrollOffset = 0;
                     this.init(this.width, this.height);
                 }
                 return true;
             }
         }
         for (ToggleRow row : rows) {
+            int ry = row.y() - scrollOffset * ROW_H;
+            if (ry < contentTop + 4 || ry + ROW_H > contentBottom + 2) {
+                continue;
+            }
             int sx = switchX(row);
-            if (mx >= sx && mx < sx + SWITCH_W && my >= row.y() && my < row.y() + SWITCH_H + 8) {
+            if (mx >= sx && mx < sx + SWITCH_W && my >= ry && my < ry + SWITCH_H + 8) {
                 boolean now = !row.m().get().getAsBoolean();
                 row.m().set().accept(now);
                 AdminClient.CONFIG.save();
@@ -197,7 +232,27 @@ public class ModsListScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(g, mouseX, mouseY, delta);
+        try {
+            super.extractRenderState(g, mouseX, mouseY, delta);
+            drawUi(g, mouseX, mouseY, delta);
+        } catch (Throwable t) {
+            AdminClient.LOGGER.error("Mods render fehlgeschlagen", t);
+            drawFallback(g);
+        }
+    }
+
+    /** Notfall-Darstellung mit Vanilla-Schrift — das Mod-Menue darf NIE crashen. */
+    private void drawFallback(GuiGraphicsExtractor g) {
+        try {
+            g.fill(0, 0, this.width, this.height, 0x48080808);
+            g.centeredText(this.font, Component.literal("MODS \u00b7 ADMINCLIENT"), this.width / 2, this.height / 2 - 20, 0xFFe50924);
+            g.centeredText(this.font, Component.literal("ESC \u00b7 Men\u00fc schliessen"), this.width / 2, this.height / 2, 0xFFF2f2f2);
+        } catch (Throwable ignored) {
+            // selbst der Fallback darf nie crashen
+        }
+    }
+
+    private void drawUi(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         int right = left + PANEL_W;
         int bottom = top + panelH();
         int cx = this.width / 2;
@@ -206,9 +261,9 @@ public class ModsListScreen extends Screen {
         float ease = UiFx.easeOut((System.currentTimeMillis() - openTime) / 380f);
         int oy = -Math.round((1f - ease) * 26f);
 
-        // Schatten + Glas-Panel mit Verlauf
+        // Schatten + Glas-Panel mit Verlauf (durchsichtig, roetlich)
         UiFx.shadow(g, left, top + oy, right, bottom + oy, 12);
-        UiFx.vGradient(g, left, top + oy, right, bottom + oy, 0xF2160e11, 0xEA0a0509);
+        UiFx.vGradient(g, left, top + oy, right, bottom + oy, 0xB4160e11, 0xA80a0509);
         UiFx.rrectBorder(g, left, top + oy, right, bottom + oy, 12, 0x30ffffff);
         // rote Glow-Kante oben
         g.fill(left + 16, top + oy, right - 16, top + oy + 2, RED);
@@ -221,7 +276,7 @@ public class ModsListScreen extends Screen {
         // Suchfeld (abgerundet, glueht wenn aktiv)
         boolean searchHover = in(searchRect, mouseX, mouseY);
         int srY = searchRect[1] + oy;
-        UiFx.rrect(g, searchRect[0], srY, searchRect[2], srY + SEARCH_H, 7, 0xFF121015);
+        UiFx.rrect(g, searchRect[0], srY, searchRect[2], srY + SEARCH_H, 7, 0xD0121015);
         UiFx.rrectBorder(g, searchRect[0], srY, searchRect[2], srY + SEARCH_H, 7,
                 searchActive ? RED : searchHover ? 0x50e50924 : 0x30ffffff);
         if (searchActive) {
@@ -232,8 +287,8 @@ public class ModsListScreen extends Screen {
         String shown = search.isEmpty() && !searchActive ? "Suchen..." : (search + (searchActive && (System.currentTimeMillis() / 500) % 2 == 0 ? "_" : ""));
         g.text(this.font, UiText.c(shown), searchRect[0] + 18, srY + 4, search.isEmpty() && !searchActive ? MUTED : WHITE, true);
 
-        // Sidebar (abgerundet)
-        UiFx.rrect(g, left + 6, contentTop + oy, left + SIDEBAR_W, contentBottom + oy, 8, 0xFF101012);
+        // Sidebar (abgerundet, durchsichtig)
+        UiFx.rrect(g, left + 6, contentTop + oy, left + SIDEBAR_W, contentBottom + oy, 8, 0xB4101012);
         for (int i = 0; i < catRects.size(); i++) {
             int[] r = catRects.get(i);
             boolean active = cat == i;
@@ -253,15 +308,22 @@ public class ModsListScreen extends Screen {
             g.text(this.font, UiText.c("Keine Module gefunden."), left + SIDEBAR_W + 12, contentTop + oy + 12, MUTED, true);
         }
 
+        // Modul-Liste: nur im Listenbereich zeichnen (Scissor-Clipping), gescrollt
+        int clipTop = contentTop + oy + 3;
+        int clipBottom = contentBottom + oy - 3;
+        g.enableScissor(left + SIDEBAR_W + 2, clipTop, right - 3, clipBottom);
         for (ToggleRow row : rows) {
-            boolean hover = mouseX >= row.x() && mouseX < right - 4 && mouseY >= row.y() - 3 && mouseY < row.y() + ROW_H - 3;
-            int ry = row.y() + oy;
+            int ry = row.y() + oy - scrollOffset * ROW_H;
+            if (ry + ROW_H < clipTop || ry > clipBottom) {
+                continue;
+            }
+            boolean hover = mouseX >= row.x() && mouseX < right - 4 && mouseY >= ry - 3 && mouseY < ry + ROW_H - 3;
             if (hover) {
                 UiFx.rrect(g, row.x() - 2, ry - 3, right - 4, ry + ROW_H - 3, 7, 0x22e50924);
                 g.fill(row.x() - 2, ry - 3, row.x() - 1, ry + ROW_H - 3, 0x60e50924);
             }
             // Icon in kleiner abgerundeter Kachel
-            UiFx.rrect(g, row.x() + 3, ry, row.x() + 17, ry + 14, 5, 0xFF151114);
+            UiFx.rrect(g, row.x() + 3, ry, row.x() + 17, ry + 14, 5, 0xB4151114);
             UiFx.rrectBorder(g, row.x() + 3, ry, row.x() + 17, ry + 14, 5, hover ? 0x50e50924 : 0x28ffffff);
             UiFx.icon(g, moduleIcon(row.m()), row.x() + 4, ry + 1, 12);
 
@@ -286,6 +348,19 @@ public class ModsListScreen extends Screen {
             UiFx.rrect(g, sx, sy2, sx + SWITCH_W, sy2 + SWITCH_H, 6, on ? RED : SWITCH_OFF);
             int knobX = on ? sx + SWITCH_W - 10 : sx + 2;
             UiFx.rrect(g, knobX, sy2 + 2, knobX + 8, sy2 + SWITCH_H - 2, 3, KNOB);
+        }
+        g.disableScissor();
+
+        // Scrollbar-Anzeige, wenn gescrollt werden kann
+        if (maxScroll() > 0) {
+            int trackTop = clipTop + 2;
+            int trackBottom = clipBottom - 2;
+            int trackX = right - 7;
+            g.fill(trackX, trackTop, trackX + 2, trackBottom, 0x28ffffff);
+            float frac = (float) visibleRows() / (float) rows.size();
+            int thumbH = Math.max(10, Math.round((trackBottom - trackTop) * frac));
+            int thumbY = trackTop + Math.round((trackBottom - trackTop - thumbH) * ((float) scrollOffset / (float) maxScroll()));
+            g.fill(trackX, thumbY, trackX + 2, thumbY + thumbH, 0x90e50924);
         }
 
         drawTextButton(g, shift(backRect, oy), "ZUR\u00dcCK", in(backRect, mouseX, mouseY));

@@ -36,22 +36,26 @@ public class CosmeticShopScreen extends Screen {
 
     @Override
     protected void init() {
-        left = this.width / 2 - PANEL_W / 2;
-        top = Math.max(16, this.height / 2 - PANEL_H / 2);
-        openTime = System.currentTimeMillis();
+        try {
+            left = this.width / 2 - PANEL_W / 2;
+            top = Math.max(16, this.height / 2 - PANEL_H / 2);
+            openTime = System.currentTimeMillis();
 
-        String today = LocalDate.now().toString();
-        if (!today.equals(AdminClient.CONFIG.lastBonus)) {
-            AdminClient.CONFIG.coins += 250;
-            AdminClient.CONFIG.lastBonus = today;
-            AdminClient.CONFIG.save();
-            status = "Tagesbonus: +250 Coins!";
+            String today = LocalDate.now().toString();
+            if (!today.equals(AdminClient.CONFIG.lastBonus)) {
+                AdminClient.CONFIG.coins += 250;
+                AdminClient.CONFIG.lastBonus = today;
+                AdminClient.CONFIG.save();
+                status = "Tagesbonus: +250 Coins!";
+            }
+
+            int barTop = top + PANEL_H - 42;
+            int btnW = 110;
+            backRect = new int[]{left + 16, barTop + 8, left + 16 + btnW, barTop + 30};
+            closeRect = new int[]{left + PANEL_W - 16 - btnW, barTop + 8, left + PANEL_W - 16, barTop + 30};
+        } catch (Throwable t) {
+            AdminClient.LOGGER.error("Store init fehlgeschlagen", t);
         }
-
-        int barTop = top + PANEL_H - 42;
-        int btnW = 110;
-        backRect = new int[]{left + 16, barTop + 8, left + 16 + btnW, barTop + 30};
-        closeRect = new int[]{left + PANEL_W - 16 - btnW, barTop + 8, left + PANEL_W - 16, barTop + 30};
     }
 
     private boolean in(int[] r, double mx, double my) {
@@ -69,16 +73,21 @@ public class CosmeticShopScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
-        double mx = event.x();
-        double my = event.y();
-        if (in(backRect, mx, my)) {
-            if (this.minecraft != null) {
-                this.minecraft.setScreenAndShow(new AdminScreen());
+        try {
+            double mx = event.x();
+            double my = event.y();
+            if (in(backRect, mx, my)) {
+                if (this.minecraft != null) {
+                    this.minecraft.setScreenAndShow(new AdminScreen());
+                }
+                return true;
             }
-            return true;
-        }
-        if (in(closeRect, mx, my)) {
-            onClose();
+            if (in(closeRect, mx, my)) {
+                onClose();
+                return true;
+            }
+        } catch (Throwable t) {
+            AdminClient.LOGGER.error("Store click fehlgeschlagen", t);
             return true;
         }
         return super.mouseClicked(event, doubled);
@@ -92,7 +101,28 @@ public class CosmeticShopScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(g, mouseX, mouseY, delta);
+        try {
+            super.extractRenderState(g, mouseX, mouseY, delta);
+            drawUi(g, mouseX, mouseY, delta);
+        } catch (Throwable t) {
+            AdminClient.LOGGER.error("Store render fehlgeschlagen", t);
+            drawFallback(g);
+        }
+    }
+
+    /** Notfall-Darstellung mit Vanilla-Schrift — der Shop darf NIE das Spiel crashen. */
+    private void drawFallback(GuiGraphicsExtractor g) {
+        try {
+            g.fill(0, 0, this.width, this.height, 0x48080808);
+            g.centeredText(this.font, Component.literal("STORE \u00b7 ADMINCLIENT"), this.width / 2, this.height / 2 - 20, 0xFFe50924);
+            g.centeredText(this.font, Component.literal("Tagesbonus: +250 Coins pro Tag \u2014 Cosmetics kommen bald!"), this.width / 2, this.height / 2, 0xFFF2f2f2);
+            g.centeredText(this.font, Component.literal("ESC \u00b7 Zur\u00fcck zum Men\u00fc"), this.width / 2, this.height / 2 + 20, 0xFF9a9a9a);
+        } catch (Throwable ignored) {
+            // selbst der Fallback darf nie crashen
+        }
+    }
+
+    private void drawUi(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         int right = left + PANEL_W;
         int bottom = top + PANEL_H;
         int cx = this.width / 2;
@@ -105,7 +135,7 @@ public class CosmeticShopScreen extends Screen {
         closeRect = shift(closeRect, oy);
 
         UiFx.shadow(g, l, t, r, b, 12);
-        UiFx.vGradient(g, l, t, r, b, 0xF2160e11, 0xEA0a0509);
+        UiFx.vGradient(g, l, t, r, b, 0xB4160e11, 0xA80a0509);
         UiFx.rrectBorder(g, l, t, r, b, 12, 0x30ffffff);
         g.fill(l + 16, t, r - 16, t + 2, RED);
         g.fill(l + 26, t + 2, r - 26, t + 3, 0x60e50924);
@@ -145,7 +175,7 @@ public class CosmeticShopScreen extends Screen {
     }
 
     private void drawTextButton(GuiGraphicsExtractor g, int[] r, String label, boolean hover) {
-        g.fill(r[0], r[1], r[2], r[3], hover ? HOVER : 0xFF111114);
+        g.fill(r[0], r[1], r[2], r[3], hover ? HOVER : 0xC0111114);
         g.fill(r[0], r[1], r[2], r[1] + 1, hover ? RED : 0xFF2a2a2e);
         g.fill(r[0], r[3] - 1, r[2], r[3], hover ? RED : 0xFF2a2a2e);
         g.centeredText(this.font, UiText.c(label), (r[0] + r[2]) / 2, r[1] + 7, hover ? WHITE : MUTED);
