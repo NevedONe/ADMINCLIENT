@@ -148,6 +148,12 @@ public class ModsListScreen extends Screen {
     }
 
     @Override
+    public boolean shouldCloseOnEsc() {
+        // Vanilla-ESC-Pfad: schliesst den Screen immer, egal was sonst passiert
+        return true;
+    }
+
+    @Override
     public boolean keyPressed(KeyEvent event) {
         if (event.isEscape()) {
             onClose();

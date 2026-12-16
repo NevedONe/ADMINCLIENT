@@ -165,15 +165,25 @@
         <!-- ============ CAPES ============ -->
         <section class="view" id="view-capes">
           <div class="page-panel glass">
-            <span class="eyebrow">CAPES</span>
-            <h2>Capes <span class="accent">kommen bald</span></h2>
-            <p>Ingame-Cosmetics (Capes, Wings, Auren &amp; mehr) sind die n&auml;chste gro&szlig;e Stufe f&uuml;r ADMINCLIENT. Wir bauen sie direkt in den Client &mdash; siehe Roadmap.</p>
-            <p>Bis dahin sammelst du im Profil schon Coins f&uuml;r den Store-Start: Tagesbonus von 100 bis 500 Coins pro Tag, ganz ohne echtes Geld.</p>
-            <div style="display:flex;gap:12px;flex-wrap:wrap">
-              <button class="btn-line" id="open-capes-store" type="button">Store-Status ansehen
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M7 17 17 7M9 7h8v8"/></svg>
-              </button>
-              <button class="btn-line ghost" id="open-capes-updates" type="button">Roadmap ansehen</button>
+            <div class="skins-layout">
+              <div class="skins-library">
+                <span class="eyebrow">CAPES</span>
+                <h2>ADMINCLIENT-<span class="accent">Capes</span></h2>
+                <p class="skins-sub">Echte Capes f&uuml;r deinen R&uuml;cken &mdash; kostenlos, nie echtes Geld. Mit einem Klick aktivieren, dein aktives Cape wird im Spiel geladen.</p>
+                <div class="skins-actions">
+                  <button class="btn-line ghost" id="cape-clear-btn" type="button">Cape zur&uuml;cksetzen</button>
+                  <button class="btn-line ghost" id="open-capes-store" type="button">Store ansehen
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M7 17 17 7M9 7h8v8"/></svg>
+                  </button>
+                </div>
+                <p class="skin-note" id="cape-note" hidden></p>
+                <div class="skins-grid capes-grid" id="capes-grid" aria-label="Cape-Bibliothek"></div>
+                <p class="skins-foot">Alle ADMINCLIENT-Capes sind gratis &mdash; Wings &amp; Auren kommen sp&auml;ter in den Store (Coins, nie echtes Geld).</p>
+              </div>
+              <div class="skins-stage">
+                <canvas id="cape-preview" width="120" height="240" aria-label="Aktives Cape (Vorschau)"></canvas>
+                <div class="skins-stage-hints"><span id="cape-preview-label">KEIN CAPE AKTIV</span></div>
+              </div>
             </div>
           </div>
         </section>
@@ -188,7 +198,7 @@
         </a>
         <a class="banner-card" href="#" data-open="updates.html">
           <span class="banner-title">WAS IST NEU</span>
-          <span class="banner-sub">v1.3.8 &mdash; Skin-Bibliothek &amp; Skin im Spiel</span>
+          <span class="banner-sub">v1.3.9 &mdash; Capes &amp; ESC-Fix</span>
           <svg class="news-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg>
         </a>
         <a class="banner-card" href="#" data-open="profile.html">
@@ -206,7 +216,7 @@
     </div>
 
     <footer class="foot">
-      <span>ADMINCLIENT <span id="foot-version">v1.3.8</span></span>
+      <span>ADMINCLIENT <span id="foot-version">v1.3.9</span></span>
       <span id="stat-line" class="stat-line"></span>
       <span id="foot-update" style="color:var(--red-bright);cursor:pointer" hidden>Update verf&uuml;gbar &mdash; klicken zum Installieren</span>
       <span>Fabric Loader 0.20.1 &middot; Windows 10/11</span>
