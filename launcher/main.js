@@ -235,6 +235,93 @@ ipcMain.handle('skin-clear', async () => {
   return { ok: true };
 });
 
+/* ---------- Skin-Bibliothek (mehrere Skin-Dateien, NoRisk-Style) ---------- */
+
+function skinsDir() {
+  return path.join(dataDir(), 'skins');
+}
+
+function sanitizeSkinName(raw) {
+  const base = path.basename(String(raw || ''), '.png');
+  const clean = base.replace(/[^A-Za-z0-9_\- ]/g, '').trim();
+  return clean || 'Skin';
+}
+
+async function readSkinActive() {
+  try { return await fsp.readFile(skinPath()); } catch (e) { return null; }
+}
+
+ipcMain.handle('skins-list', async () => {
+  const out = [];
+  const active = await readSkinActive();
+  try {
+    const files = (await fsp.readdir(skinsDir())).filter((f) => f.toLowerCase().endsWith('.png')).sort((a, b) => a.localeCompare(b, 'de'));
+    for (const f of files) {
+      const buf = await fsp.readFile(path.join(skinsDir(), f));
+      let isActive = false;
+      if (active) {
+        try { isActive = Buffer.compare(buf, active) === 0; } catch (e) {}
+      }
+      out.push({ name: f.slice(0, -4), active: isActive, thumb: 'data:image/png;base64,' + buf.toString('base64') });
+    }
+  } catch (e) {}
+  return { ok: true, skins: out };
+});
+
+ipcMain.handle('skins-add', async () => {
+  try {
+    const res = await dialog.showOpenDialog(win, {
+      title: 'Skin zur Bibliothek hinzuf\u00fcgen',
+      filters: [{ name: 'Minecraft Skin', extensions: ['png'] }],
+      properties: ['openFile']
+    });
+    if (res.canceled || !res.filePaths || !res.filePaths[0]) return { ok: false, canceled: true };
+    const src = res.filePaths[0];
+    const base = sanitizeSkinName(src);
+    await fsp.mkdir(skinsDir(), { recursive: true });
+    let dest = path.join(skinsDir(), base + '.png');
+    let n = 2;
+    while (fs.existsSync(dest)) { dest = path.join(skinsDir(), base + ' ' + n + '.png'); n++; }
+    await fsp.copyFile(src, dest);
+    const name = path.basename(dest, '.png');
+    log('Skin zur Bibliothek hinzugef\u00fcgt: ' + name);
+    return { ok: true, name };
+  } catch (err) {
+    return { ok: false, error: (err && err.message) || String(err) };
+  }
+});
+
+ipcMain.handle('skins-select', async (_event, name) => {
+  try {
+    const file = path.join(skinsDir(), sanitizeSkinName(name) + '.png');
+    if (!fs.existsSync(file)) return { ok: false, error: 'Skin nicht gefunden.' };
+    await fsp.mkdir(dataDir(), { recursive: true });
+    await fsp.copyFile(file, skinPath());
+    log('Aktiver Skin: ' + sanitizeSkinName(name));
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: (err && err.message) || String(err) };
+  }
+});
+
+ipcMain.handle('skins-delete', async (_event, name) => {
+  try {
+    const clean = sanitizeSkinName(name);
+    const file = path.join(skinsDir(), clean + '.png');
+    let wasActive = false;
+    const active = await readSkinActive();
+    if (active) {
+      try { wasActive = Buffer.compare(await fsp.readFile(file), active) === 0; } catch (e) {}
+    }
+    await fsp.unlink(file);
+    if (wasActive) { try { await fsp.unlink(skinPath()); } catch (e) {} }
+    log('Skin aus Bibliothek entfernt: ' + clean);
+    return { ok: true, wasActive };
+  } catch (err) {
+    return { ok: false, error: (err && err.message) || String(err) };
+  }
+});
+
 ipcMain.handle('ms-login', async () => {
   try {
     const session = await msAuthenticate((msg) => send('launcher-log', msg));
@@ -474,6 +561,78 @@ async function ensureFabricApi(root, mcVersion) {
   log('Fabric-API installiert: ' + file.filename);
 }
 
+/* CustomSkinLoader: laedt deinen aktiven Skin auch OHNE Microsoft-Login im Spiel
+   (Lizenz: wir buendeln nicht, wir laden passend zur MC-Version von Modrinth). */
+const SKIN_MOD_PROJECT = 'customskinloader';
+
+async function fetchModrinthVersions(project, mcVersion) {
+  const query = encodeURIComponent(JSON.stringify([mcVersion]));
+  const loaders = encodeURIComponent(JSON.stringify(['fabric']));
+  const listRes = await fetch(`https://api.modrinth.com/v2/project/${project}/version?game_versions=${query}&loaders=${loaders}`, { headers: { 'User-Agent': MODRINTH_UA } });
+  if (!listRes.ok) {
+    throw new Error('Modrinth-Liste konnte nicht geladen werden (HTTP ' + listRes.status + ')');
+  }
+  let versions = await listRes.json();
+  if (!Array.isArray(versions)) versions = [];
+  if (!versions.length) {
+    // Universal-Jars listen nicht jede MC-Version — ohne Filter nochmal probieren
+    const allRes = await fetch(`https://api.modrinth.com/v2/project/${project}/version?loaders=${loaders}`, { headers: { 'User-Agent': MODRINTH_UA } });
+    if (allRes.ok) {
+      const all = await allRes.json();
+      if (Array.isArray(all)) versions = all;
+    }
+  }
+  return versions;
+}
+
+async function ensureSkinMod(root, mcVersion) {
+  const modsDir = path.join(root, 'mods');
+  await fsp.mkdir(modsDir, { recursive: true });
+
+  const versions = await fetchModrinthVersions(SKIN_MOD_PROJECT, mcVersion);
+  if (!versions.length) {
+    log('Keine CustomSkinLoader-Version gefunden (ueberspringe Ingame-Skin).');
+    return;
+  }
+  const release = versions.find((v) => v.version_type === 'release') || versions[0];
+  const file = release.files.find((f) => f.primary) || release.files[0];
+  const target = file.filename;
+  const dest = path.join(modsDir, target);
+
+  for (const f of await fsp.readdir(modsDir)) {
+    if (/^customskinloader.*\.jar$/i.test(f) && f !== target) {
+      await fsp.rm(path.join(modsDir, f), { force: true });
+      log('Alten Skin-Loader entfernt: ' + f);
+    }
+  }
+
+  if (fs.existsSync(dest)) {
+    log('Skin-Loader bereits vorhanden: ' + target);
+    return;
+  }
+
+  log('Lade CustomSkinLoader ' + release.version_number + ' von Modrinth ...');
+  const dl = await fetch(file.url, { headers: { 'User-Agent': MODRINTH_UA } });
+  if (!dl.ok) {
+    throw new Error('Skin-Loader-Download fehlgeschlagen (HTTP ' + dl.status + ')');
+  }
+  await fsp.writeFile(dest, Buffer.from(await dl.arrayBuffer()));
+  log('Skin-Loader installiert: ' + target);
+}
+
+async function ensureLocalSkin(root, playerName) {
+  try {
+    if (!fs.existsSync(skinPath())) return;
+    const destDir = path.join(root, 'CustomSkinLoader', 'LocalSkin');
+    await fsp.mkdir(destDir, { recursive: true });
+    const safe = String(playerName || 'Spieler').replace(/[^A-Za-z0-9_]/g, '') || 'Spieler';
+    await fsp.copyFile(skinPath(), path.join(destDir, safe + '.png'));
+    log('Skin fuer "' + safe + '" ins Spiel uebernommen (CustomSkinLoader/LocalSkin).');
+  } catch (e) {
+    log('Skin-UEbernahme fehlgeschlagen: ' + ((e && e.message) || e));
+  }
+}
+
 /* Simple Voice Chat: Lizenz ist All Rights Reserved -> wir buendeln sie NICHT,
    sondern laden die passende Version beim ersten Start automatisch von Modrinth. */
 const SVC_PROJECT = 'simple-voice-chat';
@@ -569,6 +728,12 @@ ipcMain.handle('launch', async (_event, name, mcVersion, mode) => {
     } catch (e) {
       log('Voice Chat konnte nicht geladen werden (offline?) - Starte ohne: ' + (e && e.message ? e.message : e));
     }
+    try {
+      await ensureSkinMod(root, version);
+    } catch (e) {
+      log('Skin-Loader konnte nicht geladen werden (offline?) - Starte ohne: ' + (e && e.message ? e.message : e));
+    }
+    await ensureLocalSkin(root, playerName);
 
     const launcher = new Client();
     launcher.on('debug', (m) => log(String(m)));

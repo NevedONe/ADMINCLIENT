@@ -1,1 +1,1 @@
-Mod 1.2.5 + Launcher 1.3.7: Modul-Liste passt sich der Hoehe an (Scrollen), Menues durchsichtiger, Shop-Crash gesichert
+Launcher 1.3.8: Skin-Bibliothek (Kacheln + 3D-Buehne, ohne Auto-Drehung) + Skin im Spiel sichtbar (CustomSkinLoader)
