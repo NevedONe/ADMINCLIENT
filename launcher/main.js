@@ -864,7 +864,7 @@ ipcMain.handle('launch', async (_event, name, mcVersion, mode) => {
 });
 
 /* ---------- Mods-Browser (Modrinth + optionales CurseForge) ---------- */
-const MODRINTH_UA = 'ADMINCLIENT-Launcher/1.0 (github.com/NevedONe/zwischen-schule-liebe-gaming)';
+const MODRINTH_UA = 'ADMINCLIENT-Launcher/1.0 (github.com/NevedONe/ADMINCLIENT)';
 
 function readCurseForgeKey() {
   const candidates = [
@@ -1099,7 +1099,7 @@ ipcMain.handle('mods-remove', async (_event, file) => {
 });
 
 /* ---------- Auto-Update ---------- */
-const VERSION_URL = 'https://raw.githubusercontent.com/NevedONe/zwischen-schule-liebe-gaming/main/launcher/version.json';
+const VERSION_URL = 'https://raw.githubusercontent.com/NevedONe/ADMINCLIENT/main/launcher/version.json';
 
 function isWindows() {
   return process.platform === 'win32';
