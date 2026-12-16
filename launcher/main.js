@@ -474,6 +474,53 @@ async function ensureFabricApi(root, mcVersion) {
   log('Fabric-API installiert: ' + file.filename);
 }
 
+/* Simple Voice Chat: Lizenz ist All Rights Reserved -> wir buendeln sie NICHT,
+   sondern laden die passende Version beim ersten Start automatisch von Modrinth. */
+const SVC_PROJECT = 'simple-voice-chat';
+
+async function ensureVoiceChatMod(root, mcVersion) {
+  const modsDir = path.join(root, 'mods');
+  await fsp.mkdir(modsDir, { recursive: true });
+
+  const query = encodeURIComponent(JSON.stringify([mcVersion]));
+  const loaders = encodeURIComponent(JSON.stringify(['fabric']));
+  const listRes = await fetch(`https://api.modrinth.com/v2/project/${SVC_PROJECT}/version?game_versions=${query}&loaders=${loaders}`, { headers: { 'User-Agent': MODRINTH_UA } });
+  if (!listRes.ok) {
+    throw new Error('Voice-Chat-Liste konnte nicht geladen werden (HTTP ' + listRes.status + ')');
+  }
+  const versions = await listRes.json();
+  if (!Array.isArray(versions) || !versions.length) {
+    log('Keine Simple-Voice-Chat-Version fuer Minecraft ' + mcVersion + ' gefunden (ueberspringe Voice Chat).');
+    return;
+  }
+  const release = versions.find((v) => v.version_type === 'release') || versions[0];
+  const file = release.files.find((f) => f.primary) || release.files[0];
+  const target = file.filename;
+  const dest = path.join(modsDir, target);
+
+  // Alte Voice-Chat-Jars mit anderer Version entfernen (z. B. nach MC-Wechsel)
+  for (const f of await fsp.readdir(modsDir)) {
+    if (/^simple-voice-chat.*\.jar$/i.test(f) && f !== target) {
+      await fsp.rm(path.join(modsDir, f), { force: true });
+      log('Alte Simple-Voice-Chat-Version entfernt: ' + f);
+    }
+  }
+
+  if (fs.existsSync(dest)) {
+    log('Simple Voice Chat bereits vorhanden: ' + target);
+    return;
+  }
+
+  log('Lade Simple Voice Chat ' + release.version_number + ' von Modrinth ...');
+  const dl = await fetch(file.url, { headers: { 'User-Agent': MODRINTH_UA } });
+  if (!dl.ok) {
+    throw new Error('Voice-Chat-Download fehlgeschlagen (HTTP ' + dl.status + ')');
+  }
+  const buf = Buffer.from(await dl.arrayBuffer());
+  await fsp.writeFile(dest, buf);
+  log('Simple Voice Chat installiert: ' + target);
+}
+
 ipcMain.handle('launch', async (_event, name, mcVersion, mode) => {
   const version = SUPPORTED_VERSIONS.includes(mcVersion) ? mcVersion : DEFAULT_VERSION;
   if (launching) {
@@ -517,6 +564,11 @@ ipcMain.handle('launch', async (_event, name, mcVersion, mode) => {
     const customId = await ensureFabricProfile(root, version);
     await ensureAdminClientMod(root, version);
     await ensureFabricApi(root, version);
+    try {
+      await ensureVoiceChatMod(root, version);
+    } catch (e) {
+      log('Voice Chat konnte nicht geladen werden (offline?) - Starte ohne: ' + (e && e.message ? e.message : e));
+    }
 
     const launcher = new Client();
     launcher.on('debug', (m) => log(String(m)));
