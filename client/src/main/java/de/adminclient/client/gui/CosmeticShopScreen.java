@@ -59,6 +59,15 @@ public class CosmeticShopScreen extends Screen {
     }
 
     @Override
+    public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+        if (event.isEscape()) {
+            onClose();
+            return true;
+        }
+        return super.keyPressed(event);
+    }
+
+    @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
         double mx = event.x();
         double my = event.y();
@@ -101,13 +110,13 @@ public class CosmeticShopScreen extends Screen {
         g.fill(l + 16, t, r - 16, t + 2, RED);
         g.fill(l + 26, t + 2, r - 26, t + 3, 0x60e50924);
 
-        g.centeredText(this.font, "ADMINCLIENT", cx, t + 7, RED);
-        g.centeredText(this.font, "STORE \u00b7 PLAY DIFFERENT.", cx, t + 21, MUTED);
+        g.centeredText(this.font, UiText.c("ADMINCLIENT"), cx, t + 7, RED);
+        g.centeredText(this.font, UiText.c("STORE \u00b7 PLAY DIFFERENT."), cx, t + 21, MUTED);
 
         String coins = AdminClient.CONFIG.coins + " Coins";
-        int coinsW = this.font.width(coins);
+        int coinsW = UiText.width(this.font, coins);
         g.fill(r - 12 - coinsW - 10, t + 7, r - 8 - coinsW, t + 11, RED);
-        g.text(this.font, coins, r - 8 - coinsW, t + 6, WHITE, true);
+        g.text(this.font, UiText.c(coins), r - 8 - coinsW, t + 6, WHITE, true);
 
         // Cape-Symbol (gezeichnet, kein Bild noetig)
         int capeX = cx - 9;
@@ -118,13 +127,13 @@ public class CosmeticShopScreen extends Screen {
         g.fill(capeX + 16, capeY + 2, capeX + 18, capeY + 22, DARK_RED);
         g.fill(capeX + 7, capeY + 8, capeX + 11, capeY + 16, RED);
 
-        g.centeredText(this.font, "Cosmetics kommen bald!", cx, t + 74, WHITE);
-        g.centeredText(this.font, "Der Shop ist schon da \u2014 Capes, Wings, Auren & Co. folgen.", cx, t + 88, MUTED);
-        g.centeredText(this.font, "Sammel jetzt Coins mit dem Tagesbonus (+250 pro Tag,", cx, t + 104, MUTED);
-        g.centeredText(this.font, "nur durch Spielen \u2014 Coins kosten nie echtes Geld).", cx, t + 114, MUTED);
+        g.centeredText(this.font, UiText.c("Cosmetics kommen bald!"), cx, t + 74, WHITE);
+        g.centeredText(this.font, UiText.c("Der Shop ist schon da \u2014 Capes, Wings, Auren & Co. folgen."), cx, t + 88, MUTED);
+        g.centeredText(this.font, UiText.c("Sammel jetzt Coins mit dem Tagesbonus (+250 pro Tag,"), cx, t + 104, MUTED);
+        g.centeredText(this.font, UiText.c("nur durch Spielen \u2014 Coins kosten nie echtes Geld)."), cx, t + 114, MUTED);
 
         if (!status.isBlank()) {
-            g.centeredText(this.font, status, cx, t + 130, RED);
+            g.centeredText(this.font, UiText.c(status), cx, t + 130, RED);
         }
 
         drawTextButton(g, backRect, "ZUR\u00dcCK", in(backRect, mouseX, mouseY));
@@ -139,6 +148,6 @@ public class CosmeticShopScreen extends Screen {
         g.fill(r[0], r[1], r[2], r[3], hover ? HOVER : 0xFF111114);
         g.fill(r[0], r[1], r[2], r[1] + 1, hover ? RED : 0xFF2a2a2e);
         g.fill(r[0], r[3] - 1, r[2], r[3], hover ? RED : 0xFF2a2a2e);
-        g.centeredText(this.font, label, (r[0] + r[2]) / 2, r[1] + 7, hover ? WHITE : MUTED);
+        g.centeredText(this.font, UiText.c(label), (r[0] + r[2]) / 2, r[1] + 7, hover ? WHITE : MUTED);
     }
 }

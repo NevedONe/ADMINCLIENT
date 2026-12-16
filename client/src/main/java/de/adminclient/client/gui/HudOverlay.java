@@ -100,12 +100,12 @@ public final class HudOverlay {
 
         int x = 6;
         int y = 6;
-        graphics.text(font, "ADMINCLIENT", x, y, RED, true);
+        graphics.text(font, UiText.c("ADMINCLIENT"), x, y, RED, true);
         y += 12;
         for (String[] line : lines) {
             String label = line[0] + ": ";
-            graphics.text(font, label, x, y, MUTED, true);
-            graphics.text(font, line[1], x + font.width(label), y, WHITE, true);
+            graphics.text(font, UiText.c(label), x, y, MUTED, true);
+            graphics.text(font, UiText.c(line[1]), x + UiText.width(font, label), y, WHITE, true);
             y += 12;
         }
     }

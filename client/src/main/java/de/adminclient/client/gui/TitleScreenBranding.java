@@ -29,11 +29,11 @@ public final class TitleScreenBranding {
 
         int x = 6;
         int y = screen.height - 34;
-        g.text(font, "ADMINCLIENT", x, y, WHITE, true);
-        g.text(font, "PLAY DIFFERENT. \u00b7 v" + modVersion(), x, y + 12, RED, true);
+        g.text(font, UiText.c("ADMINCLIENT"), x, y, WHITE, true);
+        g.text(font, UiText.c("PLAY DIFFERENT. \u00b7 v" + modVersion()), x, y + 12, RED, true);
 
         String hint = "Men\u00fc: Rechts-Shift";
-        g.text(font, hint, screen.width - font.width(hint) - 6, 6, MUTED, true);
+        g.text(font, UiText.c(hint), screen.width - UiText.width(font, hint) - 6, 6, MUTED, true);
     }
 
     private static String modVersion() {

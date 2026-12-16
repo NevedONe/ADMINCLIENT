@@ -50,6 +50,15 @@ public class AdminScreen extends Screen {
     }
 
     @Override
+    public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+        if (event.isEscape()) {
+            onClose();
+            return true;
+        }
+        return super.keyPressed(event);
+    }
+
+    @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
         double mouseX = event.x();
         double mouseY = event.y();
@@ -122,12 +131,12 @@ public class AdminScreen extends Screen {
         int cx = this.width / 2;
 
         // Titel + Chip
-        g.centeredText(this.font, "ADMINCLIENT", cx, py + 16, RED);
-        g.centeredText(this.font, "PLAY DIFFERENT.", cx, py + 30, WHITE);
-        int chipW = this.font.width("MOD-MEN\u00dc") + 22;
+        g.centeredText(this.font, UiText.c("ADMINCLIENT"), cx, py + 16, RED);
+        g.centeredText(this.font, UiText.c("PLAY DIFFERENT."), cx, py + 30, WHITE);
+        int chipW = UiText.width(this.font, "MOD-MEN\u00dc") + 22;
         int chipY = py + 44;
         UiFx.rrect(g, cx - chipW / 2, chipY, cx + chipW / 2, chipY + 15, 7, 0x30e50924);
-        g.centeredText(this.font, "MOD-MEN\u00dc", cx, chipY + 4, WHITE);
+        g.centeredText(this.font, UiText.c("MOD-MEN\u00dc"), cx, chipY + 4, WHITE);
 
         // Icon-Tiles: Glas mit Verlauf, Hover hebt an + rot glueht
         for (IconBtn ib : iconButtons) {
@@ -147,46 +156,17 @@ public class AdminScreen extends Screen {
             UiFx.rrectBorder(g, tx, ty, tx + ICON_SIZE, tb, 9, hover ? RED : 0x38ffffff);
             g.fill(tx + 8, ty, tx + ICON_SIZE - 8, ty + 1, hover ? RED : 0x30ffffff);
 
-            drawIcon(g, ib.id(), tx + (ICON_SIZE - 18) / 2, ty + (ICON_SIZE - 18) / 2 - 2, hover ? RED : ICON);
-            g.centeredText(this.font, ib.label(), tx + ICON_SIZE / 2, tb + 4, hover ? WHITE : MUTED);
+            UiFx.icon(g, iconName(ib.id()), tx + (ICON_SIZE - 16) / 2, ty + (ICON_SIZE - 16) / 2 - 2, 16);
+            g.centeredText(this.font, UiText.c(ib.label()), tx + ICON_SIZE / 2, tb + 4, hover ? WHITE : MUTED);
         }
     }
 
-    private void drawIcon(GuiGraphicsExtractor g, IconId id, int x, int y, int color) {
-        switch (id) {
-            case MODS -> {
-                // Wuerfel
-                g.fill(x, y + 3, x + 12, y + 6, color);
-                g.fill(x + 2, y + 6, x + 10, y + 13, color);
-                g.fill(x + 3, y + 7, x + 9, y + 12, 0xFF0c0709);
-                g.fill(x + 5, y + 8, x + 7, y + 11, color);
-                g.fill(x + 4, y, x + 8, y + 3, color);
-            }
-            case OPTIONEN -> {
-                // Zahnrad
-                g.fill(x + 4, y, x + 8, y + 14, color);
-                g.fill(x, y + 4, x + 12, y + 8, color);
-                g.fill(x + 3, y + 3, x + 9, y + 9, color);
-                g.fill(x + 5, y + 5, x + 7, y + 7, 0xFF0c0709);
-            }
-            case STORE -> {
-                // Warenkorb
-                g.fill(x + 1, y + 3, x + 11, y + 5, color);
-                g.fill(x + 2, y + 5, x + 10, y + 10, color);
-                g.fill(x + 3, y + 10, x + 5, y + 13, color);
-                g.fill(x + 8, y + 10, x + 10, y + 13, color);
-                g.fill(x + 3, y, x + 5, y + 2, color);
-                g.fill(x + 8, y, x + 10, y + 2, color);
-            }
-            case SCHLIESSEN -> {
-                // X
-                g.fill(x + 1, y, x + 4, y + 3, color);
-                g.fill(x + 8, y, x + 11, y + 3, color);
-                g.fill(x + 4, y + 3, x + 8, y + 7, color);
-                g.fill(x + 1, y + 9, x + 4, y + 12, color);
-                g.fill(x + 8, y + 9, x + 11, y + 12, color);
-                g.fill(x + 4, y + 7, x + 8, y + 9, color);
-            }
-        }
+    private String iconName(IconId id) {
+        return switch (id) {
+            case MODS -> "mods";
+            case OPTIONEN -> "optionen";
+            case STORE -> "store";
+            case SCHLIESSEN -> "schliessen";
+        };
     }
 }
