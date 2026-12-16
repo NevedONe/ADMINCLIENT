@@ -322,6 +322,50 @@ ipcMain.handle('skins-delete', async (_event, name) => {
   }
 });
 
+/* ---------- Capes (eigene ADMINCLIENT-Capes, kostenlos) ---------- */
+
+function capesResDir() {
+  return path.join(__dirname, 'resources', 'capes');
+}
+
+function capePath() {
+  return path.join(dataDir(), 'cape.png');
+}
+
+ipcMain.handle('capes-list', async () => {
+  const out = [];
+  const active = await (async () => { try { return await fsp.readFile(capePath()); } catch (e) { return null; } })();
+  try {
+    const files = (await fsp.readdir(capesResDir())).filter((f) => f.toLowerCase().endsWith('.png')).sort((a, b) => a.localeCompare(b, 'de'));
+    for (const f of files) {
+      const buf = await fsp.readFile(path.join(capesResDir(), f));
+      let isActive = false;
+      if (active) { try { isActive = Buffer.compare(buf, active) === 0; } catch (e) {} }
+      out.push({ name: f.slice(0, -4), active: isActive, thumb: 'data:image/png;base64,' + buf.toString('base64') });
+    }
+  } catch (e) {}
+  return { ok: true, capes: out };
+});
+
+ipcMain.handle('capes-select', async (_event, name) => {
+  try {
+    const clean = String(name || '').replace(/[^A-Za-z0-9_\- ]/g, '').trim();
+    const file = path.join(capesResDir(), clean + '.png');
+    if (!fs.existsSync(file)) return { ok: false, error: 'Cape nicht gefunden.' };
+    await fsp.mkdir(dataDir(), { recursive: true });
+    await fsp.copyFile(file, capePath());
+    log('Aktives Cape: ' + clean);
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: (err && err.message) || String(err) };
+  }
+});
+
+ipcMain.handle('capes-clear', async () => {
+  try { await fsp.unlink(capePath()); } catch (e) {}
+  return { ok: true };
+});
+
 ipcMain.handle('ms-login', async () => {
   try {
     const session = await msAuthenticate((msg) => send('launcher-log', msg));
@@ -623,13 +667,33 @@ async function ensureSkinMod(root, mcVersion) {
 async function ensureLocalSkin(root, playerName) {
   try {
     if (!fs.existsSync(skinPath())) return;
-    const destDir = path.join(root, 'CustomSkinLoader', 'LocalSkin');
-    await fsp.mkdir(destDir, { recursive: true });
     const safe = String(playerName || 'Spieler').replace(/[^A-Za-z0-9_]/g, '') || 'Spieler';
-    await fsp.copyFile(skinPath(), path.join(destDir, safe + '.png'));
+    const base = path.join(root, 'CustomSkinLoader', 'LocalSkin');
+    // Alle vom CustomSkinLoader unterstuetzten Pfad-Varianten beschreiben
+    for (const sub of ['', 'skins', 'skin']) {
+      const dir = sub ? path.join(base, sub) : base;
+      await fsp.mkdir(dir, { recursive: true });
+      await fsp.copyFile(skinPath(), path.join(dir, safe + '.png'));
+    }
     log('Skin fuer "' + safe + '" ins Spiel uebernommen (CustomSkinLoader/LocalSkin).');
   } catch (e) {
     log('Skin-UEbernahme fehlgeschlagen: ' + ((e && e.message) || e));
+  }
+}
+
+async function ensureLocalCape(root, playerName) {
+  try {
+    if (!fs.existsSync(capePath())) return;
+    const safe = String(playerName || 'Spieler').replace(/[^A-Za-z0-9_]/g, '') || 'Spieler';
+    const base = path.join(root, 'CustomSkinLoader', 'LocalSkin');
+    for (const sub of ['capes', 'cape']) {
+      const dir = path.join(base, sub);
+      await fsp.mkdir(dir, { recursive: true });
+      await fsp.copyFile(capePath(), path.join(dir, safe + '.png'));
+    }
+    log('Cape fuer "' + safe + '" ins Spiel uebernommen (CustomSkinLoader/LocalSkin).');
+  } catch (e) {
+    log('Cape-UEbernahme fehlgeschlagen: ' + ((e && e.message) || e));
   }
 }
 
@@ -734,6 +798,7 @@ ipcMain.handle('launch', async (_event, name, mcVersion, mode) => {
       log('Skin-Loader konnte nicht geladen werden (offline?) - Starte ohne: ' + (e && e.message ? e.message : e));
     }
     await ensureLocalSkin(root, playerName);
+    await ensureLocalCape(root, playerName);
 
     const launcher = new Client();
     launcher.on('debug', (m) => log(String(m)));

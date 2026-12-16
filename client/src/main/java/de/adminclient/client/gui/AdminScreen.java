@@ -54,6 +54,12 @@ public class AdminScreen extends Screen {
     }
 
     @Override
+    public boolean shouldCloseOnEsc() {
+        // Vanilla-ESC-Pfad: schliesst den Screen immer, egal was sonst passiert
+        return true;
+    }
+
+    @Override
     public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
         if (event.isEscape()) {
             onClose();

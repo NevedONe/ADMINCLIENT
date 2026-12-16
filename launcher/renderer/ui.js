@@ -45,7 +45,7 @@
     namePlaceholder: { de: 'Spielername (f\u00fcr Offline)', en: 'Player name (for offline)' },
     msLabel: { de: 'MIT MICROSOFT ANMELDEN', en: 'SIGN IN WITH MICROSOFT' },
     bannerNew: { de: 'WAS IST NEU', en: "WHAT'S NEW" },
-    bannerNewSub: { de: 'v1.3.8 \u2014 Skin-Bibliothek & Skin im Spiel', en: 'v1.3.8 \u2014 skin library & skin in-game' },
+    bannerNewSub: { de: 'v1.3.9 \u2014 Capes & ESC-Fix', en: 'v1.3.9 \u2014 capes & ESC fix' },
     bannerCoins: { de: 'COINS', en: 'COINS' },
     bannerCoinsSub: { de: 'Jeden Tag ein Bonus \u2014 ohne echtes Geld', en: 'Daily bonus \u2014 no real money' },
     bannerMs: { de: 'MICROSOFT-LOGIN', en: 'MICROSOFT LOGIN' },
@@ -207,10 +207,15 @@
   }
 
   async function renderCharacter(idOrName) {
-    const key = String(idOrName || '').trim() || 'MHF_Steve';
     let skinUrl = null;
     try { skinUrl = await window.admin.skinGet(); } catch (e) {}
-    if (!skinUrl) skinUrl = 'https://mc-heads.net/skin/' + encodeURIComponent(key);
+    // Offline OHNE eigenen Skin: Steve zeigen, NICHT den Skin fremder Spieler
+    // (mc-heads-by-name liefert sonst den Look von echten Accounts mit gleichem Namen)
+    if (!skinUrl) {
+      if (session) skinUrl = 'https://mc-heads.net/skin/' + encodeURIComponent(String(idOrName || 'MHF_Steve'));
+      else skinUrl = 'https://mc-heads.net/skin/MHF_Steve';
+    }
+    const key = String(idOrName || '').trim() || 'MHF_Steve';
     currentSkinUrl = skinUrl;
 
     if (initSkinViewer()) {
@@ -228,7 +233,6 @@
     if (!charEl) return;
     charEl.style.setProperty('--skin-url', 'url("' + skinUrl + '")');
     const probe = new Image();
-    probe.onerror = () => { if (key !== 'MHF_Steve') renderCharacter('MHF_Steve'); };
     probe.src = skinUrl;
   }
 
@@ -266,7 +270,8 @@
       const u = await window.admin.skinGet();
       if (u) return u;
     } catch (e) {}
-    return 'https://mc-heads.net/skin/' + encodeURIComponent(currentSkinKey() || 'MHF_Steve');
+    // Offline OHNE eigenen Skin: Steve statt Skin fremder Spieler zeigen
+    return 'https://mc-heads.net/skin/MHF_Steve';
   }
 
   async function refreshSkinsStage() {
@@ -355,6 +360,89 @@
       if (sk.thumb) drawSkinPreview(cv, sk.thumb);
     }
   }
+
+  /* ---------- Cape-Bibliothek (eigene Capes, kostenlos, aktivierbar) ---------- */
+  const capesGrid = $('capes-grid');
+  const capePreview = $('cape-preview');
+  const capePreviewLabel = $('cape-preview-label');
+
+  function drawCapePreview(canvas, thumbUrl) {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const c = canvas.getContext('2d');
+        c.imageSmoothingEnabled = false;
+        c.clearRect(0, 0, canvas.width, canvas.height);
+        // Cape-Front aus der 64x32-Textur: (1,1) 10x16 — gross skaliert
+        c.drawImage(img, 1, 1, 10, 16, 10, 20, 100, 160);
+      } catch (e) {}
+    };
+    img.src = thumbUrl;
+  }
+
+  async function renderCapesLibrary() {
+    if (!capesGrid) return;
+    let capes = [];
+    try {
+      const res = await window.admin.capesList();
+      capes = (res && res.capes) || [];
+    } catch (e) {}
+    capesGrid.innerHTML = '';
+    let activeThumb = null;
+    for (const cp of capes) {
+      const card = document.createElement('div');
+      card.className = 'skin-card cape-card' + (cp.active ? ' active' : '');
+      const cv = document.createElement('canvas');
+      cv.width = 40;
+      cv.height = 80;
+      const label = document.createElement('span');
+      label.className = 'skin-card-name';
+      label.textContent = cp.name;
+      card.appendChild(cv);
+      card.appendChild(label);
+      card.addEventListener('click', async () => {
+        if (cp.active) return;
+        try {
+          const r = await window.admin.capesSelect(cp.name);
+          if (r && r.ok) setCapeNote('Cape "' + cp.name + '" aktiv \u2014 beim n\u00e4chsten Spielstart am R\u00fccken.');
+        } catch (e) {}
+        await renderCapesLibrary();
+      });
+      capesGrid.appendChild(card);
+      if (cp.thumb) {
+        drawCapePreview(cv, cp.thumb);
+        if (cp.active) activeThumb = cp;
+      }
+    }
+    if (capePreview && capePreviewLabel) {
+      if (activeThumb) {
+        drawCapePreview(capePreview, activeThumb.thumb);
+        capePreviewLabel.textContent = 'AKTIV: ' + activeThumb.name.toUpperCase();
+      } else {
+        const c = capePreview.getContext('2d');
+        c.clearRect(0, 0, capePreview.width, capePreview.height);
+        capePreviewLabel.textContent = 'KEIN CAPE AKTIV';
+      }
+    }
+  }
+
+  function setCapeNote(text, cls) {
+    const note = $('cape-note');
+    if (!note) return;
+    note.hidden = false;
+    note.textContent = text;
+    note.className = cls || 'skin-note ok';
+  }
+
+  $('cape-clear-btn').addEventListener('click', async () => {
+    try {
+      await window.admin.capesClear();
+      setCapeNote('Cape entfernt \u2014 wieder ohne Cape unterwegs.');
+    } catch (err) {
+      setCapeNote((err && err.message) || String(err), 'skin-note err');
+    }
+    await renderCapesLibrary();
+  });
 
   function applySession(s) {
     session = s;
@@ -517,6 +605,9 @@
       if (btn.dataset.view === 'skins') {
         refreshSkinsAll();
       }
+      if (btn.dataset.view === 'capes') {
+        renderCapesLibrary();
+      }
     });
   });
 
@@ -564,7 +655,6 @@
     }
   });
   $('open-capes-store').addEventListener('click', () => window.admin.openUrl(BASE_URL + 'store.html'));
-  $('open-capes-updates').addEventListener('click', () => window.admin.openUrl(BASE_URL + 'updates.html'));
   $('app-close').addEventListener('click', () => window.admin.appQuit());
 
   document.querySelectorAll('.banner-card[data-open]').forEach((card) => {
