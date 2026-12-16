@@ -14,7 +14,7 @@ import java.util.List;
 public class AdminScreen extends Screen {
     private static final int RED = 0xFFe50924;
     private static final int DARK_RED = 0xFF790014;
-    private static final int TINT = 0x60080808;
+    private static final int TINT = 0x48080808;
     private static final int MUTED = 0xFFc9c9c9;
     private static final int WHITE = 0xFFF2f2f2;
     private static final int ICON = 0xFFd8d8d8;
@@ -36,16 +36,20 @@ public class AdminScreen extends Screen {
 
     @Override
     protected void init() {
-        iconButtons.clear();
-        openTime = System.currentTimeMillis();
-        int gap = 18;
-        int rowW = 4 * ICON_SIZE + 3 * gap;
-        int ix = this.width / 2 - rowW / 2;
-        int iy = this.height / 2 + 18;
-        String[] labels = {"MODS", "OPTIONEN", "STORE", "SCHLIESSEN"};
-        IconId[] ids = {IconId.MODS, IconId.OPTIONEN, IconId.STORE, IconId.SCHLIESSEN};
-        for (int i = 0; i < 4; i++) {
-            iconButtons.add(new IconBtn(ids[i], ix + i * (ICON_SIZE + gap), iy, labels[i]));
+        try {
+            iconButtons.clear();
+            openTime = System.currentTimeMillis();
+            int gap = 18;
+            int rowW = 4 * ICON_SIZE + 3 * gap;
+            int ix = this.width / 2 - rowW / 2;
+            int iy = this.height / 2 + 18;
+            String[] labels = {"MODS", "OPTIONEN", "STORE", "SCHLIESSEN"};
+            IconId[] ids = {IconId.MODS, IconId.OPTIONEN, IconId.STORE, IconId.SCHLIESSEN};
+            for (int i = 0; i < 4; i++) {
+                iconButtons.add(new IconBtn(ids[i], ix + i * (ICON_SIZE + gap), iy, labels[i]));
+            }
+        } catch (Throwable t) {
+            AdminClient.LOGGER.error("AdminScreen init fehlgeschlagen", t);
         }
     }
 
@@ -60,13 +64,18 @@ public class AdminScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
-        double mouseX = event.x();
-        double mouseY = event.y();
-        for (IconBtn ib : iconButtons) {
-            if (mouseX >= ib.x() && mouseX < ib.x() + ICON_SIZE && mouseY >= ib.y() && mouseY < ib.y() + ICON_SIZE) {
-                onIconClick(ib.id());
-                return true;
+        try {
+            double mouseX = event.x();
+            double mouseY = event.y();
+            for (IconBtn ib : iconButtons) {
+                if (mouseX >= ib.x() && mouseX < ib.x() + ICON_SIZE && mouseY >= ib.y() && mouseY < ib.y() + ICON_SIZE) {
+                    onIconClick(ib.id());
+                    return true;
+                }
             }
+        } catch (Throwable t) {
+            AdminClient.LOGGER.error("AdminScreen click fehlgeschlagen", t);
+            return true;
         }
         return super.mouseClicked(event, doubled);
     }
@@ -107,8 +116,28 @@ public class AdminScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(g, mouseX, mouseY, delta);
+        try {
+            super.extractRenderState(g, mouseX, mouseY, delta);
+            drawUi(g, mouseX, mouseY, delta);
+        } catch (Throwable t) {
+            AdminClient.LOGGER.error("AdminScreen render fehlgeschlagen", t);
+            drawFallback(g);
+        }
+    }
 
+    /** Notfall-Darstellung mit Vanilla-Schrift, falls das UI selbst krankt. */
+    private void drawFallback(GuiGraphicsExtractor g) {
+        try {
+            g.fill(0, 0, this.width, this.height, 0x48080808);
+            g.centeredText(this.font, Component.literal("ADMINCLIENT"), this.width / 2, this.height / 2 - 20, 0xFFe50924);
+            g.centeredText(this.font, Component.literal("PLAY DIFFERENT."), this.width / 2, this.height / 2 - 6, 0xFFF2f2f2);
+            g.centeredText(this.font, Component.literal("ESC \u00b7 Men\u00fc schliessen"), this.width / 2, this.height / 2 + 10, 0xFF9a9a9a);
+        } catch (Throwable ignored) {
+            // selbst der Fallback darf nie crashen
+        }
+    }
+
+    private void drawUi(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         // oeffnungs-Animation: Panel gleitet sanft nach oben
         float e = UiFx.easeOut((System.currentTimeMillis() - openTime) / 380f);
         int slide = Math.round((1f - e) * 26f);
@@ -120,9 +149,9 @@ public class AdminScreen extends Screen {
         int pr = px + PANEL_W;
         int pb = py + PANEL_H;
 
-        // Schatten + Glas-Panel mit Verlauf
+        // Schatten + Glas-Panel mit Verlauf (durchsichtig, roetlich)
         UiFx.shadow(g, px, py, pr, pb, 12);
-        UiFx.vGradient(g, px, py, pr, pb, 0xF2150d10, 0xE80a0509);
+        UiFx.vGradient(g, px, py, pr, pb, 0xB4150d10, 0xA80a0509);
         UiFx.rrectBorder(g, px, py, pr, pb, 12, 0x30ffffff);
         // rote Glow-Kante oben
         g.fill(px + 14, py, pr - 14, py + 2, RED);
@@ -152,7 +181,7 @@ public class AdminScreen extends Screen {
             }
             UiFx.shadow(g, tx, ty, tx + ICON_SIZE, tb, 9);
             UiFx.vGradient(g, tx, ty, tx + ICON_SIZE, tb,
-                    hover ? 0xF02a1418 : 0xF0171214, hover ? 0xF0120507 : 0xF00c0709);
+                    hover ? 0xC02a1418 : 0xC0171214, hover ? 0xC0120507 : 0xC00c0709);
             UiFx.rrectBorder(g, tx, ty, tx + ICON_SIZE, tb, 9, hover ? RED : 0x38ffffff);
             g.fill(tx + 8, ty, tx + ICON_SIZE - 8, ty + 1, hover ? RED : 0x30ffffff);
 

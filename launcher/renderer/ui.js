@@ -45,7 +45,7 @@
     namePlaceholder: { de: 'Spielername (f\u00fcr Offline)', en: 'Player name (for offline)' },
     msLabel: { de: 'MIT MICROSOFT ANMELDEN', en: 'SIGN IN WITH MICROSOFT' },
     bannerNew: { de: 'WAS IST NEU', en: "WHAT'S NEW" },
-    bannerNewSub: { de: 'v1.3.6 \u2014 neues Mod-Men\u00fc, Deutsch/English', en: 'v1.3.6 \u2014 new mod menu, English/German' },
+    bannerNewSub: { de: 'v1.3.7 \u2014 neues Mod-Men\u00fc, Deutsch/English', en: 'v1.3.7 \u2014 new mod menu, English/German' },
     bannerCoins: { de: 'COINS', en: 'COINS' },
     bannerCoinsSub: { de: 'Jeden Tag ein Bonus \u2014 ohne echtes Geld', en: 'Daily bonus \u2014 no real money' },
     bannerMs: { de: 'MICROSOFT-LOGIN', en: 'MICROSOFT LOGIN' },

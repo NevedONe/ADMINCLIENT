@@ -1,14 +1,11 @@
 ## Summary
-- **Mod-Menü neu designt (Mod 1.2.3)**: neues UiFx-Zeichen-Kit (Verläufe, weiche Schatten, abgerundete Ecken, Hover-Glow, Öffnungs-Animation) — Hub, Modul-Liste mit Sidebar/Suche/Schaltern und Cosmetic-Shop sehen jetzt premium statt Minecraft-flach aus. Alles in Schwarz/Rot, keine Blautöne.
-- **Launcher 1.3.6**:
-  - Deutsch/English umstellbar (Button oben rechts, Auswahl wird gemerkt)
-  - Favoriten-Version: zuletzt gewählte Minecraft-Version bleibt eingestellt
-  - Lokale Statistik in der Fußzeile (Starts + letzter Start, nur auf dem eigenen PC)
-  - **Simple Voice Chat**: wird beim ersten Start automatisch passend zur Minecraft-Version von Modrinth geladen (26.1/26.1.2 → 2.6.22, 26.2 → 2.6.22, 26.3 → 2.6.28). Die Mod wird wegen der Lizenz (All Rights Reserved) nicht gebündelt, sondern bei Bedarf geladen. Offline wird der Start ohne Voice Chat fortgesetzt.
-- **Website**: FAQ um 6 Einträge erweitert (Launcher startet nicht, Skin hochladen, 3D drehen, Update hängt, Offline-Name, Mod-Menü-Taste) + neuer Eintrag zu Voice Chat; Changelog-Eintrag für 1.3.6/1.2.3.
+- **Modul-Liste / Verlassen-Knopf**: `panelH()` wird jetzt auf die Bildschirmhoehe begrenzt — ZURUECK/SCHLIESSEN sind immer sichtbar. Bei mehr Modulen als auf den Screen passen, kann man in der Liste scrollen (Mausrad, Scissor-Clipping, rote Scrollbar-Anzeige). Scroll springt bei Kategorien-/Suchwechsel zurueck auf 0.
+- **Durchsichtig + roetlich**: Alle 3 Menue-Screens (Hub, Modul-Liste, Shop) haben jetzt halbtransparente Glas-Panels (Alpha ~70%), Spiel bleibt sichtbar dahinter — weiter ausschliesslich Schwarz/Rot, kein Blau.
+- **Shop-Crash gesichert**: `init`, `extractRenderState` und `mouseClicked` aller 3 Screens sind jetzt gegen jede Exception abgesichert (`try/catch(Throwable)` + `LOGGER.error`, sichtbar in `launcher-log.txt`). Falls der Store krankt, erscheint eine Notfall-Anzeige mit Vanilla-Schrift statt eines Spiels-Absturzes.
+- **Delivery**: Mod 1.2.5 + Launcher 1.3.7 — der Nutzer bekommt die Fixes per Auto-Update (bisher laeuft bei ihm noch Mod 1.2.3 mit dem alten Shop).
 
 ## Verification
-- Alle 4 Client-Builds lokal grün (26.2 Default, 26.3 `-Pminecraft_version=26.3 -Pfabric_version=0.169.4+26.3`, 26.1.2/26.1 mit `-Pfabric_version=0.155.5+26.1.2`) → `adminclient-1.2.3.jar`
-- `node --check` auf `launcher/main.js`, `preload.js`, `renderer/ui.js` — ok
-- Modrinth-API live geprüft: passende Simple-Voice-Chat-Releases für alle 4 unterstützten MC-Versionen vorhanden
-- jsdom-Testsuiten grün: launchbig.js 23/23 (DE/EN-Toggle, Statistik via echtem Launch-Pfad, Favoriten-Version, Skin-Buttons, SVC-Checks), logostar.js 30/30, skin3d.js 13/13
+- Alle 4 Mod-Builds lokal gruen: 26.2 (default), 26.3 (`0.169.4+26.3`), 26.1.2 / 26.1 (`0.155.5+26.1.2`)
+- `node --check` launcher/main.js, preload.js, renderer/ui.js — OK
+- jsdom-Tests: logostar 30/30, launchbig 23/23, skin3d 13/13 (Assertions auf v1.3.7 aktualisiert)
+- Scroll-API verifiziert: `mouseScrolled(double,double,double,double)` auf GuiEventListener; `enableScissor/disableScissor` auf GuiGraphicsExtractor 26.2
