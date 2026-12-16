@@ -3,7 +3,9 @@ package de.adminclient.client;
 import de.adminclient.AdminClient;
 import de.adminclient.client.compat.PlatformCompat;
 import de.adminclient.client.gui.AdminScreen;
+import de.adminclient.client.gui.CosmeticShopScreen;
 import de.adminclient.client.gui.HudOverlay;
+import de.adminclient.client.gui.ModsListScreen;
 import de.adminclient.client.gui.TitleScreenBranding;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -19,6 +21,7 @@ public class AdminClientClient implements ClientModInitializer {
 
     private static boolean mappedMenuKeyWasDown = false;
     private static boolean rawMenuKeyWasDown = false;
+    private static boolean rawEscWasDown = false;
 
     @Override
     public void onInitializeClient() {
@@ -60,6 +63,26 @@ public class AdminClientClient implements ClientModInitializer {
         } else {
             mappedMenuKeyWasDown = false;
             rawMenuKeyWasDown = false;
+            // ESC-Fallback fuer unsere Screens: schliesst zuverlaessig,
+            // falls der Vanilla-ESC-Pfad nicht durchkommt.
+            boolean ours = current instanceof AdminScreen
+                    || current instanceof ModsListScreen
+                    || current instanceof CosmeticShopScreen;
+            if (ours) {
+                boolean escDown = PlatformCompat.isEscapeKeyDown(client);
+                boolean escPressed = escDown && !rawEscWasDown;
+                rawEscWasDown = escDown;
+                if (escPressed) {
+                    try {
+                        current.onClose();
+                    } catch (Throwable t) {
+                        AdminClient.LOGGER.warn("ESC-Schliessen fehlgeschlagen", t);
+                        client.setScreenAndShow(null);
+                    }
+                }
+            } else {
+                rawEscWasDown = false;
+            }
         }
     }
 }

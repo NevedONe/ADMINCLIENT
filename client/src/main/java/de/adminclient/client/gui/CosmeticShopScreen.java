@@ -71,7 +71,12 @@ public class CosmeticShopScreen extends Screen {
     @Override
     public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
         if (event.isEscape()) {
-            onClose();
+            try {
+                onClose();
+            } catch (Throwable t) {
+                AdminClient.LOGGER.warn("Schliessen fehlgeschlagen", t);
+                if (this.minecraft != null) this.minecraft.setScreenAndShow(null);
+            }
             return true;
         }
         return super.keyPressed(event);

@@ -45,7 +45,7 @@
     namePlaceholder: { de: 'Spielername (f\u00fcr Offline)', en: 'Player name (for offline)' },
     msLabel: { de: 'MIT MICROSOFT ANMELDEN', en: 'SIGN IN WITH MICROSOFT' },
     bannerNew: { de: 'WAS IST NEU', en: "WHAT'S NEW" },
-    bannerNewSub: { de: 'v1.3.10 \u2014 Cape-Auswahl gefixt', en: 'v1.3.10 \u2014 cape picker fixed' },
+    bannerNewSub: { de: 'v1.3.11 \u2014 6 neue Capes aus dem Internet', en: 'v1.3.11 \u2014 6 new capes from the web' },
     bannerCoins: { de: 'COINS', en: 'COINS' },
     bannerCoinsSub: { de: 'Jeden Tag ein Bonus \u2014 ohne echtes Geld', en: 'Daily bonus \u2014 no real money' },
     bannerMs: { de: 'MICROSOFT-LOGIN', en: 'MICROSOFT LOGIN' },
