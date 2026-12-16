@@ -1,15 +1,14 @@
 ## Summary
-- **Weihnachts-Mütze aufs A**: das Schild-Logo bleibt, das A trägt jetzt eine kleine rote Mütze mit weißem Fellband + Bommel — Website, Favicon, Launcher-Topbar, App-Icon (PNG + ICO)
-- **3D-Skin im Launcher**: der Charakter auf der SPIELEN-Seite ist jetzt echt 3D (skinview3d, lokal gebündelt — funktioniert offline)
-  - **Ziehen = drehen**, **scrollen = zoomen** (mit Maus/Touchpad)
-  - rotiert langsam von selbst, Idle-Animation (atmet/steht lebendig)
-  - zeigt deinen Skin: hochgeladene Skin-Datei hat Vorrang, sonst mc-heads
-  - Hinweistext "ziehen = drehen · scrollen = zoomen" unter der Figur
-  - Falls 3D/WebGL nicht verfügbar ist: automatisch die bekannte 2D-Figur (Fallback)
-- Schnee + Weihnachtsbanner bleiben; Launcher **1.3.4** (auto-Update zieht an)
+- **Mod-Menü neu designt (Mod 1.2.3)**: neues UiFx-Zeichen-Kit (Verläufe, weiche Schatten, abgerundete Ecken, Hover-Glow, Öffnungs-Animation) — Hub, Modul-Liste mit Sidebar/Suche/Schaltern und Cosmetic-Shop sehen jetzt premium statt Minecraft-flach aus. Alles in Schwarz/Rot, keine Blautöne.
+- **Launcher 1.3.6**:
+  - Deutsch/English umstellbar (Button oben rechts, Auswahl wird gemerkt)
+  - Favoriten-Version: zuletzt gewählte Minecraft-Version bleibt eingestellt
+  - Lokale Statistik in der Fußzeile (Starts + letzter Start, nur auf dem eigenen PC)
+  - **Simple Voice Chat**: wird beim ersten Start automatisch passend zur Minecraft-Version von Modrinth geladen (26.1/26.1.2 → 2.6.22, 26.2 → 2.6.22, 26.3 → 2.6.28). Die Mod wird wegen der Lizenz (All Rights Reserved) nicht gebündelt, sondern bei Bedarf geladen. Offline wird der Start ohne Voice Chat fortgesetzt.
+- **Website**: FAQ um 6 Einträge erweitert (Launcher startet nicht, Skin hochladen, 3D drehen, Update hängt, Offline-Name, Mod-Menü-Taste) + neuer Eintrag zu Voice Chat; Changelog-Eintrag für 1.3.6/1.2.3.
 
 ## Verification
-- App-Icon visuell geprüft: Mütze sitzt sauber auf dem A
-- `node --check` auf main.js/preload.js/ui.js: OK
-- jsdom-Test skin3d.js: 13/13 (Bundle lokal, Canvas + Fallback-DOM, Fallback greift wenn WebGL fehlt, Idle+AutoRotate+Zoom konfiguriert)
-- jsdom-Regression logostar.js: 29/29
+- Alle 4 Client-Builds lokal grün (26.2 Default, 26.3 `-Pminecraft_version=26.3 -Pfabric_version=0.169.4+26.3`, 26.1.2/26.1 mit `-Pfabric_version=0.155.5+26.1.2`) → `adminclient-1.2.3.jar`
+- `node --check` auf `launcher/main.js`, `preload.js`, `renderer/ui.js` — ok
+- Modrinth-API live geprüft: passende Simple-Voice-Chat-Releases für alle 4 unterstützten MC-Versionen vorhanden
+- jsdom-Testsuiten grün: launchbig.js 23/23 (DE/EN-Toggle, Statistik via echtem Launch-Pfad, Favoriten-Version, Skin-Buttons, SVC-Checks), logostar.js 30/30, skin3d.js 13/13
