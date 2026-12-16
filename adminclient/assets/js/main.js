@@ -54,7 +54,8 @@
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12.5 L10 18 L20 6"/></svg>',
     coin: coinIcon(20),
     info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 11v5"/></svg>',
-    spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 L14 9 L21 12 L14 15 L12 22 L10 15 L3 12 L10 9 Z"/></svg>'
+    spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 L14 9 L21 12 L14 15 L12 22 L10 15 L3 12 L10 9 Z"/></svg>',
+    bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;vertical-align:-2px;margin-right:6px"><path d="M6 7h12l1 14H5L6 7Z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>'
   };
 
   function toast(msg, icon = "check") {
@@ -83,7 +84,6 @@
     if (header) {
       const user = DB.user;
       header.innerHTML = `
-        <div class="festive-banner">🎄 <b>Frohe Feiertage</b> — Play Different. 🎁</div>
         <div class="header-inner">
           <a href="index.html" class="brand" aria-label="ADMINCLIENT home">
             <img class="brand-mark" src="assets/img/logo-mark.svg" alt="ADMINCLIENT Logo" width="38" height="38">
@@ -96,6 +96,7 @@
             <a class="avatar-btn" href="profile.html" aria-label="Profil">
               <img src="assets/img/logo-mark.svg" alt="">
             </a>
+            <a class="btn btn-ghost btn-sm store-btn" href="store.html">${ICONS.bag}Store</a>
             <a class="btn btn-primary btn-sm" href="download.html">Download</a>
           </div>
         </div>`;
@@ -113,6 +114,7 @@
     const footer = $("#site-footer");
     if (footer) {
       footer.innerHTML = `
+        <div class="festive-banner">🎄 <b>Frohe Feiertage</b> — Play Different. 🎁</div>
         <div class="container">
           <div class="footer-grid">
             <div class="footer-brand">
