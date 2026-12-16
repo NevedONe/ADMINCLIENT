@@ -1,6 +1,7 @@
 package de.adminclient.client.gui;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
 
 /**
  * Premium-Zeichenhelfer fuer die ADMINCLIENT-GUIs.
@@ -115,5 +116,11 @@ public final class UiFx {
         float c = Math.max(0f, Math.min(1f, t));
         float inv = 1f - c;
         return 1f - inv * inv * inv;
+    }
+
+    /** Echtes PNG-Icon (gebündelte Lucide-Icons) zeichnen, z. B. icon(g, "mods", x, y, 18). */
+    public static void icon(GuiGraphicsExtractor g, String name, int x, int y, int size) {
+        Identifier tex = Identifier.fromNamespaceAndPath("adminclient", "textures/gui/icons/" + name + ".png");
+        g.blit(tex, x, y, x + size, y + size, 0f, 1f, 0f, 1f);
     }
 }
