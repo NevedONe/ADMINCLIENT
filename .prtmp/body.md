@@ -1,10 +1,10 @@
 ## Summary
-- **store.html**: Aus "Cosmetics kommen bald" wird der echte Stand — neue Sektion "Die Capes" mit den 4 kostenlosen ADMINCLIENT-Capes (Admin Classic, Play Different, Festtags ❄️, Glow) als Karten mit Cape-Rückansicht-Bildern (neu generiert aus den echten 64x32-Texturen, 120x192, `assets/img/capes/`), Beschreibung + "Kostenlos"-Badge. Anleitung: Launcher → CAPES-Tab → anklicken → im Spiel am Rücken. Hero/Status-Karte auf Launcher 1.3.9 & Mod 1.2.6 aktualisiert, "Geplante Kategorien" ehrlich angepasst (4 Capes live, animierte kommen).
-- **index.html**: Cosmetics-Store-Teaser erwähnt jetzt die 4 live Capes.
-- **faq.html**: Shop-Antwort (#16) auf Cape-Stand gebracht.
-- **style.css**: Neues `.chip`-Badge (rot) für die Kostenlos-Markierung.
+- **Der Bug**: electron-builder packte nur `resources/mods/*` in die EXE — die neuen `resources/capes/*.png` fehlten in Launcher 1.3.9. Ergebnis: Cape-Auswahl im CAPES-Tab blieb leer.
+- **Fix**: `"resources/mods/*"` → `"resources/**/*"` in der electron-builder-Config — jetzt kommen Mod-Jars UND Capes mit ins Paket.
+- **Zusätzlich**: Leere-Liste-Hinweis im CAPES-Tab ("Capes konnten nicht geladen werden — starte den Launcher neu / aktualisiere"), damit die Auswahl nie stumm leer aussieht.
+- **Delivery**: Launcher 1.3.10 (Auto-Update verteilt den Fix selbststaendig), Banner-Text aktualisiert.
 
 ## Verification
-- jsdom: logostar 30/30, skin3d 13/13
-- 4 Cape-Bilder generiert (je 120x192 PNG, Rueckansicht aus der Original-Textur)
-- Keine "kommen bald"-Claims mehr, wo Capes schon live sind — Ehrlichkeits-Regel eingehalten (Wings/Auren bleiben als "kommen" markiert)
+- 4 Cape-PNGs sind im Repo gebuendelt (`git ls-files launcher/resources`): admin-classic, festtags, glow, play-different
+- `node --check` launcher/main.js + renderer/ui.js — OK
+- jsdom: logostar 30/30, launchbig 23/23, skin3d 13/13 (auf 1.3.10 aktualisiert)
