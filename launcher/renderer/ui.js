@@ -31,6 +31,117 @@
 
   const MOD_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>';
 
+  /* ---------- Sprache (DE/EN) ---------- */
+  let lang = 'de';
+  try { lang = localStorage.getItem('ac_lang') === 'en' ? 'en' : 'de'; } catch (e) {}
+  const I18N = {
+    railPlay: { de: 'SPIELEN', en: 'PLAY' },
+    railMods: { de: 'MODS', en: 'MODS' },
+    railSkins: { de: 'SKINS', en: 'SKINS' },
+    railCapes: { de: 'CAPES', en: 'CAPES' },
+    playBtn: { de: 'SPIELEN', en: 'PLAY' },
+    starting: { de: 'STARTET ...', en: 'STARTING ...' },
+    charHint: { de: 'ziehen = drehen \u00b7 scrollen = zoomen', en: 'drag = rotate \u00b7 scroll = zoom' },
+    namePlaceholder: { de: 'Spielername (f\u00fcr Offline)', en: 'Player name (for offline)' },
+    msLabel: { de: 'MIT MICROSOFT ANMELDEN', en: 'SIGN IN WITH MICROSOFT' },
+    bannerNew: { de: 'WAS IST NEU', en: "WHAT'S NEW" },
+    bannerNewSub: { de: 'v1.3.6 \u2014 neues Mod-Men\u00fc, Deutsch/English', en: 'v1.3.6 \u2014 new mod menu, English/German' },
+    bannerCoins: { de: 'COINS', en: 'COINS' },
+    bannerCoinsSub: { de: 'Jeden Tag ein Bonus \u2014 ohne echtes Geld', en: 'Daily bonus \u2014 no real money' },
+    bannerMs: { de: 'MICROSOFT-LOGIN', en: 'MICROSOFT LOGIN' },
+    bannerMsSub: { de: 'Einmaliges Setup \u2014 Anleitung im Support', en: 'One-time setup \u2014 guide in Support' },
+    skinPick: { de: 'Skin-Datei w\u00e4hlen (PNG)', en: 'Choose skin file (PNG)' },
+    skinClear: { de: 'Hochgeladenen Skin zur\u00fccksetzen', en: 'Reset uploaded skin' },
+    skinWeb: { de: 'Skin auf minecraft.net \u00e4ndern', en: 'Change skin on minecraft.net' },
+    installedMods: { de: 'INSTALLIERTE MODS', en: 'INSTALLED MODS' },
+    modsSearchPh: { de: 'Mods suchen \u2014 z. B. Sodium, JEI, MiniMap \u2026', en: 'Search mods \u2014 e.g. Sodium, JEI, MiniMap \u2026' },
+    nameTooShort: { de: 'Bitte einen Spielernamen mit mindestens 3 Buchstaben eingeben.', en: 'Please enter a player name with at least 3 characters.' },
+    connecting: { de: 'Verbinde mit Minecraft-Diensten ...', en: 'Connecting to Minecraft services ...' },
+    gameStarting: { de: 'Minecraft startet \u2014 dieses Fenster kann offen bleiben.', en: 'Minecraft is starting \u2014 you can keep this window open.' },
+    statLine: { de: 'starts', en: 'launches' },
+    statLast: { de: 'zuletzt', en: 'last' }
+  };
+  function t(key, fallback) {
+    const e = I18N[key];
+    return e ? (e[lang] || e.de) : (fallback || key);
+  }
+
+  const langBtn = $('lang-btn');
+  const langLabel = $('lang-label');
+  const statLine = $('stat-line');
+
+  function applyLang() {
+    try { document.documentElement.lang = lang; } catch (e) {}
+    const setSpan = (sel, txt) => {
+      const el = document.querySelector(sel);
+      if (el) { el.textContent = txt; }
+    };
+    setSpan('[data-view="play"] span', t('railPlay'));
+    setSpan('[data-view="mods"] span', t('railMods'));
+    setSpan('[data-view="skins"] span', t('railSkins'));
+    setSpan('[data-view="capes"] span', t('railCapes'));
+    playBtn.textContent = launched ? t('starting') : t('playBtn');
+    const hint = document.querySelector('.char-hint');
+    if (hint) { hint.textContent = t('charHint'); }
+    nameInput.placeholder = t('namePlaceholder');
+    if (msLabel && !session) { msLabel.textContent = t('msLabel'); }
+    const cards = document.querySelectorAll('.banner-card');
+    cards.forEach((card) => {
+      const title = card.querySelector('.banner-title');
+      const sub = card.querySelector('.banner-sub');
+      if (!title || !sub) { return; }
+      const key = (title.textContent || '').trim();
+      if (key === 'WAS IST NEU' || key === "WHAT'S NEW") { title.textContent = t('bannerNew'); sub.textContent = t('bannerNewSub'); }
+      if (key === 'COINS') { title.textContent = t('bannerCoins'); sub.textContent = t('bannerCoinsSub'); }
+      if (key === 'MICROSOFT-LOGIN' || key === 'MICROSOFT LOGIN') { title.textContent = t('bannerMs'); sub.textContent = t('bannerMsSub'); }
+    });
+    const pick = $('skin-pick-btn');
+    if (pick) { pick.childNodes[0].textContent = t('skinPick') + ' '; }
+    const clear = $('skin-clear-btn');
+    if (clear) { clear.textContent = t('skinClear'); }
+    const web = $('open-skins');
+    if (web) { web.childNodes[0].textContent = t('skinWeb') + ' '; }
+    const imh = document.querySelector('.mods-installed-head');
+    if (imh) { imh.textContent = t('installedMods'); }
+    const mSearch = $('mods-search');
+    if (mSearch) { mSearch.placeholder = t('modsSearchPh'); }
+    if (langLabel) { langLabel.textContent = lang.toUpperCase(); }
+    renderStats();
+  }
+
+  if (langBtn) {
+    langBtn.addEventListener('click', () => {
+      lang = lang === 'de' ? 'en' : 'de';
+      try { localStorage.setItem('ac_lang', lang); } catch (e) {}
+      applyLang();
+    });
+  }
+
+  /* ---------- Lokale Statistik (nur auf diesem PC) ---------- */
+  function loadStats() {
+    try { return JSON.parse(localStorage.getItem('ac_stats') || 'null') || { count: 0, last: null }; } catch (e) { return { count: 0, last: null }; }
+  }
+  function renderStats() {
+    if (!statLine) { return; }
+    const s = loadStats();
+    if (!s.count) { statLine.textContent = ''; return; }
+    let last = '';
+    if (s.last) {
+      const d = new Date(s.last);
+      last = d.toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-US');
+    }
+    statLine.textContent = s.count + ' ' + t('statLine') + (last ? ' \u00b7 ' + t('statLast') + ' ' + last : '');
+  }
+  function bumpStats(version) {
+    const s = loadStats();
+    s.count += 1;
+    s.last = new Date().toISOString();
+    s.byVersion = s.byVersion || {};
+    s.byVersion[version] = (s.byVersion[version] || 0) + 1;
+    try { localStorage.setItem('ac_stats', JSON.stringify(s)); } catch (e) {}
+    renderStats();
+  }
+
   const BASE_URL = 'https://nevedone.github.io/zwischen-schule-liebe-gaming/adminclient/';
 
   let session = null;
@@ -221,9 +332,18 @@
     underLaunch.textContent = 'MINECRAFT ' + versionSelect.value.toUpperCase() + ' \u00b7 FABRIC 0.20.1';
   }
   versionSelect.addEventListener('change', () => {
+    try { localStorage.setItem('ac_pref_version', versionSelect.value); } catch (e) {}
     updateUnderLaunch();
     runModsSearch();
   });
+  try {
+    const pref = localStorage.getItem('ac_pref_version');
+    if (pref) {
+      for (const opt of versionSelect.options) {
+        if (opt.value === pref) { versionSelect.value = pref; break; }
+      }
+    }
+  } catch (e) {}
   updateUnderLaunch();
 
   /* ---------- Starten ---------- */
@@ -231,29 +351,30 @@
     if (launched) return;
     const mode = session ? 'msa' : 'offline';
     if (!session && nameInput.value.trim().length < 3) {
-      setStatus('Bitte einen Spielernamen mit mindestens 3 Buchstaben eingeben.', 'err');
+      setStatus(t('nameTooShort'), 'err');
       nameInput.focus();
       return;
     }
     launched = true;
     playBtn.disabled = true;
-    playBtn.textContent = 'STARTET ...';
+    playBtn.textContent = t('starting');
     setProgress(0);
-    setStatus('Verbinde mit Minecraft-Diensten ...');
+    setStatus(t('connecting'));
     try {
       const res = await window.admin.launch(session ? null : nameInput.value.trim(), versionSelect.value, mode);
       if (res && res.ok) {
-        setStatus('Minecraft startet \u2014 dieses Fenster kann offen bleiben.', 'ok');
+        setStatus(t('gameStarting'), 'ok');
+        bumpStats(versionSelect.value);
       } else {
         setStatus((res && res.error) || 'Unbekannter Fehler.', 'err');
         playBtn.disabled = false;
-        playBtn.textContent = 'SPIELEN';
+        playBtn.textContent = t('playBtn');
         resetProgress();
       }
     } catch (err) {
       setStatus((err && err.message) || String(err), 'err');
       playBtn.disabled = false;
-      playBtn.textContent = 'SPIELEN';
+      playBtn.textContent = t('playBtn');
       resetProgress();
     }
     launched = false;
@@ -619,6 +740,7 @@
   });
 
   /* ---------- Boot ---------- */
+  applyLang();
   (async () => {
     renderCharacter('MHF_Steve');
     try {
