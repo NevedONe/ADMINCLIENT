@@ -1,10 +1,9 @@
 ## Summary
-- **Der Bug**: electron-builder packte nur `resources/mods/*` in die EXE — die neuen `resources/capes/*.png` fehlten in Launcher 1.3.9. Ergebnis: Cape-Auswahl im CAPES-Tab blieb leer.
-- **Fix**: `"resources/mods/*"` → `"resources/**/*"` in der electron-builder-Config — jetzt kommen Mod-Jars UND Capes mit ins Paket.
-- **Zusätzlich**: Leere-Liste-Hinweis im CAPES-Tab ("Capes konnten nicht geladen werden — starte den Launcher neu / aktualisiere"), damit die Auswahl nie stumm leer aussieht.
-- **Delivery**: Launcher 1.3.10 (Auto-Update verteilt den Fix selbststaendig), Banner-Text aktualisiert.
+- 20-sek\u00fcndiges Werbevideo f\u00fcr TikTok (1080\u00d71920, 30 fps, vertikal) unter `marketing/tiktok/adminclient-tiktok-ad-1.mp4`
+- **Szenen**: Logo-Intro mit Shockwave \u2192 Website-Mockup (echte URL, Download-Button) \u2192 MODS-Karte (Modrinth & CurseForge) \u2192 CAPES-Karte mit 6 echten Cape-Vorschauen \u2192 Launcher-Mockup (Versionen, LAUNCH-Button, Coins) \u2192 CTA (\u201eDOWNLOAD JETZT \u2014 100% KOSTENLOS\u201c + URL)
+- **Voice-Over (Deutsch)**: \u201eDu spielst noch normales Minecraft? \u2026 Mods, Capes, Skins \u2014 alles in einem Launcher. \u2026 Komplett kostenlos. Kein Abo. \u2026 ADMINCLIENT. Play different.\u201c
+- **Sound**: eigener dunkler 90-BPM-Beat, Schnee-Partikel passend zur Weihnachtsedition, Weihnachtsm\u00fctze auf dem Logo
+- Nur Markenzeichen-konforme Inhalte: keine erfundenen Zahlen, keine Fremd-Logos, echtes Logo + echte Cape-Texturen
 
 ## Verification
-- 4 Cape-PNGs sind im Repo gebuendelt (`git ls-files launcher/resources`): admin-classic, festtags, glow, play-different
-- `node --check` launcher/main.js + renderer/ui.js — OK
-- jsdom: logostar 30/30, launchbig 23/23, skin3d 13/13 (auf 1.3.10 aktualisiert)
+- 615 Frames gerendert (@napi-rs/canvas), H.264/yuv420p (TikTok-kompatibel), 6 Stichproben-Frames visuell gepr\u00fcft (Text scharf, Layout sauber, nur Schwarz/Rot)
