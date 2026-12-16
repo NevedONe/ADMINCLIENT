@@ -1,1 +1,1 @@
-Launcher 1.3.9 + Mod 1.2.6: ADMINCLIENT-Capes im Spiel, ESC-Fix im Store, kein Fremd-Skin mehr offline
+Launcher 1.3.10: Cape-Auswahl gefixt — Capes wurden nicht in die EXE gepackt

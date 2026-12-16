@@ -45,7 +45,7 @@
     namePlaceholder: { de: 'Spielername (f\u00fcr Offline)', en: 'Player name (for offline)' },
     msLabel: { de: 'MIT MICROSOFT ANMELDEN', en: 'SIGN IN WITH MICROSOFT' },
     bannerNew: { de: 'WAS IST NEU', en: "WHAT'S NEW" },
-    bannerNewSub: { de: 'v1.3.9 \u2014 Capes & ESC-Fix', en: 'v1.3.9 \u2014 capes & ESC fix' },
+    bannerNewSub: { de: 'v1.3.10 \u2014 Cape-Auswahl gefixt', en: 'v1.3.10 \u2014 cape picker fixed' },
     bannerCoins: { de: 'COINS', en: 'COINS' },
     bannerCoinsSub: { de: 'Jeden Tag ein Bonus \u2014 ohne echtes Geld', en: 'Daily bonus \u2014 no real money' },
     bannerMs: { de: 'MICROSOFT-LOGIN', en: 'MICROSOFT LOGIN' },
@@ -388,6 +388,14 @@
       capes = (res && res.capes) || [];
     } catch (e) {}
     capesGrid.innerHTML = '';
+    if (!capes.length) {
+      const empty = document.createElement('div');
+      empty.className = 'skins-empty';
+      empty.textContent = 'Capes konnten nicht geladen werden \u2014 starte den Launcher neu (oder aktualisiere auf die neueste Version).';
+      capesGrid.appendChild(empty);
+      if (capePreviewLabel) capePreviewLabel.textContent = 'CAPE-AUSWAHL NICHT VERFUEGBAR';
+      return;
+    }
     let activeThumb = null;
     for (const cp of capes) {
       const card = document.createElement('div');
