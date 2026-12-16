@@ -156,7 +156,12 @@ public class ModsListScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent event) {
         if (event.isEscape()) {
-            onClose();
+            try {
+                onClose();
+            } catch (Throwable t) {
+                AdminClient.LOGGER.warn("Schliessen fehlgeschlagen", t);
+                if (this.minecraft != null) this.minecraft.setScreenAndShow(null);
+            }
             return true;
         }
         if (searchActive && event.key() == BACKSPACE && !search.isEmpty()) {

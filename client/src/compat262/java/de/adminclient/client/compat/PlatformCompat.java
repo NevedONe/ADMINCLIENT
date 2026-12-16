@@ -28,6 +28,10 @@ public final class PlatformCompat {
         return InputConstants.isKeyDown(client.getWindow(), GLFW.GLFW_KEY_RIGHT_SHIFT);
     }
 
+    public static boolean isEscapeKeyDown(Minecraft client) {
+        return InputConstants.isKeyDown(client.getWindow(), GLFW.GLFW_KEY_ESCAPE);
+    }
+
     public static Screen optionsScreen(Screen parent, Minecraft client) {
         return new OptionsScreen(parent, client.options, false);
     }
