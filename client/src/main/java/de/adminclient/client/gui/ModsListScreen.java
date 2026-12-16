@@ -68,7 +68,6 @@ public class ModsListScreen extends Screen {
     private int[] searchRect;
     private int[] backRect;
     private int[] closeRect;
-    private long openTime;
 
     public ModsListScreen() {
         super(Component.literal("ADMINCLIENT Mods"));
@@ -76,7 +75,6 @@ public class ModsListScreen extends Screen {
 
     @Override
     protected void init() {
-        openTime = System.currentTimeMillis();
         catRects.clear();
         rows.clear();
         left = this.width / 2 - PANEL_W / 2;
@@ -198,102 +196,65 @@ public class ModsListScreen extends Screen {
         int bottom = top + panelH();
         int cx = this.width / 2;
 
-        // Oeffnungs-Animation: komplettes Panel gleitet sanft nach oben
-        float ease = UiFx.easeOut((System.currentTimeMillis() - openTime) / 380f);
-        int oy = -Math.round((1f - ease) * 26f);
-
-        // Schatten + Glas-Panel mit Verlauf
-        UiFx.shadow(g, left, top + oy, right, bottom + oy, 12);
-        UiFx.vGradient(g, left, top + oy, right, bottom + oy, 0xF2160e11, 0xEA0a0509);
-        UiFx.rrectBorder(g, left, top + oy, right, bottom + oy, 12, 0x30ffffff);
-        // rote Glow-Kante oben
-        g.fill(left + 16, top + oy, right - 16, top + oy + 2, RED);
-        g.fill(left + 26, top + oy + 2, right - 26, top + oy + 3, 0x60e50924);
+        g.fill(left - 1, top - 1, right + 1, bottom + 1, PANEL_EDGE);
+        g.fill(left, top, right, bottom, PANEL);
+        g.fill(left, top, right, top + 2, RED);
+        g.fill(left, bottom - 2, right, bottom, DARK_RED);
 
         int titleX = left + 14;
-        g.text(this.font, "ADMINCLIENT", titleX, top + oy + 8, RED, true);
-        g.text(this.font, "MODS \u00b7 PLAY DIFFERENT.", titleX, top + oy + 22, MUTED, true);
+        g.text(this.font, "ADMINCLIENT", titleX, top + 8, RED, true);
+        g.text(this.font, "MODS \u00b7 PLAY DIFFERENT.", titleX, top + 22, MUTED, true);
 
-        // Suchfeld (abgerundet, glueht wenn aktiv)
         boolean searchHover = in(searchRect, mouseX, mouseY);
-        int srY = searchRect[1] + oy;
-        UiFx.rrect(g, searchRect[0], srY, searchRect[2], srY + SEARCH_H, 7, 0xFF121015);
-        UiFx.rrectBorder(g, searchRect[0], srY, searchRect[2], srY + SEARCH_H, 7,
-                searchActive ? RED : searchHover ? 0x50e50924 : 0x30ffffff);
-        if (searchActive) {
-            UiFx.rrect(g, searchRect[0] - 1, srY - 1, searchRect[2] + 1, srY + SEARCH_H + 1, 8, 0x25e50924);
-        }
-        // Lupen-Icon
-        int lx = searchRect[0] + 5, ly = srY + 4;
-        g.fill(lx + 3, ly, lx + 7, ly + 1, ICON);
-        g.fill(lx + 2, ly + 1, lx + 8, ly + 5, ICON);
-        g.fill(lx + 3, ly + 2, lx + 7, ly + 4, 0xFF121015);
-        g.fill(lx, ly + 5, lx + 3, ly + 6, ICON);
+        g.fill(searchRect[0], searchRect[1], searchRect[2], searchRect[3], 0xFF111114);
+        g.fill(searchRect[0], searchRect[1], searchRect[2], searchRect[1] + 1, searchActive ? RED : searchHover ? DARK_RED : 0xFF2a2a2e);
         String shown = search.isEmpty() && !searchActive ? "Suchen..." : (search + (searchActive && (System.currentTimeMillis() / 500) % 2 == 0 ? "_" : ""));
-        g.text(this.font, shown, searchRect[0] + 16, srY + 4, search.isEmpty() && !searchActive ? MUTED : WHITE, true);
+        g.text(this.font, shown, searchRect[0] + 6, searchRect[1] + 4, search.isEmpty() && !searchActive ? MUTED : WHITE, true);
 
-        // Sidebar (abgerundet)
-        UiFx.rrect(g, left + 6, contentTop + oy, left + SIDEBAR_W, contentBottom + oy, 8, 0xFF101012);
+        g.fill(left + 6, contentTop, left + SIDEBAR_W, contentBottom, 0xFF101012);
         for (int i = 0; i < catRects.size(); i++) {
             int[] r = catRects.get(i);
             boolean active = cat == i;
             boolean hover = in(r, mouseX, mouseY);
-            int ry = r[1] + oy;
             if (active) {
-                UiFx.rrect(g, r[0] - 1, ry - 1, r[2] + 1, ry + 23, 7, 0x45e50924);
-                UiFx.vGradient(g, r[0], ry, r[2], ry + 22, 0xFFc50b1f, 0xFF8f0517);
-                g.fill(r[0] - 4, ry + 3, r[0] - 2, ry + 19, RED);
+                g.fill(r[0], r[1], r[2], r[3], HOVER);
+                g.fill(r[0], r[1], r[0] + 2, r[3], RED);
             } else if (hover) {
-                UiFx.rrect(g, r[0] + 2, ry, r[2] - 2, ry + 22, 6, 0x16ffffff);
+                g.fill(r[0], r[1], r[2], r[3], 0x18ffffff);
             }
-            g.text(this.font, CATS.get(i), r[0] + 10, ry + 7, active ? WHITE : MUTED, true);
+            g.text(this.font, CATS.get(i), r[0] + 10, r[1] + 7, active ? WHITE : MUTED, true);
         }
 
         if (rows.isEmpty()) {
-            g.text(this.font, "Keine Module gefunden.", left + SIDEBAR_W + 12, contentTop + oy + 12, MUTED, true);
+            g.text(this.font, "Keine Module gefunden.", left + SIDEBAR_W + 12, contentTop + 12, MUTED, true);
         }
 
         for (ToggleRow row : rows) {
             boolean hover = mouseX >= row.x() && mouseX < right - 4 && mouseY >= row.y() - 3 && mouseY < row.y() + ROW_H - 3;
-            int ry = row.y() + oy;
             if (hover) {
-                UiFx.rrect(g, row.x() - 2, ry - 3, right - 4, ry + ROW_H - 3, 7, 0x22e50924);
-                g.fill(row.x() - 2, ry - 3, row.x() - 1, ry + ROW_H - 3, 0x60e50924);
+                g.fill(row.x(), row.y() - 3, right - 4, row.y() + ROW_H - 3, HOVER);
             }
-            // Icon in kleiner abgerundeter Kachel
-            UiFx.rrect(g, row.x() + 3, ry, row.x() + 17, ry + 14, 5, 0xFF151114);
-            UiFx.rrectBorder(g, row.x() + 3, ry, row.x() + 17, ry + 14, 5, hover ? 0x50e50924 : 0x28ffffff);
-            drawModuleIcon(g, row.m(), row.x() + 6, ry + 2, hover ? RED : ICON);
+            drawModuleIcon(g, row.m(), row.x() + 6, row.y() + 2, hover ? RED : ICON);
 
             int nameX = row.x() + 22;
-            g.text(this.font, row.m().name(), nameX, ry, WHITE, true);
+            g.text(this.font, row.m().name(), nameX, row.y(), WHITE, true);
             if (row.m().isNew()) {
                 int nw = this.font.width("NEU") + 8;
-                int chipY = ry - 1;
-                int chipX = nameX + this.font.width(row.m().name()) + 5;
-                UiFx.rrect(g, chipX, chipY, chipX + nw, chipY + 10, 5, RED);
-                g.text(this.font, "NEU", chipX + 4, chipY + 1, WHITE, true);
+                int chipY = row.y() - 1;
+                g.fill(nameX + this.font.width(row.m().name()) + 5, chipY, nameX + this.font.width(row.m().name()) + 5 + nw, chipY + 10, RED);
+                g.text(this.font, "NEU", nameX + this.font.width(row.m().name()) + 9, chipY + 1, WHITE, true);
             }
-            g.text(this.font, row.m().desc(), nameX, ry + 10, MUTED, true);
+            g.text(this.font, row.m().desc(), nameX, row.y() + 10, MUTED, true);
 
-            // Schalter als Pille mit Glueh-Spur
             boolean on = row.m().get().getAsBoolean();
             int sx = switchX(row);
-            int sy2 = ry + 2;
-            if (on) {
-                UiFx.rrect(g, sx - 1, sy2 - 1, sx + SWITCH_W + 1, sy2 + SWITCH_H + 1, 7, 0x50e50924);
-            }
-            UiFx.rrect(g, sx, sy2, sx + SWITCH_W, sy2 + SWITCH_H, 6, on ? RED : SWITCH_OFF);
+            g.fill(sx, row.y() + 2, sx + SWITCH_W, row.y() + 2 + SWITCH_H, on ? RED : SWITCH_OFF);
             int knobX = on ? sx + SWITCH_W - 10 : sx + 2;
-            UiFx.rrect(g, knobX, sy2 + 2, knobX + 8, sy2 + SWITCH_H - 2, 3, KNOB);
+            g.fill(knobX, row.y() + 4, knobX + 8, row.y() + 2 + SWITCH_H - 2, KNOB);
         }
 
-        drawTextButton(g, shift(backRect, oy), "ZUR\u00dcCK", in(backRect, mouseX, mouseY));
-        drawTextButton(g, shift(closeRect, oy), "SCHLIESSEN", in(closeRect, mouseX, mouseY));
-    }
-
-    private static int[] shift(int[] r, int dy) {
-        return new int[]{r[0], r[1] + dy, r[2], r[3] + dy};
+        drawTextButton(g, backRect, "ZUR\u00dcCK", in(backRect, mouseX, mouseY));
+        drawTextButton(g, closeRect, "SCHLIESSEN", in(closeRect, mouseX, mouseY));
     }
 
     private void drawModuleIcon(GuiGraphicsExtractor g, Module m, int x, int y, int color) {
@@ -344,9 +305,9 @@ public class ModsListScreen extends Screen {
     }
 
     private void drawTextButton(GuiGraphicsExtractor g, int[] r, String label, boolean hover) {
-        UiFx.shadow(g, r[0], r[1], r[2], r[3], 7);
-        UiFx.vGradient(g, r[0], r[1], r[2], r[3], hover ? 0xFF3a1218 : 0xFF191316, hover ? 0xFF230609 : 0xFF0f0a0c);
-        UiFx.rrectBorder(g, r[0], r[1], r[2], r[3], 7, hover ? RED : 0x38ffffff);
+        g.fill(r[0], r[1], r[2], r[3], hover ? HOVER : 0xFF111114);
+        g.fill(r[0], r[1], r[2], r[1] + 1, hover ? RED : 0xFF2a2a2e);
+        g.fill(r[0], r[3] - 1, r[2], r[3], hover ? RED : 0xFF2a2a2e);
         g.centeredText(this.font, label, (r[0] + r[2]) / 2, r[1] + 7, hover ? WHITE : MUTED);
     }
 }
