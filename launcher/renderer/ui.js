@@ -142,7 +142,7 @@
     renderStats();
   }
 
-  const BASE_URL = 'https://nevedone.github.io/zwischen-schule-liebe-gaming/adminclient/';
+  const BASE_URL = 'https://nevedone.github.io/ADMINCLIENT/adminclient/';
 
   let session = null;
   let launched = false;
