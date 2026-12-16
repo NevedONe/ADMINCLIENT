@@ -15,20 +15,19 @@ public class AdminScreen extends Screen {
     private static final int RED = 0xFFe50924;
     private static final int DARK_RED = 0xFF790014;
     private static final int TINT = 0x60080808;
+    private static final int TILE = 0x90101010;
+    private static final int HOVER = 0x50e50924;
     private static final int MUTED = 0xFFc9c9c9;
     private static final int WHITE = 0xFFF2f2f2;
     private static final int ICON = 0xFFd8d8d8;
 
-    private static final int ICON_SIZE = 46;
-    private static final int PANEL_W = 330;
-    private static final int PANEL_H = 216;
+    private static final int ICON_SIZE = 40;
 
     private enum IconId { MODS, OPTIONEN, STORE, SCHLIESSEN }
 
     private record IconBtn(IconId id, int x, int y, String label) {}
 
     private final List<IconBtn> iconButtons = new ArrayList<>();
-    private long openTime;
 
     public AdminScreen() {
         super(Component.literal("ADMINCLIENT"));
@@ -37,11 +36,10 @@ public class AdminScreen extends Screen {
     @Override
     protected void init() {
         iconButtons.clear();
-        openTime = System.currentTimeMillis();
-        int gap = 18;
+        int gap = 22;
         int rowW = 4 * ICON_SIZE + 3 * gap;
         int ix = this.width / 2 - rowW / 2;
-        int iy = this.height / 2 + 18;
+        int iy = this.height / 2 + 8;
         String[] labels = {"MODS", "OPTIONEN", "STORE", "SCHLIESSEN"};
         IconId[] ids = {IconId.MODS, IconId.OPTIONEN, IconId.STORE, IconId.SCHLIESSEN};
         for (int i = 0; i < 4; i++) {
@@ -99,93 +97,57 @@ public class AdminScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         super.extractRenderState(g, mouseX, mouseY, delta);
-
-        // oeffnungs-Animation: Panel gleitet sanft nach oben
-        float e = UiFx.easeOut((System.currentTimeMillis() - openTime) / 380f);
-        int slide = Math.round((1f - e) * 26f);
+        int cx = this.width / 2;
 
         g.fill(0, 0, this.width, this.height, TINT);
 
-        int px = this.width / 2 - PANEL_W / 2;
-        int py = this.height / 2 - PANEL_H / 2 - 6 - slide;
-        int pr = px + PANEL_W;
-        int pb = py + PANEL_H;
+        g.centeredText(this.font, "ADMINCLIENT", cx, this.height / 2 - 58, RED);
+        int chipW = this.font.width("MOD-MEN\u00dc") + 16;
+        g.fill(cx - chipW / 2, this.height / 2 - 38, cx + chipW / 2, this.height / 2 - 22, TILE);
+        g.centeredText(this.font, "MOD-MEN\u00dc", cx, this.height / 2 - 34, WHITE);
 
-        // Schatten + Glas-Panel mit Verlauf
-        UiFx.shadow(g, px, py, pr, pb, 12);
-        UiFx.vGradient(g, px, py, pr, pb, 0xF2150d10, 0xE80a0509);
-        UiFx.rrectBorder(g, px, py, pr, pb, 12, 0x30ffffff);
-        // rote Glow-Kante oben
-        g.fill(px + 14, py, pr - 14, py + 2, RED);
-        g.fill(px + 24, py + 2, pr - 24, py + 3, 0x60e50924);
-
-        int cx = this.width / 2;
-
-        // Titel + Chip
-        g.centeredText(this.font, "ADMINCLIENT", cx, py + 16, RED);
-        g.centeredText(this.font, "PLAY DIFFERENT.", cx, py + 30, WHITE);
-        int chipW = this.font.width("MOD-MEN\u00dc") + 22;
-        int chipY = py + 44;
-        UiFx.rrect(g, cx - chipW / 2, chipY, cx + chipW / 2, chipY + 15, 7, 0x30e50924);
-        g.centeredText(this.font, "MOD-MEN\u00dc", cx, chipY + 4, WHITE);
-
-        // Icon-Tiles: Glas mit Verlauf, Hover hebt an + rot glueht
         for (IconBtn ib : iconButtons) {
             boolean hover = mouseX >= ib.x() && mouseX < ib.x() + ICON_SIZE
                     && mouseY >= ib.y() && mouseY < ib.y() + ICON_SIZE;
-            int ty = ib.y() - (hover ? 3 : 0) + slide;
-            int tx = ib.x();
-            int tb = ty + ICON_SIZE;
-
-            if (hover) {
-                // roter Glowschimmer unter dem Tile
-                UiFx.rrect(g, tx - 2, ty - 2, tx + ICON_SIZE + 2, tb + 2, 12, 0x40e50924);
-            }
-            UiFx.shadow(g, tx, ty, tx + ICON_SIZE, tb, 9);
-            UiFx.vGradient(g, tx, ty, tx + ICON_SIZE, tb,
-                    hover ? 0xF02a1418 : 0xF0171214, hover ? 0xF0120507 : 0xF00c0709);
-            UiFx.rrectBorder(g, tx, ty, tx + ICON_SIZE, tb, 9, hover ? RED : 0x38ffffff);
-            g.fill(tx + 8, ty, tx + ICON_SIZE - 8, ty + 1, hover ? RED : 0x30ffffff);
-
-            drawIcon(g, ib.id(), tx + (ICON_SIZE - 18) / 2, ty + (ICON_SIZE - 18) / 2 - 2, hover ? RED : ICON);
-            g.centeredText(this.font, ib.label(), tx + ICON_SIZE / 2, tb + 4, hover ? WHITE : MUTED);
+            g.fill(ib.x(), ib.y(), ib.x() + ICON_SIZE, ib.y() + ICON_SIZE, hover ? HOVER : TILE);
+            g.fill(ib.x(), ib.y(), ib.x() + ICON_SIZE, ib.y() + 1, hover ? RED : 0x60ffffff);
+            g.fill(ib.x(), ib.y() + ICON_SIZE - 1, ib.x() + ICON_SIZE, ib.y() + ICON_SIZE, hover ? RED : 0x60ffffff);
+            drawIcon(g, ib.id(), ib.x() + (ICON_SIZE - 18) / 2, ib.y() + (ICON_SIZE - 18) / 2 - 3, hover ? RED : ICON);
+            g.centeredText(this.font, ib.label(), ib.x() + ICON_SIZE / 2, ib.y() + ICON_SIZE + 3, hover ? WHITE : MUTED);
         }
     }
 
     private void drawIcon(GuiGraphicsExtractor g, IconId id, int x, int y, int color) {
         switch (id) {
             case MODS -> {
-                // Wuerfel
-                g.fill(x, y + 3, x + 12, y + 6, color);
-                g.fill(x + 2, y + 6, x + 10, y + 13, color);
-                g.fill(x + 3, y + 7, x + 9, y + 12, 0xFF0c0709);
-                g.fill(x + 5, y + 8, x + 7, y + 11, color);
-                g.fill(x + 4, y, x + 8, y + 3, color);
+                g.fill(x + 3, y + 3, x + 15, y + 15, color);
+                g.fill(x + 6, y + 6, x + 12, y + 12, 0xFF0a0a0a);
+                g.fill(x + 8, y + 8, x + 10, y + 10, color);
+                g.fill(x + 1, y + 7, x + 3, y + 11, color);
+                g.fill(x + 15, y + 7, x + 17, y + 11, color);
+                g.fill(x + 7, y + 1, x + 11, y + 3, color);
+                g.fill(x + 7, y + 15, x + 11, y + 17, color);
             }
             case OPTIONEN -> {
-                // Zahnrad
-                g.fill(x + 4, y, x + 8, y + 14, color);
-                g.fill(x, y + 4, x + 12, y + 8, color);
-                g.fill(x + 3, y + 3, x + 9, y + 9, color);
-                g.fill(x + 5, y + 5, x + 7, y + 7, 0xFF0c0709);
+                for (int i = 0; i < 3; i++) {
+                    int ly = y + 3 + i * 5;
+                    g.fill(x + 1, ly, x + 17, ly + 2, 0xFF3a3a40);
+                    int knob = (i == 0) ? 3 : (i == 1) ? 9 : 12;
+                    g.fill(x + knob, ly - 2, x + knob + 4, ly + 4, color);
+                }
             }
             case STORE -> {
-                // Warenkorb
-                g.fill(x + 1, y + 3, x + 11, y + 5, color);
-                g.fill(x + 2, y + 5, x + 10, y + 10, color);
-                g.fill(x + 3, y + 10, x + 5, y + 13, color);
-                g.fill(x + 8, y + 10, x + 10, y + 13, color);
-                g.fill(x + 3, y, x + 5, y + 2, color);
-                g.fill(x + 8, y, x + 10, y + 2, color);
+                g.fill(x + 1, y + 1, x + 17, y + 15, color);
+                g.fill(x + 3, y + 3, x + 15, y + 13, 0xFF0a0a0a);
+                g.fill(x + 1, y + 1, x + 17, y + 5, color);
+                g.fill(x + 9, y + 3, x + 10, y + 13, 0xFF0a0a0a);
+                g.fill(x + 3, y + 8, x + 15, y + 9, color);
             }
             case SCHLIESSEN -> {
-                // X
-                g.fill(x + 1, y, x + 4, y + 3, color);
-                g.fill(x + 8, y, x + 11, y + 3, color);
-                g.fill(x + 4, y + 3, x + 8, y + 7, color);
-                g.fill(x + 1, y + 9, x + 4, y + 12, color);
-                g.fill(x + 8, y + 9, x + 11, y + 12, color);
-                g.fill(x + 4, y + 7, x + 8, y + 9, color);
+                for (int i = 0; i < 4; i++) {
+                    g.fill(x + i * 4, y + i * 4, x + i * 4 + 3, y + i * 4 + 3, color);
+                    g.fill(x + 14 - i * 4, y + i * 4, x + 17 - i * 4, y + i * 4 + 3, color);
+                }
             }
         }
     }
