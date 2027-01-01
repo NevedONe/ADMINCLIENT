@@ -185,7 +185,7 @@ h4 {
 .brand img {
   width: 40px;
   height: 40px;
-  filter: drop-shadow(0 0 12px rgba(66, 245, 139, 0.35));
+  filter: drop-shadow(0 0 12px rgba(141, 231, 255, 0.35));
 }
 
 .brand-copy {

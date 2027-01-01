@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, ipcMain, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const fsp = fs.promises;
@@ -105,9 +105,11 @@ async function ensureFabricProfile(root, mcVersion) {
 
 function createWindow() {
   mainWindow = new BrowserWindow({
-    width: 920,
-    height: 620,
-    backgroundColor: '#050807',
+    width: 1180,
+    height: 800,
+    minWidth: 960,
+    minHeight: 680,
+    backgroundColor: '#080b16',
     title: 'Xperia Client Launcher',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -130,6 +132,11 @@ app.whenReady().then(() => {
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
+});
+
+ipcMain.handle('open-website', async () => {
+  await shell.openExternal('https://nevedone.github.io/ADMINCLIENT/');
+  return { ok: true };
 });
 
 ipcMain.handle('launch', async (_event, name, mcVersion) => {
