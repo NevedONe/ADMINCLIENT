@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Xperia Client Launcher</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="launcher">
+    <header>
+      <img src="icon.png" alt="">
+      <div><h1>Xperia <span>Client</span></h1><p>Minecraft Launcher</p></div>
+    </header>
+    <section class="panel">
+      <label>Player name<input id="player-name" maxlength="16" value="Player" autocomplete="off"></label>
+      <label>Minecraft version
+        <select id="mc-version"><option value="26.2">26.2</option><option value="26.3">26.3</option></select>
+      </label>
+      <button id="play">Play</button>
+      <div class="progress"><i id="progress-bar"></i></div>
+      <p id="status">Ready.</p>
+      <pre id="log"></pre>
+    </section>
+  </main>
+  <script src="renderer.js"></script>
+</body>
+</html>
