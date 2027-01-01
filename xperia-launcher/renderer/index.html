@@ -55,10 +55,11 @@
           </section>
 
           <aside class="panel profile-panel" id="skin" aria-labelledby="skin-title">
-            <div class="panel-heading"><div><p class="section-kicker">Player profile</p><h2 id="skin-title">Your skin</h2></div><span class="badge">Local</span></div>
+            <div class="panel-heading"><div><p class="section-kicker">Player profile</p><h2 id="skin-title">Your skin</h2></div><span class="badge" id="skin-mode">Default</span></div>
             <div class="skin-stage"><span class="skin-halo"></span><canvas id="skin-preview" width="220" height="310" aria-label="Player skin preview">Your browser does not support canvas.</canvas><span class="skin-caption" id="skin-name">Player</span></div>
-            <div class="skin-actions"><label class="secondary-button" for="skin-upload">Upload PNG</label><input id="skin-upload" type="file" accept="image/png" hidden><button id="reset-skin" class="icon-button" type="button">Reset</button></div>
-            <p class="hint">Classic Minecraft skin · preview saved on this device. In-game skin follows your Minecraft account.</p>
+            <div class="skin-actions"><button id="skin-upload" class="secondary-button" type="button">Upload PNG</button><button id="skin-account" class="secondary-button" type="button">Load account skin</button><button id="reset-skin" class="icon-button" type="button">Reset</button></div>
+            <p class="hint" id="skin-status">No custom skin · default Minecraft skin is used.</p>
+            <p class="hint">Active custom skins are applied in game with CustomSkinLoader.</p>
           </aside>
         </div>
 
@@ -66,7 +67,7 @@
           <div class="section-heading"><div><p class="section-kicker">Xperia spotlight</p><h2 id="discover-title">More than a launcher.</h2></div><button class="text-button" type="button" data-open-website>Visit website <span>↗</span></button></div>
           <div class="card-grid">
             <article class="info-card accent-card"><span class="card-number">01</span><h3>Your game, tuned.</h3><p>Start with a ready-to-use Fabric profile and a managed Java runtime.</p><button type="button" data-scroll="launch">Start playing <span>→</span></button></article>
-            <article class="info-card"><span class="card-number">02</span><h3>Make it yours.</h3><p>Try a PNG skin in your local profile preview and find your look.</p><button type="button" data-scroll="skin">Customize skin <span>→</span></button></article>
+            <article class="info-card"><span class="card-number">02</span><h3>Make it yours.</h3><p>Load your Minecraft account skin or upload a PNG and use it in game.</p><button type="button" data-scroll="skin">Customize skin <span>→</span></button></article>
             <article class="info-card"><span class="card-number">03</span><h3>Stay in the loop.</h3><p>Trailers, news and the full Xperia Client experience live on our website.</p><button type="button" data-open-website>Explore Xperia <span>↗</span></button></article>
           </div>
         </section>
@@ -75,6 +76,7 @@
     </main>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="vendor/skinview3d.bundle.js"></script>
   <script src="renderer.js"></script>
 </body>
 </html>
