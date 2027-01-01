@@ -1,4 +1,5 @@
-const { app, BrowserWindow, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, dialog } = require('electron');
+const { createSkinManager } = require('./skin-manager');
 const path = require('path');
 const fs = require('fs');
 const fsp = fs.promises;
@@ -12,6 +13,21 @@ let launching = false;
 
 function dataDir() {
   return path.join(app.getPath('appData'), '.xperiaclass');
+}
+
+let skinManager;
+
+function getSkinManager() {
+  if (!skinManager) skinManager = createSkinManager({ dataDir: dataDir(), dialog, log });
+  return skinManager;
+}
+
+async function skinRequest(callback) {
+  try {
+    return await callback();
+  } catch (error) {
+    return { ok: false, error: (error && error.message) || String(error) };
+  }
 }
 
 function log(message) {
@@ -134,6 +150,11 @@ app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
 });
 
+ipcMain.handle('skin-get', async () => skinRequest(() => getSkinManager().getSkin()));
+ipcMain.handle('skin-pick', async () => skinRequest(() => getSkinManager().pickSkin()));
+ipcMain.handle('skin-clear', async () => skinRequest(() => getSkinManager().clearSkin()));
+ipcMain.handle('skin-fetch', async (_event, name) => skinRequest(() => getSkinManager().fetchAccountSkin(name)));
+
 ipcMain.handle('open-website', async () => {
   await shell.openExternal('https://nevedone.github.io/ADMINCLIENT/');
   return { ok: true };
@@ -151,6 +172,7 @@ ipcMain.handle('launch', async (_event, name, mcVersion) => {
     await fsp.mkdir(root, { recursive: true });
     const customId = await ensureFabricProfile(root, version);
     const javaPath = await ensureJava();
+    if (getSkinManager().hasActiveSkin()) await getSkinManager().applySkin(root, clean, version);
     const launcher = new Client();
     launcher.on('debug', (message) => log(String(message)));
     launcher.on('data', (message) => log(String(message).trim()));

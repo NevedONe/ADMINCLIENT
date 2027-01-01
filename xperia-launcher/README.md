@@ -2,9 +2,9 @@
 
 Eigenständiger Windows-Launcher für Minecraft mit Fabric-Profil und Java-Runtime-Download.
 
-Die Oberfläche enthält eine lokale Skin-Vorschau mit PNG-Upload, Promo-Bereiche und einen Link zur Xperia Website. Der hochgeladene Skin wird nur in der Launcher-Vorschau verwendet; der Ingame-Skin folgt dem Minecraft-Konto.
+Die Oberfläche enthält einen drehbaren 3D-Skin-Viewer. Ein PNG kann direkt ausgewählt oder der öffentliche Skin eines Minecraft-Kontos über die Mojang-APIs geladen werden. Der aktive Skin wird beim Start über CustomSkinLoader in `CustomSkinLoader/LocalSkin/skins/<Spielername>.png` übernommen und ist damit auch ohne Microsoft-Login im Spiel sichtbar.
 
-Build:
+## Build
 
 ```bash
 npm install
@@ -12,3 +12,8 @@ npx electron-builder --win -c.win.signAndEditExecutable=false
 ```
 
 Die fertige EXE liegt in `dist/XperiaClient-Launcher-1.0.0.exe`. Für den Website-Download wird sie als `downloads/XperiaClient-Launcher.zip` paketiert.
+
+## Skin- und Grafik-Komponenten
+
+- `skinview3d` 3.4.2 (MIT) wird lokal als unverändertes Browser-Bundle in `renderer/vendor/` mitgeführt. Die Lizenzen von `skinview3d`, `three` und `skinview-utils` liegen neben dem Bundle.
+- Für Ingame-Skins wird CustomSkinLoader (GPL-3.0-only) unverändert zur Startzeit von Modrinth geladen und per SHA-512 oder SHA-1 geprüft. Projekt: https://modrinth.com/mod/customskinloader . Die Mod wird nicht im Repository gebündelt.

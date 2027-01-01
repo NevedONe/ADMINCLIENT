@@ -1,3 +1,9 @@
+@font-face {
+  font-family: Minecraft;
+  src: url('vendor/minecraft.woff2') format('woff2');
+  font-display: swap;
+}
+
 :root {
   --bg: #080b16;
   --panel: rgba(17, 24, 39, 0.94);
@@ -632,10 +638,12 @@ select:focus {
 #skin-preview {
   position: relative;
   z-index: 1;
-  width: 164px;
-  height: 231px;
+  width: 190px;
+  height: auto;
+  max-height: 260px;
+  aspect-ratio: 220 / 310;
   object-fit: contain;
-  image-rendering: pixelated;
+  image-rendering: auto;
   filter: drop-shadow(0 14px 14px rgba(0, 0, 0, 0.35));
   animation: float 5s ease-in-out infinite;
 }
@@ -659,8 +667,13 @@ select:focus {
 
 .skin-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 14px;
+}
+
+.skin-actions .secondary-button {
+  flex: 1 1 auto;
 }
 
 .secondary-button,
@@ -686,7 +699,6 @@ select:focus {
 }
 
 .icon-button {
-  margin-left: auto;
   background: transparent;
   color: var(--muted);
 }

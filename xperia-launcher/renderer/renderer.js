@@ -5,14 +5,17 @@ const status = document.querySelector('#status');
 const progressBar = document.querySelector('#progress-bar');
 const progressLabel = document.querySelector('#progress-label');
 const log = document.querySelector('#log');
-const skinCanvas = document.querySelector('#skin-preview');
+let skinCanvas = document.querySelector('#skin-preview');
 const skinName = document.querySelector('#skin-name');
+const skinMode = document.querySelector('#skin-mode');
+const skinStatus = document.querySelector('#skin-status');
 const skinUpload = document.querySelector('#skin-upload');
+const skinAccount = document.querySelector('#skin-account');
 const resetSkin = document.querySelector('#reset-skin');
 const toast = document.querySelector('#toast');
-const skinStorageKey = 'xperia-skin-v1';
 const websiteUrl = 'https://nevedone.github.io/ADMINCLIENT/';
 let skinTexture;
+let skinViewer = null;
 let toastTimer;
 
 function showToast(message) {
@@ -20,6 +23,10 @@ function showToast(message) {
   toast.classList.add('visible');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toast.classList.remove('visible'), 3200);
+}
+
+function handleSkinError(error) {
+  showToast((error && error.message) || String(error));
 }
 
 function appendLog(message) {
@@ -36,7 +43,7 @@ function createDefaultSkin() {
   const hair = '#26334d';
   const shirt = '#2e5274';
   const pants = '#17243a';
-  const accent = '#8de7ff';
+  const accent = '#42f58b';
   const eye = '#101a2c';
   const paint = (x, y, width, height, color) => {
     context.fillStyle = color;
@@ -70,7 +77,7 @@ function createDefaultSkin() {
   return canvas;
 }
 
-function drawSkin() {
+function drawSkinFallback() {
   const context = skinCanvas.getContext('2d');
   if (!context || !skinTexture) return;
   context.clearRect(0, 0, skinCanvas.width, skinCanvas.height);
@@ -100,58 +107,104 @@ function drawSkin() {
   context.fillRect(110, 188, 36, 108);
 }
 
-function saveSkin(dataUrl) {
-  try {
-    localStorage.setItem(skinStorageKey, dataUrl);
-    showToast('Skin preview updated and saved on this device.');
-  } catch {
-    showToast('Skin preview updated for this session.');
-  }
-}
-
-function loadSkin(file) {
-  if (!file) return;
-  if (file.type !== 'image/png' && !file.name.toLowerCase().endsWith('.png')) {
-    showToast('Please choose a PNG skin.');
-    return;
-  }
-  if (file.size > 1024 * 1024) {
-    showToast('Please choose a PNG smaller than 1 MB.');
-    return;
-  }
-  const reader = new FileReader();
-  reader.onerror = () => showToast('The skin could not be read.');
-  reader.onload = () => {
+function loadImage(source) {
+  return new Promise((resolve, reject) => {
     const image = new Image();
-    image.onerror = () => showToast('The skin could not be loaded.');
-    image.onload = () => {
-      if (image.width < 64 || image.height < 32) {
-        showToast('Please choose a classic Minecraft skin.');
-        return;
-      }
-      skinTexture = image;
-      drawSkin();
-      saveSkin(reader.result);
-    };
-    image.src = reader.result;
-  };
-  reader.readAsDataURL(file);
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error('The skin image could not be loaded.'));
+    image.src = source;
+  });
 }
 
-function loadSavedSkin() {
-  let saved;
+function replaceSkinCanvas() {
+  const replacement = skinCanvas.cloneNode(false);
+  skinCanvas.replaceWith(replacement);
+  skinCanvas = replacement;
+}
+
+function initializeSkinViewer() {
+  if (!window.skinview3d) return false;
   try {
-    saved = localStorage.getItem(skinStorageKey);
+    skinViewer = new window.skinview3d.SkinViewer({
+      canvas: skinCanvas,
+      skin: skinTexture,
+      width: 220,
+      height: 310,
+      zoom: 0.82,
+      autoRotate: true
+    });
+    if (skinViewer.controls) skinViewer.controls.enablePan = false;
+    if (window.skinview3d.WalkingAnimation) {
+      skinViewer.animation = new window.skinview3d.WalkingAnimation();
+      skinViewer.animation.speed = 0.6;
+    }
+    return true;
   } catch {
+    skinViewer = null;
+    replaceSkinCanvas();
+    return false;
+  }
+}
+
+async function setSkin(source, model = 'auto-detect') {
+  if (skinViewer) {
+    await skinViewer.loadSkin(source, { model });
     return;
   }
-  if (!saved) return;
-  const image = new Image();
-  image.onload = () => {
-    skinTexture = image;
-    drawSkin();
-  };
-  image.src = saved;
+  skinTexture = typeof source === 'string' ? await loadImage(source) : source;
+  drawSkinFallback();
+}
+
+function updateSkinStatus(result) {
+  const active = Boolean(result && result.dataUrl);
+  skinMode.textContent = active ? 'Custom' : 'Default';
+  skinStatus.textContent = active
+    ? `Active skin: ${result.name || 'Custom PNG'} · used on next launch.`
+    : 'No custom skin · default Minecraft skin is used.';
+}
+
+async function loadSavedSkin() {
+  if (!window.launcher?.skinGet) return;
+  const result = await window.launcher.skinGet();
+  if (!result.ok) throw new Error(result.error || 'The saved skin could not be loaded.');
+  if (result.dataUrl) await setSkin(result.dataUrl, result.model);
+  updateSkinStatus(result);
+}
+
+async function pickSkin() {
+  if (!window.launcher?.skinPick) throw new Error('Skin upload is unavailable.');
+  const result = await window.launcher.skinPick();
+  if (result.canceled) return;
+  if (!result.ok) throw new Error(result.error || 'The skin could not be selected.');
+  await setSkin(result.dataUrl, result.model);
+  updateSkinStatus(result);
+  showToast('Skin saved. It will be used the next time you play.');
+}
+
+async function fetchAccountSkin() {
+  if (!window.launcher?.skinFetch) throw new Error('Minecraft account skin loading is unavailable.');
+  const result = await window.launcher.skinFetch(nameInput.value);
+  if (!result.ok) throw new Error(result.error || 'The account skin could not be loaded.');
+  if (result.name) {
+    nameInput.value = result.name;
+    skinName.textContent = result.name;
+  }
+  await setSkin(result.dataUrl, result.model);
+  updateSkinStatus(result);
+  showToast('Minecraft account skin loaded. It will be used in game.');
+}
+
+async function resetSkinPreview() {
+  if (window.launcher?.skinClear) {
+    const result = await window.launcher.skinClear();
+    if (!result.ok) throw new Error(result.error || 'The custom skin could not be reset.');
+  }
+  const defaultSkin = createDefaultSkin();
+  skinTexture = defaultSkin;
+  if (skinViewer) await skinViewer.loadSkin(defaultSkin);
+  else drawSkinFallback();
+  updateSkinStatus({ dataUrl: null });
+  showToast('Custom skin removed. Default Minecraft skin will be used.');
 }
 
 function scrollToSection(id) {
@@ -191,19 +244,9 @@ nameInput.addEventListener('input', () => {
   skinName.textContent = nameInput.value.trim() || 'Player';
 });
 
-skinUpload.addEventListener('change', () => {
-  loadSkin(skinUpload.files[0]);
-  skinUpload.value = '';
-});
-
-resetSkin.addEventListener('click', () => {
-  skinTexture = createDefaultSkin();
-  try {
-    localStorage.removeItem(skinStorageKey);
-  } catch {}
-  drawSkin();
-  showToast('Default skin preview restored.');
-});
+skinUpload.addEventListener('click', () => pickSkin().catch(handleSkinError));
+skinAccount.addEventListener('click', () => fetchAccountSkin().catch(handleSkinError));
+resetSkin.addEventListener('click', () => resetSkinPreview().catch(handleSkinError));
 
 document.querySelectorAll('[data-scroll]').forEach((button) => {
   button.addEventListener('click', () => scrollToSection(button.dataset.scroll));
@@ -214,8 +257,8 @@ document.querySelectorAll('[data-open-website]').forEach((button) => {
 });
 
 skinTexture = createDefaultSkin();
-drawSkin();
-loadSavedSkin();
+if (!initializeSkinViewer()) drawSkinFallback();
+loadSavedSkin().catch(handleSkinError);
 
 if (window.launcher) {
   window.launcher.onLog((message) => appendLog(message));
