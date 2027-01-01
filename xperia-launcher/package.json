@@ -1,0 +1,46 @@
+{
+  "name": "xperia-client-launcher",
+  "productName": "Xperia Client Launcher",
+  "version": "1.0.0",
+  "description": "Xperia Client Launcher - start Minecraft with Xperia Client.",
+  "main": "main.js",
+  "author": "NevedONe",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "dependencies": {
+    "minecraft-launcher-core": "^3.18.2"
+  },
+  "devDependencies": {
+    "electron": "^31.3.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "de.xperiaclass.launcher",
+    "productName": "Xperia Client Launcher",
+    "compression": "maximum",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "icon.ico"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.ico",
+      "artifactName": "XperiaClient-Launcher-${version}.${ext}"
+    }
+  }
+}

@@ -15,6 +15,7 @@
     "Showcase": "Galerie",
     "Pricing": "Preise",
     "Download": "Download",
+    "Download Launcher": "Launcher herunterladen",
     "Support": "Support",
     "Get help with Xperia Client.": "Hilfe zu Xperia Client erhalten.",
     "How can we": "Wie können wir",
@@ -231,6 +232,7 @@
         ["index.html#features", t("Features"), false],
         ["showcase.html", t("Showcase"), page === "showcase.html"],
         ["pricing.html", t("Pricing"), page === "pricing.html"],
+        ["index.html#launcher-download", t("Download"), false],
         ["support.html", t("Support"), page === "support.html"]
       ];
       header.innerHTML = `<div class="header-inner">${brand()}<button class="nav-toggle" aria-label="${t("Open menu")}" aria-expanded="false"><span></span></button><nav class="main-nav" aria-label="${t("Main navigation")}">${links.map(([href, label, active]) => `<a href="${href}" class="${active ? "active" : ""}" ${href.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>${label}</a>`).join("")}</nav><div class="header-actions">${trailerButton()}${languageSwitch()}<a class="btn btn-ghost btn-sm login-link" href="login.html">${t("Login")}</a></div></div>`;
@@ -250,7 +252,7 @@
 
     const footer = $("#site-footer");
     if (footer) {
-      footer.innerHTML = `<div class="container"><div class="footer-grid"><div class="footer-brand">${brand()}<p>${t("Your Minecraft, elevated. Log in to sync your config, access premium modules and continue where you left off.")}</p><p class="footer-slogan">${t("Play Different.")}</p></div><div class="footer-col"><h4>${t("Product")}</h4><a href="index.html#features">${t("Features")}</a><a href="showcase.html">${t("Showcase")}</a><a href="pricing.html">${t("Pricing")}</a></div><div class="footer-col"><h4>${t("Account")}</h4><a href="login.html">${t("Login")}</a><a href="login.html">${t("Register")}</a></div><div class="footer-col"><h4>${t("Support")}</h4><a href="support.html">${t("Support")}</a><a href="https://github.com/NevedONe/ADMINCLIENT" target="_blank" rel="noopener">${t("Source Code")}</a></div></div><div class="footer-bottom"><span>© ${new Date().getFullYear()} Xperia Client. ${t("Not affiliated with Mojang or Microsoft.")}</span><div class="footer-legal"><a href="#" data-demo="${t("Privacy Policy is not available yet.")}">${t("Privacy Policy")}</a><a href="#" data-demo="${t("Terms of Service are not available yet.")}">${t("Terms of Service")}</a><a href="support.html">${t("Contact")}</a></div></div></div>`;
+      footer.innerHTML = `<div class="container"><div class="footer-grid"><div class="footer-brand">${brand()}<p>${t("Your Minecraft, elevated. Log in to sync your config, access premium modules and continue where you left off.")}</p><p class="footer-slogan">${t("Play Different.")}</p></div><div class="footer-col"><h4>${t("Product")}</h4><a href="index.html#features">${t("Features")}</a><a href="showcase.html">${t("Showcase")}</a><a href="pricing.html">${t("Pricing")}</a><a href="index.html#launcher-download">${t("Download")}</a></div><div class="footer-col"><h4>${t("Account")}</h4><a href="login.html">${t("Login")}</a><a href="login.html">${t("Register")}</a></div><div class="footer-col"><h4>${t("Support")}</h4><a href="support.html">${t("Support")}</a><a href="https://github.com/NevedONe/ADMINCLIENT" target="_blank" rel="noopener">${t("Source Code")}</a></div></div><div class="footer-bottom"><span>© ${new Date().getFullYear()} Xperia Client. ${t("Not affiliated with Mojang or Microsoft.")}</span><div class="footer-legal"><a href="#" data-demo="${t("Privacy Policy is not available yet.")}">${t("Privacy Policy")}</a><a href="#" data-demo="${t("Terms of Service are not available yet.")}">${t("Terms of Service")}</a><a href="support.html">${t("Contact")}</a></div></div></div>`;
     }
 
     const onScroll = () => header?.classList.toggle("scrolled", window.scrollY > 12);
@@ -397,6 +399,14 @@
         location.reload();
       });
     }).catch(() => {});
+  }
+
+  function initLauncherDownload() {
+    const link = $("#launcher-download");
+    if (!link) return;
+    link.addEventListener("click", () => {
+      fetch("/api/downloads", { method: "POST" }).catch(() => {});
+    });
   }
 
   function initStats() {
@@ -622,6 +632,7 @@
     initAuth();
     initSession();
     initStats();
+    initLauncherDownload();
     initSupport();
     initTrailer();
   }

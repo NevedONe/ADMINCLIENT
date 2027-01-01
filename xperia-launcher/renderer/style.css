@@ -1,0 +1,133 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background: radial-gradient(700px 400px at 90% 0%, rgba(66, 245, 139, 0.14), transparent 60%), #050807;
+  color: #f4f8f5;
+  font-family: Inter, Segoe UI, sans-serif;
+}
+
+.launcher {
+  width: min(760px, 92%);
+  margin: 0 auto;
+  padding: 34px 0;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+header img {
+  width: 54px;
+  height: 54px;
+}
+
+h1 {
+  font-family: Chakra Petch, Segoe UI, sans-serif;
+  font-size: 28px;
+}
+
+h1 span {
+  color: #42f58b;
+}
+
+header p {
+  color: #68766e;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.panel {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid rgba(66, 245, 139, 0.25);
+  border-radius: 22px;
+  background: rgba(14, 22, 17, 0.92);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+}
+
+label {
+  display: grid;
+  gap: 7px;
+  color: #9aa8a0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+input,
+select {
+  min-height: 48px;
+  padding: 0 13px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
+  outline: none;
+  background: rgba(255, 255, 255, 0.035);
+  color: #f4f8f5;
+  font: inherit;
+  font-size: 14px;
+}
+
+input:focus,
+select:focus {
+  border-color: #42f58b;
+}
+
+button {
+  min-height: 56px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #42f58b, #1ed760 55%, #0b6b3a);
+  color: #04110a;
+  font-family: Chakra Petch, Segoe UI, sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.progress {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.progress i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: #42f58b;
+  transition: width 0.25s;
+}
+
+#status {
+  color: #9aa8a0;
+  font-size: 13px;
+}
+
+#log {
+  height: 170px;
+  overflow: auto;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.35);
+  color: #9aa8a0;
+  font-size: 12px;
+  white-space: pre-wrap;
+}
