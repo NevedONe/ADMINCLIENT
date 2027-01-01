@@ -165,6 +165,12 @@
     "Monthly billing is not available yet.": "Monatliche Abrechnung ist noch nicht verfügbar.",
     "Premium checkout is not connected yet.": "Der Premium-Checkout ist noch nicht angeschlossen.",
     "Login – Xperia Client": "Anmelden – Xperia Client",
+    "Continue with Microsoft or Discord.": "Mit Microsoft oder Discord fortfahren.",
+    "New here? Sign in with a provider to create your account.": "Neu hier? Melde dich mit einem Anbieter an, um dein Konto zu erstellen.",
+    "Secure OAuth login with encrypted session cookies.": "Sicherer OAuth-Login mit verschlüsselten Session-Cookies.",
+    "Login is not configured yet.": "Login ist noch nicht konfiguriert.",
+    "Login failed. Please try again.": "Login fehlgeschlagen. Bitte versuche es erneut.",
+    "Logout": "Abmelden",
     "Log in to your Xperia Client account.": "Melde dich bei deinem Xperia-Client-Konto an.",
     "Minecraft Client": "Minecraft-Client",
     "Welcome back to": "Willkommen zurück bei",
@@ -227,7 +233,7 @@
         ["pricing.html", t("Pricing"), page === "pricing.html"],
         ["support.html", t("Support"), page === "support.html"]
       ];
-      header.innerHTML = `<div class="header-inner">${brand()}<button class="nav-toggle" aria-label="${t("Open menu")}" aria-expanded="false"><span></span></button><nav class="main-nav" aria-label="${t("Main navigation")}">${links.map(([href, label, active]) => `<a href="${href}" class="${active ? "active" : ""}" ${href.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>${label}</a>`).join("")}</nav><div class="header-actions">${trailerButton()}${languageSwitch()}<a class="btn btn-ghost btn-sm" href="login.html">${t("Login")}</a></div></div>`;
+      header.innerHTML = `<div class="header-inner">${brand()}<button class="nav-toggle" aria-label="${t("Open menu")}" aria-expanded="false"><span></span></button><nav class="main-nav" aria-label="${t("Main navigation")}">${links.map(([href, label, active]) => `<a href="${href}" class="${active ? "active" : ""}" ${href.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>${label}</a>`).join("")}</nav><div class="header-actions">${trailerButton()}${languageSwitch()}<a class="btn btn-ghost btn-sm login-link" href="login.html">${t("Login")}</a></div></div>`;
       const toggle = $(".nav-toggle", header);
       toggle.addEventListener("click", () => {
         const open = header.classList.toggle("menu-open");
@@ -336,34 +342,61 @@
   }
 
   function initAuth() {
-    const form = $("#auth-form");
-    if (!form) return;
-    const tabs = $$(".auth-tabs button");
-    const emailField = $("#email-field");
-    const submit = $("#auth-submit");
-    let mode = "login";
-
-    function setMode(next) {
-      mode = next;
-      tabs.forEach((tab) => {
-        const active = tab.dataset.mode === mode;
-        tab.classList.toggle("active", active);
-        tab.setAttribute("aria-selected", String(active));
-      });
-      emailField.hidden = mode !== "register";
-      emailField.querySelector("input").required = mode === "register";
-      submit.textContent = t(mode === "register" ? "Create Account" : "Login");
-      const switchButton = $("#switch-register");
-      if (switchButton) switchButton.textContent = t(mode === "login" ? "Create one" : "Login");
+    const status = $("#auth-status");
+    if (!status) return;
+    const error = new URLSearchParams(location.search).get("error");
+    if (error === "not-configured") {
+      status.className = "form-status error";
+      status.textContent = t("Login is not configured yet.");
+    } else if (error === "oauth") {
+      status.className = "form-status error";
+      status.textContent = t("Login failed. Please try again.");
     }
 
-    tabs.forEach((tab) => tab.addEventListener("click", () => setMode(tab.dataset.mode)));
-    $("#switch-register")?.addEventListener("click", () => setMode(mode === "login" ? "register" : "login"));
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      if (!form.reportValidity()) return;
-      toast(t(mode === "register" ? "Registration is a demo — no account was created." : "Login is a demo — no credentials were sent."));
-    });
+    fetch("/api/auth/config").then((response) => response.json()).then((config) => {
+      $$("[data-provider]").forEach((button) => {
+        if (!config[button.dataset.provider]) {
+          button.disabled = true;
+          button.title = t("Login is not configured yet.");
+        }
+      });
+    }).catch(() => {});
+
+    $$("[data-provider]").forEach((button) => button.addEventListener("click", async () => {
+      const provider = button.dataset.provider;
+      try {
+        const response = await fetch("/api/auth/config");
+        if (!response.ok) throw new Error("Config failed");
+        const config = await response.json();
+        if (!config[provider]) {
+          status.className = "form-status error";
+          status.textContent = t("Login is not configured yet.");
+          return;
+        }
+        location.href = `/api/auth/${provider}/start`;
+      } catch {
+        status.className = "form-status error";
+        status.textContent = t("Login failed. Please try again.");
+      }
+    }));
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+  }
+
+  function initSession() {
+    const loginLink = $(".login-link");
+    if (!loginLink) return;
+    fetch("/api/auth/me").then(async (response) => {
+      if (!response.ok) return;
+      const { user } = await response.json();
+      loginLink.outerHTML = `<span class="user-pill">${escapeHtml(user.name)}</span><button class="btn btn-ghost btn-sm" id="logout-button" type="button">${t("Logout")}</button>`;
+      $("#logout-button")?.addEventListener("click", async () => {
+        await fetch("/api/auth/logout", { method: "POST" });
+        location.reload();
+      });
+    }).catch(() => {});
   }
 
   function initStats() {
@@ -587,6 +620,7 @@
     initDemoButtons();
     initGallery();
     initAuth();
+    initSession();
     initStats();
     initSupport();
     initTrailer();
