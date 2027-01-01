@@ -24,6 +24,8 @@
     "Trailer": "Trailer",
     "Watch trailer": "Trailer ansehen",
     "Close trailer": "Trailer schließen",
+    "Pause": "Pause",
+    "Play": "Abspielen",
     "Main navigation": "Hauptnavigation",
     "Xperia Client home": "Xperia Client Startseite",
     "Product": "Produkt",
@@ -386,35 +388,106 @@
   }
 
   function initTrailer() {
+    const slides = [
+      { image: "forest.jpg", title: { en: "Performance you can feel.", de: "Performance, die man spürt." }, text: { en: "FPS display, optimized rendering and more control.", de: "FPS-Anzeige, optimiertes Rendering und mehr Kontrolle." } },
+      { image: "sunset.jpg", title: { en: "Your world, your waypoints.", de: "Deine Welt, deine Waypoints." }, text: { en: "Save important places and find them instantly.", de: "Speichere wichtige Orte und finde sie sofort wieder." } },
+      { image: "twilight.jpg", title: { en: "A clearer HUD.", de: "Ein klareres HUD." }, text: { en: "Customize every element to your playstyle.", de: "Passe jedes Element an deinen Spielstil an." } },
+      { image: "village.jpg", title: { en: "Built for every adventure.", de: "Für jedes Abenteuer gemacht." }, text: { en: "From villages to night builds, Xperia Client keeps you in control.", de: "Von Dörfern bis zu Nacht-Builds behält Xperia Client die Kontrolle." } },
+      { image: "night.jpg", title: { en: "Night vision, your style.", de: "Nachtmodus, dein Style." }, text: { en: "Adjust brightness and visuals without leaving the game.", de: "Passe Helligkeit und Optik an, ohne das Spiel zu verlassen." } },
+      { image: "title-card.jpg", title: { en: "Xperia Client", de: "Xperia Client" }, text: { en: "Your game. Your style.", de: "Dein Spiel. Dein Style." } }
+    ];
     let modal = $("#trailer-modal");
     if (!modal) {
       modal = document.createElement("div");
       modal.id = "trailer-modal";
       modal.className = "trailer-modal";
       modal.hidden = true;
-      modal.innerHTML = `<div class="trailer-backdrop" data-trailer-close></div><div class="trailer-dialog" role="dialog" aria-modal="true" aria-label="${t("Trailer")}"><button class="trailer-close" type="button" data-trailer-close aria-label="${t("Close trailer")}">×</button><video id="trailer-video" controls playsinline preload="metadata" src="assets/video/adminclient-tiktok-ad-1.mp4"></video></div>`;
+      modal.innerHTML = `<div class="trailer-backdrop" data-trailer-close></div><div class="trailer-dialog" role="dialog" aria-modal="true" aria-label="${t("Trailer")}"><button class="trailer-close" type="button" data-trailer-close aria-label="${t("Close trailer")}">×</button><div class="trailer-stage"><img id="trailer-image" src="assets/img/trailer/${slides[0].image}" alt=""><div class="trailer-shade"></div><div class="trailer-copy"><span class="trailer-kicker">Xperia Client</span><h3 id="trailer-title"></h3><p id="trailer-text"></p></div><div class="trailer-progress" role="group" aria-label="${t("Trailer")}">${slides.map((_, index) => `<button type="button" data-slide="${index}" aria-label="${index + 1}"></button>`).join("")}</div><button class="trailer-toggle" type="button" aria-label="${t("Pause")}">Ⅱ</button><span class="trailer-counter" id="trailer-counter"></span></div></div>`;
       document.body.appendChild(modal);
     }
-    const video = $("#trailer-video", modal);
-    const open = () => {
+    const image = $("#trailer-image", modal);
+    const title = $("#trailer-title", modal);
+    const text = $("#trailer-text", modal);
+    const counter = $("#trailer-counter", modal);
+    const toggle = $(".trailer-toggle", modal);
+    const dots = $$("[data-slide]", modal);
+    let index = 0;
+    let timer = null;
+    let playing = true;
+
+    function renderSlide() {
+      const slide = slides[index];
+      image.src = `assets/img/trailer/${slide.image}`;
+      image.classList.remove("trailer-zoom");
+      void image.offsetWidth;
+      image.classList.add("trailer-zoom");
+      title.textContent = slide.title[currentLanguage];
+      text.textContent = slide.text[currentLanguage];
+      counter.textContent = `${index + 1} / ${slides.length}`;
+      dots.forEach((dot, dotIndex) => dot.classList.toggle("active", dotIndex === index));
+      toggle.textContent = playing ? "Ⅱ" : "▶";
+      toggle.setAttribute("aria-label", t(playing ? "Pause" : "Play"));
+    }
+
+    function stopTimer() {
+      if (timer) clearInterval(timer);
+      timer = null;
+    }
+
+    function startTimer() {
+      stopTimer();
+      if (playing) timer = setInterval(() => showSlide(index + 1), 4000);
+    }
+
+    function showSlide(next) {
+      index = (next + slides.length) % slides.length;
+      renderSlide();
+    }
+
+    function open() {
       modal.hidden = false;
       document.body.classList.add("trailer-active");
-      video.currentTime = 0;
-      if (typeof video.play === "function") {
-        const promise = video.play();
-        if (promise?.catch) promise.catch(() => {});
-      }
+      index = 0;
+      playing = true;
+      renderSlide();
+      startTimer();
       $(".trailer-close", modal)?.focus();
-    };
-    const close = () => {
+    }
+
+    function close() {
       modal.hidden = true;
       document.body.classList.remove("trailer-active");
-      if (typeof video.pause === "function") video.pause();
-    };
+      stopTimer();
+    }
+
+    function togglePlay() {
+      playing = !playing;
+      renderSlide();
+      startTimer();
+    }
+
     $$(".trailer-open").forEach((button) => button.addEventListener("click", open));
     $$("[data-trailer-close]", modal).forEach((element) => element.addEventListener("click", close));
+    dots.forEach((dot) => dot.addEventListener("click", () => {
+      showSlide(Number(dot.dataset.slide));
+      startTimer();
+    }));
+    toggle.addEventListener("click", togglePlay);
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && !modal.hidden) close();
+      if (modal.hidden) return;
+      if (event.key === "Escape") close();
+      if (event.key === "ArrowRight") {
+        showSlide(index + 1);
+        startTimer();
+      }
+      if (event.key === "ArrowLeft") {
+        showSlide(index - 1);
+        startTimer();
+      }
+      if (event.key === " ") {
+        event.preventDefault();
+        togglePlay();
+      }
     });
   }
 
