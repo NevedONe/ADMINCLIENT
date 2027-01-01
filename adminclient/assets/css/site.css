@@ -1360,11 +1360,133 @@ h4 {
   box-shadow: var(--shadow), var(--glow);
 }
 
-.trailer-dialog video {
-  display: block;
-  width: 100%;
+.trailer-stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
   max-height: 80vh;
+  overflow: hidden;
   background: #000;
+}
+
+.trailer-stage > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.trailer-stage > img.trailer-zoom {
+  animation: trailer-zoom 4s linear;
+}
+
+@keyframes trailer-zoom {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.12);
+  }
+}
+
+.trailer-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.78));
+  pointer-events: none;
+}
+
+.trailer-copy {
+  position: absolute;
+  right: clamp(20px, 5vw, 56px);
+  bottom: 64px;
+  left: clamp(20px, 5vw, 56px);
+  max-width: 760px;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.75);
+  pointer-events: none;
+}
+
+.trailer-kicker {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.trailer-copy h3 {
+  font-size: clamp(24px, 4vw, 46px);
+}
+
+.trailer-copy p {
+  margin-top: 10px;
+  color: #d7e2da;
+  font-size: clamp(13px, 1.6vw, 17px);
+}
+
+.trailer-progress {
+  position: absolute;
+  right: 24px;
+  bottom: 18px;
+  left: 24px;
+  display: flex;
+  gap: 6px;
+}
+
+.trailer-progress button {
+  height: 4px;
+  flex: 1;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+  transition: background 0.2s;
+}
+
+.trailer-progress button.active {
+  background: var(--accent);
+}
+
+.trailer-toggle {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(5, 8, 7, 0.82);
+  color: var(--text);
+  font-size: 16px;
+}
+
+.trailer-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.trailer-counter {
+  position: absolute;
+  right: 24px;
+  bottom: 34px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+@media (max-width: 480px) {
+  .trailer-copy {
+    right: 20px;
+    bottom: 58px;
+    left: 20px;
+  }
+
+  .trailer-copy p {
+    display: none;
+  }
 }
 
 .trailer-close {
