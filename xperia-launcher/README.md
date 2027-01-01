@@ -13,6 +13,10 @@ npx electron-builder --win -c.win.signAndEditExecutable=false
 
 Die fertige EXE liegt in `dist/XperiaClient-Launcher-1.0.0.exe`. Für den Website-Download wird sie als `downloads/XperiaClient-Launcher.zip` paketiert.
 
+## Right-Shift-Mod-Menü
+
+Im Spiel öffnet oder schließt die rechte Shift-Taste das eigene Xperia-Mod-Menü. Dort lassen sich FPS, Koordinaten, Server-Info, Sitzungszeit, Fullbright und das HUD schalten. Die versionspezifischen Xperia-Mods und Fabric-API-JARs für Minecraft 26.2 und 26.3 liegen in `resources/mods/` und werden beim Start in den Spielordner kopiert. Die Fabric-API-Lizenz liegt als `FABRIC_API_LICENSE` bei.
+
 ## Skin- und Grafik-Komponenten
 
 - `skinview3d` 3.4.2 (MIT) wird lokal als unverändertes Browser-Bundle in `renderer/vendor/` mitgeführt. Die Lizenzen von `skinview3d`, `three` und `skinview-utils` liegen neben dem Bundle.
