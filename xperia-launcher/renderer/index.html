@@ -38,14 +38,14 @@
             <p>Your own space to launch Minecraft, make your profile feel like you and discover what is next.</p>
             <div class="hero-tags"><span>Fabric</span><span>Java runtime</span><span>Local profile</span></div>
           </div>
-          <div class="hero-visual" aria-hidden="true"><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><img src="assets/logo.svg" alt=""><span class="visual-label">Xperia / 01</span></div>
+          <div class="hero-visual" aria-hidden="true"><img src="assets/logo.svg" alt=""><span class="visual-label">Xperia / 01</span></div>
         </section>
 
         <div class="dashboard-grid">
           <section class="panel launch-panel" aria-labelledby="launch-title">
             <div class="panel-heading"><div><p class="section-kicker">Quick start</p><h2 id="launch-title">Launch Minecraft</h2></div><span class="badge">Fabric</span></div>
             <div class="form-grid">
-              <label>Player name<input id="player-name" maxlength="16" value="Player" autocomplete="off"></label>
+              <label>Player name<input id="player-name" maxlength="16" placeholder="Player" autocomplete="off"></label>
               <label>Minecraft version<select id="mc-version"><option value="26.2">26.2</option><option value="26.3">26.3</option></select></label>
             </div>
             <button id="play" class="play-button" type="button"><span class="play-icon">▶</span><span class="play-copy"><b>Play</b><small>Launch with Xperia Client</small></span><span class="button-arrow">→</span></button>
@@ -56,9 +56,9 @@
 
           <aside class="panel profile-panel" id="skin" aria-labelledby="skin-title">
             <div class="panel-heading"><div><p class="section-kicker">Player profile</p><h2 id="skin-title">Your skin</h2></div><span class="badge" id="skin-mode">Default</span></div>
-            <div class="skin-stage"><span class="skin-halo"></span><canvas id="skin-preview" width="220" height="310" aria-label="Player skin preview">Your browser does not support canvas.</canvas><span class="skin-caption" id="skin-name">Player</span></div>
+            <div class="skin-stage"><span class="skin-halo"></span><canvas id="skin-preview" width="220" height="310" aria-label="Player skin preview">Your browser does not support canvas.</canvas><span class="skin-caption" id="skin-name">Steve</span></div>
             <div class="skin-actions"><button id="skin-upload" class="secondary-button" type="button">Upload PNG</button><button id="skin-account" class="secondary-button" type="button">Load account skin</button><button id="reset-skin" class="icon-button" type="button">Reset</button></div>
-            <p class="hint" id="skin-status">No custom skin · default Minecraft skin is used.</p>
+            <p class="hint" id="skin-status">Steve is shown until you enter a username.</p>
             <p class="hint">Active custom skins are applied in game with CustomSkinLoader.</p>
           </aside>
         </div>
@@ -76,6 +76,7 @@
     </main>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="assets/steve-skin.js"></script>
   <script src="vendor/skinview3d.bundle.js"></script>
   <script src="renderer.js"></script>
 </body>

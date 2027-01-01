@@ -2,7 +2,7 @@
 
 Eigenständiger Windows-Launcher für Minecraft mit Fabric-Profil und Java-Runtime-Download.
 
-Die Oberfläche enthält einen drehbaren 3D-Skin-Viewer. Ein PNG kann direkt ausgewählt oder der öffentliche Skin eines Minecraft-Kontos über die Mojang-APIs geladen werden. Der aktive Skin wird beim Start über CustomSkinLoader in `CustomSkinLoader/LocalSkin/skins/<Spielername>.png` übernommen und ist damit auch ohne Microsoft-Login im Spiel sichtbar.
+Die Oberfläche enthält einen drehbaren 3D-Skin-Viewer. Ohne aktiven Custom-Skin wird Steve angezeigt, bis ein Minecraft-Benutzername eingegeben wird; anschließend wird der öffentliche Konto-Skin über die Mojang-APIs geladen und aktiviert. Ein PNG kann auch direkt ausgewählt werden. Der aktive Skin wird beim Start über CustomSkinLoader in `CustomSkinLoader/LocalSkin/skins/<Spielername>.png` übernommen und ist damit auch ohne Microsoft-Login im Spiel sichtbar.
 
 ## Build
 
