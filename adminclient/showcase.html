@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Showcase – Xperia Client</title>
+  <meta name="description" content="Explore real in-game screenshots captured with Xperia Client.">
+  <link rel="icon" type="image/svg+xml" href="assets/img/site-logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script src="assets/js/site.js" defer></script>
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow">Showcase gallery</span>
+        <h1>See <span class="accent">Xperia Client</span> in Action</h1>
+        <p>Explore real in-game screenshots captured with Xperia Client. From lush forests to busy villages — every frame, enhanced.</p>
+        <div class="stats-row">
+          <div class="stat"><b>120K+</b><span>Downloads</span></div>
+          <div class="stat"><b>4.9/5</b><span>Rating</span></div>
+          <div class="stat"><b>60+</b><span>FPS Boost</span></div>
+        </div>
+      </div>
+    </section>
+    <section class="section" style="padding-top:34px">
+      <div class="container">
+        <div class="gallery-toolbar">
+          <div class="filter-chips" aria-label="Filter screenshots">
+            <button class="chip active" data-filter="all">All</button>
+            <button class="chip" data-filter="forest">Forest</button>
+            <button class="chip" data-filter="village">Village</button>
+            <button class="chip" data-filter="night">Night</button>
+            <button class="chip" data-filter="builds">Builds</button>
+            <button class="chip" data-filter="ui">UI</button>
+          </div>
+          <label class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="gallery-search" type="search" placeholder="Search screenshots..." aria-label="Search screenshots">
+          </label>
+        </div>
+        <div class="gallery-grid" id="gallery-grid">
+          <article class="shot-card" data-category="forest" data-title="Emerald Forest">
+            <div class="shot-image"><img src="assets/img/showcase/emerald.jpg" alt="Emerald Forest screenshot" loading="lazy"><span class="shot-fps">FPS: 144</span><span class="shot-open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M9 5H5v14h14v-4"/></svg></span></div>
+            <div class="shot-meta"><div><h3>Emerald Forest</h3><span class="shot-tag">Forest</span></div><span>2.4k</span></div>
+          </article>
+          <article class="shot-card" data-category="village" data-title="Sunset Village">
+            <div class="shot-image"><img src="assets/img/showcase/sunset.jpg" alt="Sunset Village screenshot" loading="lazy"><span class="shot-fps">FPS: 138</span><span class="shot-open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M9 5H5v14h14v-4"/></svg></span></div>
+            <div class="shot-meta"><div><h3>Sunset Village</h3><span class="shot-tag">Village</span></div><span>3.1k</span></div>
+          </article>
+          <article class="shot-card" data-category="forest" data-title="Twilight Grove">
+            <div class="shot-image"><img src="assets/img/showcase/twilight.jpg" alt="Twilight Grove screenshot" loading="lazy"><span class="shot-fps">FPS: 142</span><span class="shot-open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M9 5H5v14h14v-4"/></svg></span></div>
+            <div class="shot-meta"><div><h3>Twilight Grove</h3><span class="shot-tag">Forest</span></div><span>1.8k</span></div>
+          </article>
+          <article class="shot-card" data-category="village" data-title="Village Overview">
+            <div class="shot-image"><img src="assets/img/showcase/village.jpg" alt="Village Overview screenshot" loading="lazy"><span class="shot-fps">FPS: 149</span><span class="shot-open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M9 5H5v14h14v-4"/></svg></span></div>
+            <div class="shot-meta"><div><h3>Village Overview</h3><span class="shot-tag">Village</span></div><span>2.9k</span></div>
+          </article>
+          <article class="shot-card" data-category="night" data-title="Midnight Village">
+            <div class="shot-image"><img src="assets/img/showcase/midnight.jpg" alt="Midnight Village screenshot" loading="lazy"><span class="shot-fps">FPS: 138</span><span class="shot-open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M9 5H5v14h14v-4"/></svg></span></div>
+            <div class="shot-meta"><div><h3>Midnight Village</h3><span class="shot-tag">Night</span></div><span>1.6k</span></div>
+          </article>
+          <article class="shot-card" data-category="ui" data-title="Clean Interface">
+            <div class="shot-image"><img src="assets/img/showcase/clean.jpg" alt="Clean Interface screenshot" loading="lazy"><span class="shot-fps">UI</span><span class="shot-open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M9 5H5v14h14v-4"/></svg></span></div>
+            <div class="shot-meta"><div><h3>Clean Interface</h3><span class="shot-tag">UI</span></div><span>2.0k</span></div>
+          </article>
+        </div>
+        <p class="empty-state" id="gallery-empty" hidden>No screenshots found.</p>
+        <div class="center-action"><button class="btn btn-ghost" id="load-more">Load More Screenshots</button></div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer" id="site-footer"></footer>
+</body>
+</html>

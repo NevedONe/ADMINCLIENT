@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Xperia Client logo">
+  <defs>
+    <linearGradient id="xperiaGreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8dffc0"/>
+      <stop offset=".48" stop-color="#42f58b"/>
+      <stop offset="1" stop-color="#0b6b3a"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="15" fill="#07110b" stroke="url(#xperiaGreen)" stroke-width="2.5"/>
+  <path d="M17 15h10l5 8 5-8h10L37 32l15 17H42l-5-8-5 8H17l15-17Z" fill="url(#xperiaGreen)"/>
+  <path d="M17 15h10l5 8-5 8H17l15-17Z" fill="#8dffc0" opacity=".35"/>
+</svg>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login – Xperia Client</title>
+  <meta name="description" content="Log in to your Xperia Client account.">
+  <link rel="icon" type="image/svg+xml" href="assets/img/site-logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script src="assets/js/site.js" defer></script>
+</head>
+<body>
+  <header class="site-header" id="site-header"></header>
+  <main class="auth-hero">
+    <div class="container auth-layout">
+      <div class="auth-copy">
+        <span class="eyebrow">Minecraft Client</span>
+        <h1>Welcome back to <span class="accent">Xperia Client</span></h1>
+        <p>Your Minecraft, elevated. Log in to sync your config, access premium modules, manage licenses and continue where you left off.</p>
+        <ul class="benefit-list">
+          <li><span class="benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span><div><b>Cloud Config Sync</b><small>Your settings, everywhere you play.</small></div></li>
+          <li><span class="benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z"/><path d="m8 12 3 3 5-6"/></svg></span><div><b>Secure &amp; Private</b><small>Encrypted account and session protection.</small></div></li>
+          <li><span class="benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7Z"/></svg></span><div><b>Seamless Performance</b><small>Optimized for every playstyle and FPS.</small></div></li>
+        </ul>
+        <div class="stats-row">
+          <div class="stat"><b>26.2–26.3</b><span>Supported</span></div>
+          <div class="stat"><b>Windows</b><span>macOS / Linux planned</span></div>
+          <div class="stat"><b>v1.2.7</b><span>Latest release</span></div>
+        </div>
+      </div>
+      <div class="auth-card">
+        <img class="auth-logo" src="assets/img/site-logo.svg" alt="">
+        <h2>Log in to your account</h2>
+        <p>Enter your credentials to access Xperia Client.</p>
+        <div class="auth-tabs" role="tablist" aria-label="Login or register">
+          <button class="active" data-mode="login" role="tab" aria-selected="true">Login</button>
+          <button data-mode="register" role="tab" aria-selected="false">Register</button>
+        </div>
+        <form class="auth-form" id="auth-form">
+          <label class="field">Username<input name="username" autocomplete="username" required minlength="3" placeholder="Enter your username"></label>
+          <label class="field" id="email-field" hidden>Email<input name="email" type="email" autocomplete="email" placeholder="Enter your email"></label>
+          <label class="field">Password<input name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="Enter your password"></label>
+          <div class="form-row"><label class="checkbox"><input type="checkbox"> Remember me</label><a href="#" data-demo="Password reset is not connected yet.">Forgot password?</a></div>
+          <button class="btn btn-primary btn-block" id="auth-submit" type="submit">Login</button>
+        </form>
+        <div class="divider">or continue with</div>
+        <div class="social-buttons">
+          <button data-demo="Microsoft login is not connected yet."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg>Microsoft</button>
+          <button data-demo="Discord login is not connected yet."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 17c-2 0-3-1-3-3V7c0-2 2-4 5-4h4c3 0 5 2 5 4v7c0 2-1 3-3 3M8 17l2-3M16 17l-2-3M9 10h.01M15 10h.01"/></svg>Discord</button>
+        </div>
+        <p class="auth-switch">Don't have an account? <button id="switch-register">Create one</button></p>
+        <p class="secure-note">Protected by industry-standard encryption. Demo only — no credentials are sent or stored.</p>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer" id="site-footer"></footer>
+</body>
+</html>
