@@ -1,12 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Xperia Client logo">
   <defs>
-    <linearGradient id="xperiaGreen" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="xperiaBlade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#eafff2"/>
+      <stop offset=".35" stop-color="#42f58b"/>
+      <stop offset="1" stop-color="#00a86b"/>
+    </linearGradient>
+    <linearGradient id="xperiaEdge" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#8dffc0"/>
-      <stop offset=".48" stop-color="#42f58b"/>
+      <stop offset=".55" stop-color="#42f58b"/>
       <stop offset="1" stop-color="#0b6b3a"/>
     </linearGradient>
+    <filter id="xperiaGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="2.2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
   </defs>
-  <rect x="4" y="4" width="56" height="56" rx="15" fill="#07110b" stroke="url(#xperiaGreen)" stroke-width="2.5"/>
-  <path d="M17 15h10l5 8 5-8h10L37 32l15 17H42l-5-8-5 8H17l15-17Z" fill="url(#xperiaGreen)"/>
-  <path d="M17 15h10l5 8-5 8H17l15-17Z" fill="#8dffc0" opacity=".35"/>
+  <path d="M32 2 59 15v30L32 62 5 45V15Z" fill="#06110b" stroke="url(#xperiaEdge)" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M32 7 53 17v25L32 55 11 42V17Z" fill="none" stroke="#42f58b" stroke-opacity=".28" stroke-width="1.2"/>
+  <path d="M15 14h12l7 10 7-10h12L38 32l14 18H40l-8-11-8 11H10Z" fill="url(#xperiaBlade)" filter="url(#xperiaGlow)" stroke-linejoin="round"/>
+  <path d="M15 14h12l7 10-7 10H15l14-18Z" fill="#eafff2" opacity=".35"/>
+  <path d="m49 14-11 18 11 18" fill="none" stroke="#0b6b3a" stroke-width="2" stroke-linejoin="round" opacity=".65"/>
+  <path d="M32 2 59 15" fill="none" stroke="#eafff2" stroke-width="1" opacity=".45"/>
 </svg>
