@@ -16,6 +16,20 @@
     "Pricing": "Preise",
     "Download": "Download",
     "Support": "Support",
+    "Get help with Xperia Client.": "Hilfe zu Xperia Client erhalten.",
+    "How can we": "Wie können wir",
+    "help?": "helfen?",
+    "Write a ticket, and our support will reply by email.": "Schreib ein Ticket, und unser Support antwortet per E-Mail.",
+    "Support ticket": "Support-Ticket",
+    "Tickets are stored on the support server.": "Tickets werden auf dem Support-Server gespeichert.",
+    "Name": "Name",
+    "Your name": "Dein Name",
+    "Message": "Nachricht",
+    "Describe your issue...": "Beschreibe dein Problem...",
+    "Send ticket": "Ticket senden",
+    "Sending ticket…": "Ticket wird gesendet…",
+    "Ticket was created. We will reply by email.": "Ticket wurde erstellt. Wir melden uns per E-Mail.",
+    "Ticket could not be sent. Please try again later.": "Ticket konnte nicht gesendet werden. Bitte versuche es später erneut.",
     "Login": "Anmelden",
     "Open menu": "Menü öffnen",
     "Close menu": "Menü schließen",
@@ -203,7 +217,7 @@
         ["index.html#features", t("Features"), false],
         ["showcase.html", t("Showcase"), page === "showcase.html"],
         ["pricing.html", t("Pricing"), page === "pricing.html"],
-        ["https://github.com/NevedONe/ADMINCLIENT/issues", t("Support"), false]
+        ["support.html", t("Support"), page === "support.html"]
       ];
       header.innerHTML = `<div class="header-inner">${brand()}<button class="nav-toggle" aria-label="${t("Open menu")}" aria-expanded="false"><span></span></button><nav class="main-nav" aria-label="${t("Main navigation")}">${links.map(([href, label, active]) => `<a href="${href}" class="${active ? "active" : ""}" ${href.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>${label}</a>`).join("")}</nav><div class="header-actions">${trailerButton()}${languageSwitch()}<a class="btn btn-ghost btn-sm" href="login.html">${t("Login")}</a></div></div>`;
       const toggle = $(".nav-toggle", header);
@@ -222,7 +236,7 @@
 
     const footer = $("#site-footer");
     if (footer) {
-      footer.innerHTML = `<div class="container"><div class="footer-grid"><div class="footer-brand">${brand()}<p>${t("Your Minecraft, elevated. Log in to sync your config, access premium modules and continue where you left off.")}</p><p class="footer-slogan">${t("Play Different.")}</p></div><div class="footer-col"><h4>${t("Product")}</h4><a href="index.html#features">${t("Features")}</a><a href="showcase.html">${t("Showcase")}</a><a href="pricing.html">${t("Pricing")}</a></div><div class="footer-col"><h4>${t("Account")}</h4><a href="login.html">${t("Login")}</a><a href="login.html">${t("Register")}</a></div><div class="footer-col"><h4>${t("Support")}</h4><a href="https://github.com/NevedONe/ADMINCLIENT/issues" target="_blank" rel="noopener">${t("GitHub Issues")}</a><a href="https://github.com/NevedONe/ADMINCLIENT" target="_blank" rel="noopener">${t("Source Code")}</a></div></div><div class="footer-bottom"><span>© ${new Date().getFullYear()} Xperia Client. ${t("Not affiliated with Mojang or Microsoft.")}</span><div class="footer-legal"><a href="#" data-demo="${t("Privacy Policy is not available yet.")}">${t("Privacy Policy")}</a><a href="#" data-demo="${t("Terms of Service are not available yet.")}">${t("Terms of Service")}</a><a href="https://github.com/NevedONe/ADMINCLIENT/issues" target="_blank" rel="noopener">${t("Contact")}</a></div></div></div>`;
+      footer.innerHTML = `<div class="container"><div class="footer-grid"><div class="footer-brand">${brand()}<p>${t("Your Minecraft, elevated. Log in to sync your config, access premium modules and continue where you left off.")}</p><p class="footer-slogan">${t("Play Different.")}</p></div><div class="footer-col"><h4>${t("Product")}</h4><a href="index.html#features">${t("Features")}</a><a href="showcase.html">${t("Showcase")}</a><a href="pricing.html">${t("Pricing")}</a></div><div class="footer-col"><h4>${t("Account")}</h4><a href="login.html">${t("Login")}</a><a href="login.html">${t("Register")}</a></div><div class="footer-col"><h4>${t("Support")}</h4><a href="support.html">${t("Support")}</a><a href="https://github.com/NevedONe/ADMINCLIENT" target="_blank" rel="noopener">${t("Source Code")}</a></div></div><div class="footer-bottom"><span>© ${new Date().getFullYear()} Xperia Client. ${t("Not affiliated with Mojang or Microsoft.")}</span><div class="footer-legal"><a href="#" data-demo="${t("Privacy Policy is not available yet.")}">${t("Privacy Policy")}</a><a href="#" data-demo="${t("Terms of Service are not available yet.")}">${t("Terms of Service")}</a><a href="support.html">${t("Contact")}</a></div></div></div>`;
     }
 
     const onScroll = () => header?.classList.toggle("scrolled", window.scrollY > 12);
@@ -344,6 +358,41 @@
     });
   }
 
+  function initSupport() {
+    const form = $("#support-form");
+    if (!form) return;
+    const status = $("#support-status");
+    const submit = $("#support-submit");
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      submit.disabled = true;
+      status.className = "form-status";
+      status.textContent = t("Sending ticket…");
+      try {
+        const response = await fetch("/api/tickets", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: $("#support-name").value,
+            email: $("#support-email").value,
+            message: $("#support-message").value
+          })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || "Request failed");
+        status.className = "form-status success";
+        status.textContent = t("Ticket was created. We will reply by email.");
+        form.reset();
+      } catch {
+        status.className = "form-status error";
+        status.textContent = t("Ticket could not be sent. Please try again later.");
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  }
+
   function initTrailer() {
     const slides = [
       { image: "forest.jpg", title: { en: "Performance you can feel.", de: "Performance, die man spürt." }, text: { en: "FPS display, optimized rendering and more control.", de: "FPS-Anzeige, optimiertes Rendering und mehr Kontrolle." } },
@@ -454,6 +503,7 @@
     initDemoButtons();
     initGallery();
     initAuth();
+    initSupport();
     initTrailer();
   }
 

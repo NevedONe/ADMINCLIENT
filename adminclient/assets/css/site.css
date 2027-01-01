@@ -1162,6 +1162,42 @@ h4 {
   color: #04110a;
 }
 
+.support-card {
+  width: min(640px, 100%);
+  margin: 0 auto;
+}
+
+.field textarea {
+  width: 100%;
+  min-height: 140px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  outline: none;
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--text);
+  font-size: 14px;
+  resize: vertical;
+}
+
+.field textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(66, 245, 139, 0.12);
+}
+
+.form-status {
+  min-height: 24px;
+  font-size: 13px;
+}
+
+.form-status.success {
+  color: var(--accent);
+}
+
+.form-status.error {
+  color: var(--danger);
+}
+
 .auth-form {
   display: grid;
   gap: 16px;
