@@ -17,7 +17,6 @@
     "Download": "Download",
     "Support": "Support",
     "Login": "Anmelden",
-    "Get Client": "Client holen",
     "Open menu": "Menü öffnen",
     "Close menu": "Menü schließen",
     "Language": "Sprache",
@@ -41,43 +40,24 @@
     "Not affiliated with Mojang or Microsoft.": "Nicht mit Mojang oder Microsoft verbunden.",
     "Privacy Policy is not available yet.": "Die Datenschutzerklärung ist noch nicht verfügbar.",
     "Terms of Service are not available yet.": "Die Nutzungsbedingungen sind noch nicht verfügbar.",
-    "Download Xperia Client": "Xperia Client herunterladen",
-    "Download Xperia Client for Minecraft 26.2 and 26.3. Lightning-fast performance, beautiful visuals and zero bloat.": "Lade Xperia Client für Minecraft 26.2 und 26.3 herunter. Blitzschnelle Leistung, schöne Optik und kein Ballast.",
+    "Xperia Client – Features": "Xperia Client – Funktionen",
+    "Discover Xperia Client features for Minecraft 26.2 and 26.3: performance, custom HUDs and waypoints.": "Entdecke Xperia-Client-Funktionen für Minecraft 26.2 und 26.3: Performance, individuelle HUDs und Waypoints.",
+    "Meet": "Entdecke",
+    "A clearer Minecraft experience with performance tools, custom HUDs and waypoints.": "Ein klareres Minecraft-Erlebnis mit Performance-Tools, individuellen HUDs und Waypoints.",
+    "Explore features": "Funktionen entdecken",
+    "Everything about the client.": "Alles über den Client.",
+    "Performance, HUD and waypoints in one place.": "Performance, HUD und Waypoints an einem Ort.",
     "v1.2.7 now available": "v1.2.7 jetzt verfügbar",
-    "Get the most optimized Minecraft client. Lightning-fast performance, beautiful visuals, and zero bloat — ready in under a minute.": "Der optimiertste Minecraft-Client. Blitzschnelle Leistung, schöne Optik und kein Ballast – in unter einer Minute startklar.",
-    "Version": "Version",
     "Latest": "Neueste",
-    "Branch": "Channel",
-    "Release": "Stabil",
-    "Download for Windows": "Download für Windows",
-    "Download for": "Download für",
     "Windows": "Windows",
-    "11 Big Sur or later": "11 Big Sur oder höher",
-    "Soon": "Bald",
-    "Verified & Secure": "Geprüft & sicher",
-    "No bloatware": "Ohne Ballast",
-    "Auto-updates": "Auto-Updates",
-    "Works with Vanilla 26.2 – 26.3": "Funktioniert mit Vanilla 26.2 – 26.3",
     "2x FPS Boost": "2x FPS-Boost",
     "Optimized rendering engine": "Optimierte Rendering-Engine",
     "Safe & Open": "Sicher & offen",
     "Scanned daily · No ads": "Täglich geprüft · Keine Werbung",
     "Works with Vanilla": "Funktioniert mit Vanilla",
     "26.2 – 26.3 supported": "26.2 – 26.3 unterstützt",
-    "System requirements": "Systemanforderungen",
     "Planned": "Geplant",
-    "Free space": "Freier Speicher",
-    "What's new in v1.2.7": "Neu in v1.2.7",
-    "New FPS engine": "Neue FPS-Engine",
-    "Up to 40% faster": "Bis zu 40 % schneller",
-    "Improved HUD": "Verbessertes HUD",
-    "Customization": "Anpassung",
-    "Minecraft support": "Minecraft-Unterstützung",
     "26.2 and 26.3": "26.2 und 26.3",
-    "Login stability": "Login-Stabilität",
-    "Fixed": "Behoben",
-    "The macOS version is not available yet.": "Die macOS-Version ist noch nicht verfügbar.",
-    "The Linux version is not available yet.": "Die Linux-Version ist noch nicht verfügbar.",
     "Showcase – Xperia Client": "Galerie – Xperia Client",
     "Explore real in-game screenshots captured with Xperia Client.": "Entdecke echte In-Game-Screenshots mit Xperia Client.",
     "Showcase gallery": "Showcase-Galerie",
@@ -131,7 +111,6 @@
     "1 Device": "1 Gerät",
     "Premium Modules": "Premium-Module",
     "Early Access Builds": "Early-Access-Builds",
-    "Download Free": "Kostenlos herunterladen",
     "No credit card required": "Keine Kreditkarte erforderlich",
     "Most Popular": "Am beliebtesten",
     "Premium": "Premium",
@@ -224,10 +203,9 @@
         ["index.html#features", t("Features"), false],
         ["showcase.html", t("Showcase"), page === "showcase.html"],
         ["pricing.html", t("Pricing"), page === "pricing.html"],
-        ["index.html#download", t("Download"), false],
         ["https://github.com/NevedONe/ADMINCLIENT/issues", t("Support"), false]
       ];
-      header.innerHTML = `<div class="header-inner">${brand()}<button class="nav-toggle" aria-label="${t("Open menu")}" aria-expanded="false"><span></span></button><nav class="main-nav" aria-label="${t("Main navigation")}">${links.map(([href, label, active]) => `<a href="${href}" class="${active ? "active" : ""}" ${href.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>${label}</a>`).join("")}</nav><div class="header-actions">${trailerButton()}${languageSwitch()}<a class="btn btn-ghost btn-sm" href="login.html">${t("Login")}</a><a class="btn btn-primary btn-sm" href="index.html#download">${t("Get Client")}</a></div></div>`;
+      header.innerHTML = `<div class="header-inner">${brand()}<button class="nav-toggle" aria-label="${t("Open menu")}" aria-expanded="false"><span></span></button><nav class="main-nav" aria-label="${t("Main navigation")}">${links.map(([href, label, active]) => `<a href="${href}" class="${active ? "active" : ""}" ${href.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>${label}</a>`).join("")}</nav><div class="header-actions">${trailerButton()}${languageSwitch()}<a class="btn btn-ghost btn-sm" href="login.html">${t("Login")}</a></div></div>`;
       const toggle = $(".nav-toggle", header);
       toggle.addEventListener("click", () => {
         const open = header.classList.toggle("menu-open");
@@ -244,7 +222,7 @@
 
     const footer = $("#site-footer");
     if (footer) {
-      footer.innerHTML = `<div class="container"><div class="footer-grid"><div class="footer-brand">${brand()}<p>${t("Your Minecraft, elevated. Log in to sync your config, access premium modules and continue where you left off.")}</p><p class="footer-slogan">${t("Play Different.")}</p></div><div class="footer-col"><h4>${t("Product")}</h4><a href="index.html#features">${t("Features")}</a><a href="showcase.html">${t("Showcase")}</a><a href="pricing.html">${t("Pricing")}</a><a href="index.html#download">${t("Download")}</a></div><div class="footer-col"><h4>${t("Account")}</h4><a href="login.html">${t("Login")}</a><a href="login.html">${t("Register")}</a></div><div class="footer-col"><h4>${t("Support")}</h4><a href="https://github.com/NevedONe/ADMINCLIENT/issues" target="_blank" rel="noopener">${t("GitHub Issues")}</a><a href="https://github.com/NevedONe/ADMINCLIENT" target="_blank" rel="noopener">${t("Source Code")}</a></div></div><div class="footer-bottom"><span>© ${new Date().getFullYear()} Xperia Client. ${t("Not affiliated with Mojang or Microsoft.")}</span><div class="footer-legal"><a href="#" data-demo="${t("Privacy Policy is not available yet.")}">${t("Privacy Policy")}</a><a href="#" data-demo="${t("Terms of Service are not available yet.")}">${t("Terms of Service")}</a><a href="https://github.com/NevedONe/ADMINCLIENT/issues" target="_blank" rel="noopener">${t("Contact")}</a></div></div></div>`;
+      footer.innerHTML = `<div class="container"><div class="footer-grid"><div class="footer-brand">${brand()}<p>${t("Your Minecraft, elevated. Log in to sync your config, access premium modules and continue where you left off.")}</p><p class="footer-slogan">${t("Play Different.")}</p></div><div class="footer-col"><h4>${t("Product")}</h4><a href="index.html#features">${t("Features")}</a><a href="showcase.html">${t("Showcase")}</a><a href="pricing.html">${t("Pricing")}</a></div><div class="footer-col"><h4>${t("Account")}</h4><a href="login.html">${t("Login")}</a><a href="login.html">${t("Register")}</a></div><div class="footer-col"><h4>${t("Support")}</h4><a href="https://github.com/NevedONe/ADMINCLIENT/issues" target="_blank" rel="noopener">${t("GitHub Issues")}</a><a href="https://github.com/NevedONe/ADMINCLIENT" target="_blank" rel="noopener">${t("Source Code")}</a></div></div><div class="footer-bottom"><span>© ${new Date().getFullYear()} Xperia Client. ${t("Not affiliated with Mojang or Microsoft.")}</span><div class="footer-legal"><a href="#" data-demo="${t("Privacy Policy is not available yet.")}">${t("Privacy Policy")}</a><a href="#" data-demo="${t("Terms of Service are not available yet.")}">${t("Terms of Service")}</a><a href="https://github.com/NevedONe/ADMINCLIENT/issues" target="_blank" rel="noopener">${t("Contact")}</a></div></div></div>`;
     }
 
     const onScroll = () => header?.classList.toggle("scrolled", window.scrollY > 12);
@@ -299,27 +277,6 @@
       if (element.tagName === "A") event.preventDefault();
       toast(t(element.dataset.demo));
     }));
-  }
-
-  function initDownload() {
-    const main = $("#download-main");
-    if (!main) return;
-    const label = $("#download-label");
-    const meta = $("#download-meta");
-    const minecraft = $("#minecraft-select");
-    const osCards = $$(".os-card[data-href]");
-    osCards.forEach((card) => card.addEventListener("click", () => {
-      osCards.forEach((item) => item.classList.remove("active"));
-      card.classList.add("active");
-      label.textContent = `${t("Download for")} ${card.dataset.os}`;
-      main.href = card.dataset.href;
-      main.setAttribute("download", card.dataset.download);
-      meta.textContent = `${card.dataset.file} · ${t(card.dataset.meta)}`;
-    }));
-    minecraft?.addEventListener("change", (event) => {
-      const os = $(".os-card.active")?.dataset.os || "Windows";
-      meta.textContent = `XperiaClient-Setup · Minecraft ${event.target.value} · ${t(os)}`;
-    });
   }
 
   function initGallery() {
@@ -495,7 +452,6 @@
     renderChrome();
     applyTranslations();
     initDemoButtons();
-    initDownload();
     initGallery();
     initAuth();
     initTrailer();
