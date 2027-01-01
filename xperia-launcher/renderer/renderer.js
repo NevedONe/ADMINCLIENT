@@ -14,8 +14,12 @@ const skinAccount = document.querySelector('#skin-account');
 const resetSkin = document.querySelector('#reset-skin');
 const toast = document.querySelector('#toast');
 const websiteUrl = 'https://nevedone.github.io/ADMINCLIENT/';
+const steveSkinUrl = window.XPERIA_STEVE_SKIN || 'assets/steve.png';
 let skinTexture;
 let skinViewer = null;
+let activeSkin = null;
+let skinRequest = 0;
+let nameTimer;
 let toastTimer;
 
 function showToast(message) {
@@ -32,49 +36,6 @@ function handleSkinError(error) {
 function appendLog(message) {
   log.textContent += `${message}\n`;
   log.scrollTop = log.scrollHeight;
-}
-
-function createDefaultSkin() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 64;
-  canvas.height = 64;
-  const context = canvas.getContext('2d');
-  const skin = '#d7a27d';
-  const hair = '#26334d';
-  const shirt = '#2e5274';
-  const pants = '#17243a';
-  const accent = '#42f58b';
-  const eye = '#101a2c';
-  const paint = (x, y, width, height, color) => {
-    context.fillStyle = color;
-    context.fillRect(x, y, width, height);
-  };
-  paint(0, 0, 32, 16, skin);
-  paint(0, 0, 32, 4, hair);
-  paint(8, 0, 8, 8, hair);
-  paint(8, 8, 8, 8, skin);
-  paint(8, 8, 8, 2, hair);
-  paint(10, 11, 1, 1, eye);
-  paint(14, 11, 1, 1, eye);
-  paint(11, 14, 4, 1, '#a66f62');
-  paint(16, 16, 24, 20, shirt);
-  paint(20, 20, 8, 12, shirt);
-  paint(20, 20, 8, 2, accent);
-  paint(23, 22, 2, 7, '#9b9bff');
-  paint(20, 29, 8, 2, accent);
-  paint(0, 16, 16, 16, pants);
-  paint(4, 20, 4, 12, pants);
-  paint(4, 28, 4, 4, accent);
-  paint(40, 16, 24, 16, shirt);
-  paint(44, 20, 4, 12, shirt);
-  paint(44, 28, 4, 4, skin);
-  paint(16, 48, 16, 16, pants);
-  paint(20, 52, 4, 12, pants);
-  paint(20, 60, 4, 4, accent);
-  paint(32, 48, 24, 16, shirt);
-  paint(36, 52, 4, 12, shirt);
-  paint(36, 60, 4, 4, skin);
-  return canvas;
 }
 
 function drawSkinFallback() {
@@ -102,7 +63,7 @@ function drawSkinFallback() {
     part(40, 8, 8, 8, 74, 8, 72, 72);
     part(20, 36, 8, 12, 74, 80, 72, 108);
   }
-  context.fillStyle = 'rgba(4, 8, 20, 0.12)';
+  context.fillStyle = 'rgba(4, 20, 8, 0.12)';
   context.fillRect(38, 80, 36, 108);
   context.fillRect(110, 188, 36, 108);
 }
@@ -127,7 +88,6 @@ function initializeSkinViewer() {
   try {
     skinViewer = new window.skinview3d.SkinViewer({
       canvas: skinCanvas,
-      skin: skinTexture,
       width: 220,
       height: 310,
       zoom: 0.82,
@@ -160,51 +120,85 @@ function updateSkinStatus(result) {
   skinMode.textContent = active ? 'Custom' : 'Default';
   skinStatus.textContent = active
     ? `Active skin: ${result.name || 'Custom PNG'} · used on next launch.`
-    : 'No custom skin · default Minecraft skin is used.';
+    : 'Steve is shown until you enter a username.';
+}
+
+async function showSteve() {
+  if (activeSkin) {
+    await setSkin(activeSkin.dataUrl, activeSkin.model);
+    updateSkinStatus(activeSkin);
+    skinName.textContent = activeSkin.name || nameInput.value.trim() || 'Steve';
+    return;
+  }
+  await setSkin(steveSkinUrl, 'default');
+  updateSkinStatus(null);
+  skinName.textContent = 'Steve';
 }
 
 async function loadSavedSkin() {
-  if (!window.launcher?.skinGet) return;
+  const request = ++skinRequest;
+  if (!window.launcher?.skinGet) {
+    await showSteve();
+    return;
+  }
   const result = await window.launcher.skinGet();
+  if (request !== skinRequest) return;
   if (!result.ok) throw new Error(result.error || 'The saved skin could not be loaded.');
-  if (result.dataUrl) await setSkin(result.dataUrl, result.model);
-  updateSkinStatus(result);
+  activeSkin = result.dataUrl ? result : null;
+  if (activeSkin) {
+    await setSkin(activeSkin.dataUrl, activeSkin.model);
+    updateSkinStatus(activeSkin);
+    skinName.textContent = activeSkin.name || nameInput.value.trim() || 'Steve';
+  } else {
+    await showSteve();
+  }
+}
+
+async function loadAccountSkin(name, automatic = false) {
+  if (!window.launcher?.skinFetch) throw new Error('Minecraft account skin loading is unavailable.');
+  const request = ++skinRequest;
+  try {
+    const result = await window.launcher.skinFetch(name);
+    if (request !== skinRequest) return;
+    if (!result.ok) throw new Error(result.error || 'The account skin could not be loaded.');
+    activeSkin = result;
+    if (result.name) {
+      nameInput.value = result.name;
+      skinName.textContent = result.name;
+    }
+    await setSkin(result.dataUrl, result.model);
+    updateSkinStatus(result);
+    if (!automatic) showToast('Minecraft account skin loaded. It will be used in game.');
+  } catch (error) {
+    if (request !== skinRequest) return;
+    if (!automatic) throw error;
+    await showSteve();
+  }
 }
 
 async function pickSkin() {
   if (!window.launcher?.skinPick) throw new Error('Skin upload is unavailable.');
+  skinRequest += 1;
+  clearTimeout(nameTimer);
   const result = await window.launcher.skinPick();
   if (result.canceled) return;
   if (!result.ok) throw new Error(result.error || 'The skin could not be selected.');
+  activeSkin = result;
   await setSkin(result.dataUrl, result.model);
   updateSkinStatus(result);
   showToast('Skin saved. It will be used the next time you play.');
 }
 
-async function fetchAccountSkin() {
-  if (!window.launcher?.skinFetch) throw new Error('Minecraft account skin loading is unavailable.');
-  const result = await window.launcher.skinFetch(nameInput.value);
-  if (!result.ok) throw new Error(result.error || 'The account skin could not be loaded.');
-  if (result.name) {
-    nameInput.value = result.name;
-    skinName.textContent = result.name;
-  }
-  await setSkin(result.dataUrl, result.model);
-  updateSkinStatus(result);
-  showToast('Minecraft account skin loaded. It will be used in game.');
-}
-
 async function resetSkinPreview() {
+  skinRequest += 1;
+  clearTimeout(nameTimer);
   if (window.launcher?.skinClear) {
     const result = await window.launcher.skinClear();
     if (!result.ok) throw new Error(result.error || 'The custom skin could not be reset.');
   }
-  const defaultSkin = createDefaultSkin();
-  skinTexture = defaultSkin;
-  if (skinViewer) await skinViewer.loadSkin(defaultSkin);
-  else drawSkinFallback();
-  updateSkinStatus({ dataUrl: null });
-  showToast('Custom skin removed. Default Minecraft skin will be used.');
+  activeSkin = null;
+  await showSteve();
+  showToast('Custom skin removed. Steve will be shown until you enter a username.');
 }
 
 function scrollToSection(id) {
@@ -241,11 +235,21 @@ play.addEventListener('click', async () => {
 });
 
 nameInput.addEventListener('input', () => {
-  skinName.textContent = nameInput.value.trim() || 'Player';
+  const name = nameInput.value.trim();
+  skinName.textContent = name || 'Steve';
+  clearTimeout(nameTimer);
+  const request = ++skinRequest;
+  if (name.length < 3) {
+    showSteve().catch(handleSkinError);
+    return;
+  }
+  nameTimer = setTimeout(() => {
+    if (request === skinRequest) loadAccountSkin(name, true);
+  }, 650);
 });
 
 skinUpload.addEventListener('click', () => pickSkin().catch(handleSkinError));
-skinAccount.addEventListener('click', () => fetchAccountSkin().catch(handleSkinError));
+skinAccount.addEventListener('click', () => loadAccountSkin(nameInput.value).catch(handleSkinError));
 resetSkin.addEventListener('click', () => resetSkinPreview().catch(handleSkinError));
 
 document.querySelectorAll('[data-scroll]').forEach((button) => {
@@ -256,9 +260,11 @@ document.querySelectorAll('[data-open-website]').forEach((button) => {
   button.addEventListener('click', () => openWebsite().catch(() => showToast('The website could not be opened.')));
 });
 
-skinTexture = createDefaultSkin();
-if (!initializeSkinViewer()) drawSkinFallback();
-loadSavedSkin().catch(handleSkinError);
+initializeSkinViewer();
+loadSavedSkin().catch(async (error) => {
+  handleSkinError(error);
+  await showSteve();
+});
 
 if (window.launcher) {
   window.launcher.onLog((message) => appendLog(message));
