@@ -9,4 +9,4 @@ npm install
 npx electron-builder --win -c.win.signAndEditExecutable=false
 ```
 
-Die fertige EXE liegt in `dist/XperiaClient-Launcher-1.0.0.exe` und wird nach `downloads/XperiaClient-Launcher.exe` kopiert.
+Die fertige EXE liegt in `dist/XperiaClient-Launcher-1.0.0.exe`. Für den Website-Download wird sie als `downloads/XperiaClient-Launcher.zip` paketiert.
