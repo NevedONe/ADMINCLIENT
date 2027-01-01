@@ -4,6 +4,7 @@ import path from 'node:path';
 import os from 'node:os';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { createAuthHandler } from './auth.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.resolve(__dirname, '../adminclient');
@@ -51,6 +52,7 @@ export function createSupportServer(options = {}) {
   const ticketsFile = options.ticketsFile || process.env.TICKETS_FILE || path.join(os.tmpdir(), 'xperia-client-tickets.json');
   const statsFile = options.statsFile || process.env.STATS_FILE || path.join(os.tmpdir(), 'xperia-client-stats.json');
   const supportToken = options.supportToken ?? process.env.SUPPORT_TOKEN;
+  const authHandler = createAuthHandler({ sessionsFile: options.sessionsFile || process.env.SESSIONS_FILE, fetchImpl: options.fetchImpl, providers: options.providers, secureCookies: options.secureCookies });
   let queue = Promise.resolve();
 
   async function readTickets() {
@@ -174,6 +176,7 @@ export function createSupportServer(options = {}) {
     try {
       const url = new URL(req.url, 'http://localhost');
       const pathname = decodeURIComponent(url.pathname);
+      if (pathname.startsWith('/api/auth/')) return await authHandler(req, res, pathname);
       if (pathname.startsWith('/api/')) return await handleApi(req, res, pathname);
       return await serveStatic(req, res, pathname);
     } catch (error) {
