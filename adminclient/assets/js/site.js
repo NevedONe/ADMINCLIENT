@@ -80,6 +80,14 @@
     "Explore real in-game screenshots captured with Xperia Client. From lush forests to busy villages — every frame, enhanced.": "Entdecke echte In-Game-Screenshots mit Xperia Client. Von üppigen Wäldern bis zu belebten Dörfern – jedes Bild verbessert.",
     "Downloads": "Downloads",
     "Rating": "Bewertung",
+    "Minecraft": "Minecraft",
+    "Rate Xperia Client": "Xperia Client bewerten",
+    "Submit rating": "Bewertung senden",
+    "Thanks for your rating!": "Danke für deine Bewertung!",
+    "Select a rating": "Bitte wähle eine Bewertung.",
+    "Stats are unavailable right now.": "Statistiken sind derzeit nicht verfügbar.",
+    "Ratings": "Bewertungen",
+    "Rating could not be sent. Please try again later.": "Bewertung konnte nicht gesendet werden. Bitte versuche es später erneut.",
     "FPS Boost": "FPS-Boost",
     "All": "Alle",
     "Forest": "Wald",
@@ -358,6 +366,82 @@
     });
   }
 
+  function initStats() {
+    const downloads = $("#stat-downloads");
+    const rating = $("#stat-rating");
+    const card = $("#rating-card");
+    if (!downloads || !rating || !card) return;
+    const stars = $$("#rating-stars button");
+    const submit = $("#rating-submit");
+    const status = $("#rating-status");
+    let selected = 0;
+
+    function paint(value) {
+      stars.forEach((star, index) => star.classList.toggle("active", index < value));
+    }
+
+    function updateStats(stats) {
+      downloads.textContent = Number(stats.downloads || 0).toLocaleString();
+      rating.textContent = stats.ratingCount ? `${Number(stats.ratingAverage).toFixed(1)}/5` : "–";
+      status.className = "rating-status";
+      status.textContent = stats.ratingCount ? `${stats.ratingCount} ${t("Ratings")}` : "";
+    }
+
+    async function loadStats() {
+      try {
+        const response = await fetch("/api/stats");
+        if (!response.ok) throw new Error("Stats failed");
+        updateStats(await response.json());
+      } catch {
+        downloads.textContent = "–";
+        rating.textContent = "–";
+        status.className = "rating-status error";
+        status.textContent = t("Stats are unavailable right now.");
+      }
+    }
+
+    stars.forEach((star) => {
+      star.addEventListener("mouseenter", () => paint(Number(star.dataset.rating)));
+      star.addEventListener("mouseleave", () => paint(selected));
+      star.addEventListener("click", () => {
+        selected = Number(star.dataset.rating);
+        paint(selected);
+        status.className = "rating-status";
+        status.textContent = "";
+      });
+    });
+
+    submit.addEventListener("click", async () => {
+      if (!selected) {
+        status.className = "rating-status error";
+        status.textContent = t("Select a rating");
+        return;
+      }
+      submit.disabled = true;
+      try {
+        const response = await fetch("/api/ratings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ rating: selected })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || "Rating failed");
+        updateStats(data.stats);
+        status.className = "rating-status success";
+        status.textContent = t("Thanks for your rating!");
+        selected = 0;
+        paint(0);
+      } catch {
+        status.className = "rating-status error";
+        status.textContent = t("Rating could not be sent. Please try again later.");
+      } finally {
+        submit.disabled = false;
+      }
+    });
+
+    loadStats();
+  }
+
   function initSupport() {
     const form = $("#support-form");
     if (!form) return;
@@ -503,6 +587,7 @@
     initDemoButtons();
     initGallery();
     initAuth();
+    initStats();
     initSupport();
     initTrailer();
   }

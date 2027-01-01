@@ -41,8 +41,15 @@ function validateTicket(input) {
   return { errors, ticket: { name, email, message } };
 }
 
+function statsSummary(stats) {
+  const ratings = Array.isArray(stats.ratings) ? stats.ratings : [];
+  const average = ratings.length ? Math.round((ratings.reduce((sum, entry) => sum + entry.rating, 0) / ratings.length) * 10) / 10 : null;
+  return { downloads: stats.downloads || 0, ratingAverage: average, ratingCount: ratings.length };
+}
+
 export function createSupportServer(options = {}) {
   const ticketsFile = options.ticketsFile || process.env.TICKETS_FILE || path.join(os.tmpdir(), 'xperia-client-tickets.json');
+  const statsFile = options.statsFile || process.env.STATS_FILE || path.join(os.tmpdir(), 'xperia-client-stats.json');
   const supportToken = options.supportToken ?? process.env.SUPPORT_TOKEN;
   let queue = Promise.resolve();
 
@@ -62,8 +69,52 @@ export function createSupportServer(options = {}) {
     await writeFile(ticketsFile, JSON.stringify(tickets, null, 2) + '\n', 'utf8');
   }
 
+  async function readStats() {
+    try {
+      const raw = await readFile(statsFile, 'utf8');
+      const data = JSON.parse(raw);
+      return { downloads: Number(data.downloads) || 0, ratings: Array.isArray(data.ratings) ? data.ratings : [] };
+    } catch (error) {
+      if (error.code === 'ENOENT') return { downloads: 0, ratings: [] };
+      throw error;
+    }
+  }
+
+  async function writeStats(stats) {
+    await mkdir(path.dirname(statsFile), { recursive: true });
+    await writeFile(statsFile, JSON.stringify(stats, null, 2) + '\n', 'utf8');
+  }
+
   async function handleApi(req, res, pathname) {
     if (pathname === '/api/health' && req.method === 'GET') return sendJson(res, 200, { ok: true });
+    if (pathname === '/api/stats' && req.method === 'GET') return sendJson(res, 200, statsSummary(await readStats()));
+    if (pathname === '/api/downloads' && req.method === 'POST') {
+      queue = queue.then(async () => {
+        const stats = await readStats();
+        stats.downloads += 1;
+        await writeStats(stats);
+      });
+      await queue;
+      return sendJson(res, 200, { downloads: (await readStats()).downloads });
+    }
+    if (pathname === '/api/ratings' && req.method === 'POST') {
+      let input;
+      try {
+        input = JSON.parse(await readBody(req));
+      } catch {
+        return sendJson(res, 400, { error: 'Invalid JSON' });
+      }
+      const rating = Number(input?.rating);
+      if (!Number.isInteger(rating) || rating < 1 || rating > 5) return sendJson(res, 400, { error: 'Rating must be between 1 and 5.' });
+      const comment = typeof input.comment === 'string' ? input.comment.trim().slice(0, 1000) : '';
+      queue = queue.then(async () => {
+        const stats = await readStats();
+        stats.ratings.push({ id: crypto.randomUUID(), rating, comment, createdAt: new Date().toISOString() });
+        await writeStats(stats);
+      });
+      await queue;
+      return sendJson(res, 201, { stats: statsSummary(await readStats()) });
+    }
     if (pathname === '/api/tickets' && req.method === 'POST') {
       let input;
       try {

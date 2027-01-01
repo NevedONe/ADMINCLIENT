@@ -20,10 +20,24 @@
         <span class="eyebrow">Showcase gallery</span>
         <h1>See <span class="accent">Xperia Client</span> in Action</h1>
         <p>Explore real in-game screenshots captured with Xperia Client. From lush forests to busy villages — every frame, enhanced.</p>
-        <div class="stats-row">
-          <div class="stat"><b>120K+</b><span>Downloads</span></div>
-          <div class="stat"><b>4.9/5</b><span>Rating</span></div>
-          <div class="stat"><b>60+</b><span>FPS Boost</span></div>
+        <div class="showcase-stats-layout">
+          <div class="stats-row" id="showcase-stats">
+            <div class="stat"><b id="stat-downloads">–</b><span>Downloads</span></div>
+            <div class="stat"><b id="stat-rating">–</b><span>Rating</span></div>
+            <div class="stat"><b>26.2–26.3</b><span>Minecraft</span></div>
+          </div>
+          <div class="rating-card" id="rating-card">
+            <span class="rating-kicker">Rate Xperia Client</span>
+            <div class="rating-stars" id="rating-stars" role="group" aria-label="Rate Xperia Client">
+              <button type="button" data-rating="1" aria-label="1">★</button>
+              <button type="button" data-rating="2" aria-label="2">★</button>
+              <button type="button" data-rating="3" aria-label="3">★</button>
+              <button type="button" data-rating="4" aria-label="4">★</button>
+              <button type="button" data-rating="5" aria-label="5">★</button>
+            </div>
+            <button class="btn btn-primary btn-sm" id="rating-submit" type="button">Submit rating</button>
+            <p class="rating-status" id="rating-status" role="status" aria-live="polite"></p>
+          </div>
         </div>
       </div>
     </section>

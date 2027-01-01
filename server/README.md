@@ -23,4 +23,8 @@ Umgebung:
 Ticket-Erstellung: `POST /api/tickets` mit JSON `name`, `email` und `message`.
 Ticket-Liste: `GET /api/tickets` mit Header `x-support-token`.
 
+Stats: `GET /api/stats`.
+Download-Zähler: `POST /api/downloads`, beim Start eines echten Downloads aufrufen.
+Bewertung: `POST /api/ratings` mit JSON `rating` (1–5) und optional `comment`.
+
 Für den öffentlichen Betrieb muss der Server auf einem erreichbaren Host laufen und `TICKETS_FILE` auf persistente Speicherung zeigen.
