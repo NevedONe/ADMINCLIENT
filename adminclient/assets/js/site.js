@@ -4,40 +4,271 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
   const page = location.pathname.split("/").pop() || "index.html";
+  const storedLanguage = localStorage.getItem("xperia-lang");
+  const currentLanguage = storedLanguage === "de" || storedLanguage === "en" ? storedLanguage : navigator.language.toLowerCase().startsWith("de") ? "de" : "en";
+  const originalTitle = document.title;
+  const originalDescription = $("meta[name='description']")?.content || "";
+
+  const translations = {
+    "Home": "Start",
+    "Features": "Funktionen",
+    "Showcase": "Galerie",
+    "Pricing": "Preise",
+    "Download": "Download",
+    "Support": "Support",
+    "Login": "Anmelden",
+    "Get Client": "Client holen",
+    "Open menu": "Menü öffnen",
+    "Close menu": "Menü schließen",
+    "Language": "Sprache",
+    "Main navigation": "Hauptnavigation",
+    "Xperia Client home": "Xperia Client Startseite",
+    "Product": "Produkt",
+    "Account": "Konto",
+    "Source Code": "Quellcode",
+    "GitHub Issues": "GitHub Issues",
+    "Privacy Policy": "Datenschutz",
+    "Terms of Service": "Nutzungsbedingungen",
+    "Contact": "Kontakt",
+    "Register": "Registrieren",
+    "Your Minecraft, elevated. Log in to sync your config, access premium modules and continue where you left off.": "Dein Minecraft, aufgewertet. Melde dich an, um deine Konfiguration zu synchronisieren, Premium-Module zu nutzen und dort weiterzumachen, wo du aufgehört hast.",
+    "Play Different.": "Anders spielen.",
+    "Not affiliated with Mojang or Microsoft.": "Nicht mit Mojang oder Microsoft verbunden.",
+    "Privacy Policy is not available yet.": "Die Datenschutzerklärung ist noch nicht verfügbar.",
+    "Terms of Service are not available yet.": "Die Nutzungsbedingungen sind noch nicht verfügbar.",
+    "Download Xperia Client": "Xperia Client herunterladen",
+    "Download Xperia Client for Minecraft 26.2 and 26.3. Lightning-fast performance, beautiful visuals and zero bloat.": "Lade Xperia Client für Minecraft 26.2 und 26.3 herunter. Blitzschnelle Leistung, schöne Optik und kein Ballast.",
+    "v1.2.7 now available": "v1.2.7 jetzt verfügbar",
+    "Get the most optimized Minecraft client. Lightning-fast performance, beautiful visuals, and zero bloat — ready in under a minute.": "Der optimiertste Minecraft-Client. Blitzschnelle Leistung, schöne Optik und kein Ballast – in unter einer Minute startklar.",
+    "Version": "Version",
+    "Latest": "Neueste",
+    "Branch": "Channel",
+    "Release": "Stabil",
+    "Download for Windows": "Download für Windows",
+    "Download for": "Download für",
+    "Windows": "Windows",
+    "11 Big Sur or later": "11 Big Sur oder höher",
+    "Soon": "Bald",
+    "Verified & Secure": "Geprüft & sicher",
+    "No bloatware": "Ohne Ballast",
+    "Auto-updates": "Auto-Updates",
+    "Works with Vanilla 26.2 – 26.3": "Funktioniert mit Vanilla 26.2 – 26.3",
+    "2x FPS Boost": "2x FPS-Boost",
+    "Optimized rendering engine": "Optimierte Rendering-Engine",
+    "Safe & Open": "Sicher & offen",
+    "Scanned daily · No ads": "Täglich geprüft · Keine Werbung",
+    "Works with Vanilla": "Funktioniert mit Vanilla",
+    "26.2 – 26.3 supported": "26.2 – 26.3 unterstützt",
+    "System requirements": "Systemanforderungen",
+    "Planned": "Geplant",
+    "Free space": "Freier Speicher",
+    "What's new in v1.2.7": "Neu in v1.2.7",
+    "New FPS engine": "Neue FPS-Engine",
+    "Up to 40% faster": "Bis zu 40 % schneller",
+    "Improved HUD": "Verbessertes HUD",
+    "Customization": "Anpassung",
+    "Minecraft support": "Minecraft-Unterstützung",
+    "26.2 and 26.3": "26.2 und 26.3",
+    "Login stability": "Login-Stabilität",
+    "Fixed": "Behoben",
+    "The macOS version is not available yet.": "Die macOS-Version ist noch nicht verfügbar.",
+    "The Linux version is not available yet.": "Die Linux-Version ist noch nicht verfügbar.",
+    "Showcase – Xperia Client": "Galerie – Xperia Client",
+    "Explore real in-game screenshots captured with Xperia Client.": "Entdecke echte In-Game-Screenshots mit Xperia Client.",
+    "Showcase gallery": "Showcase-Galerie",
+    "See": "Sieh",
+    "in Action": "in Aktion",
+    "Explore real in-game screenshots captured with Xperia Client. From lush forests to busy villages — every frame, enhanced.": "Entdecke echte In-Game-Screenshots mit Xperia Client. Von üppigen Wäldern bis zu belebten Dörfern – jedes Bild verbessert.",
+    "Downloads": "Downloads",
+    "Rating": "Bewertung",
+    "FPS Boost": "FPS-Boost",
+    "All": "Alle",
+    "Forest": "Wald",
+    "Village": "Dorf",
+    "Night": "Nacht",
+    "Builds": "Builds",
+    "UI": "UI",
+    "Emerald Forest": "Smaragdwald",
+    "Sunset Village": "Sonnenuntergangs-Dorf",
+    "Twilight Grove": "Dämmerungshain",
+    "Village Overview": "Dorfübersicht",
+    "Midnight Village": "Mitternachtsdorf",
+    "Clean Interface": "Cleanes Interface",
+    "No screenshots found.": "Keine Screenshots gefunden.",
+    "Load More Screenshots": "Weitere Screenshots laden",
+    "More screenshots are coming soon.": "Weitere Screenshots folgen bald.",
+    "Filter screenshots": "Screenshots filtern",
+    "Search screenshots...": "Screenshots suchen...",
+    "Search screenshots": "Screenshots suchen",
+    "Emerald Forest screenshot": "Screenshot Smaragdwald",
+    "Sunset Village screenshot": "Screenshot Sonnenuntergangs-Dorf",
+    "Twilight Grove screenshot": "Screenshot Dämmerungshain",
+    "Village Overview screenshot": "Screenshot Dorfübersicht",
+    "Midnight Village screenshot": "Screenshot Mitternachtsdorf",
+    "Clean Interface screenshot": "Screenshot Cleanes Interface",
+    "Pricing – Xperia Client": "Preise – Xperia Client",
+    "Choose the Xperia Client plan that fits your game. Start free or upgrade to Premium.": "Wähle den Xperia-Client-Tarif, der zu deinem Spiel passt. Starte kostenlos oder upgrade zu Premium.",
+    "Pricing plans": "Preistarife",
+    "Choose Your": "Wähle dein",
+    "Power Level": "Power-Level",
+    "Unlock the full potential of your game. Start free, upgrade anytime, and play your way — no limits.": "Nutze das volle Potenzial deines Spiels. Starte kostenlos, upgrade jederzeit und spiele nach deinem Stil – ohne Limits.",
+    "Lifetime": "Dauerhaft",
+    "Monthly": "Monatlich",
+    "Best value": "Bestes Angebot",
+    "Free": "Kostenlos",
+    "Perfect for getting started": "Perfekt für den Einstieg",
+    "forever": "für immer",
+    "Core Client & UI": "Core-Client & UI",
+    "Performance Boost": "Performance-Boost",
+    "Essential Modules (10+)": "Essenzielle Module (10+)",
+    "Customizable HUD": "Anpassbares HUD",
+    "Auto-Updater": "Auto-Updater",
+    "1 Device": "1 Gerät",
+    "Premium Modules": "Premium-Module",
+    "Early Access Builds": "Early-Access-Builds",
+    "Download Free": "Kostenlos herunterladen",
+    "No credit card required": "Keine Kreditkarte erforderlich",
+    "Most Popular": "Am beliebtesten",
+    "Premium": "Premium",
+    "Everything you need to dominate": "Alles, was du zum Dominieren brauchst",
+    "one-time": "einmalig",
+    "Everything in Free": "Alles aus Kostenlos",
+    "All Premium Modules (150+)": "Alle Premium-Module (150+)",
+    "Advanced Combat & Aim Assist": "Erweiterter Kampf & Aim Assist",
+    "FPS Boost + Optimization": "FPS-Boost + Optimierung",
+    "Exclusive Client Themes": "Exklusive Client-Themes",
+    "Custom Client Themes": "Eigene Client-Themes",
+    "Priority Support": "Priorisierter Support",
+    "Early Access & Beta Builds": "Early Access & Beta-Builds",
+    "Up to 3 Devices": "Bis zu 3 Geräte",
+    "Profile Cloud Sync": "Profil-Cloud-Sync",
+    "Upgrade to Premium": "Auf Premium upgraden",
+    "Secure checkout coming soon": "Sicherer Checkout folgt bald",
+    "Instant Delivery": "Sofortige Lieferung",
+    "Get access in minutes": "Zugang in wenigen Minuten",
+    "30-Day Guarantee": "30-Tage-Garantie",
+    "Regular Updates": "Regelmäßige Updates",
+    "Always improving": "Immer besser",
+    "Compare Plans": "Tarife vergleichen",
+    "Essential Modules": "Essenzielle Module",
+    "All Modules (150+)": "Alle Module (150+)",
+    "Advanced Combat Features": "Erweiterte Kampffunktionen",
+    "Exclusive Cosmetics & Capes": "Exklusive Cosmetics & Capes",
+    "Cloud Profile Sync": "Cloud-Profil-Sync",
+    "Number of Devices": "Anzahl der Geräte",
+    "Monthly billing is not available yet.": "Monatliche Abrechnung ist noch nicht verfügbar.",
+    "Premium checkout is not connected yet.": "Der Premium-Checkout ist noch nicht angeschlossen.",
+    "Login – Xperia Client": "Anmelden – Xperia Client",
+    "Log in to your Xperia Client account.": "Melde dich bei deinem Xperia-Client-Konto an.",
+    "Minecraft Client": "Minecraft-Client",
+    "Welcome back to": "Willkommen zurück bei",
+    "Your Minecraft, elevated. Log in to sync your config, access premium modules, manage licenses and continue where you left off.": "Dein Minecraft, aufgewertet. Melde dich an, um deine Konfiguration zu synchronisieren, Premium-Module zu nutzen, Lizenzen zu verwalten und dort weiterzumachen, wo du aufgehört hast.",
+    "Cloud Config Sync": "Cloud-Konfig-Sync",
+    "Your settings, everywhere you play.": "Deine Einstellungen, überall wo du spielst.",
+    "Secure & Private": "Sicher & privat",
+    "Encrypted account and session protection.": "Verschlüsselter Konto- und Sitzungschutz.",
+    "Seamless Performance": "Nahtlose Leistung",
+    "Optimized for every playstyle and FPS.": "Optimiert für jeden Spielstil und FPS.",
+    "Supported": "Unterstützt",
+    "macOS / Linux planned": "macOS / Linux geplant",
+    "Latest release": "Neueste Version",
+    "Log in to your account": "Melde dich bei deinem Konto an",
+    "Enter your credentials to access Xperia Client.": "Gib deine Zugangsdaten ein, um auf Xperia Client zuzugreifen.",
+    "Username": "Benutzername",
+    "Email": "E-Mail",
+    "Password": "Passwort",
+    "Remember me": "Angemeldet bleiben",
+    "Forgot password?": "Passwort vergessen?",
+    "or continue with": "oder fahre fort mit",
+    "Don't have an account?": "Noch kein Konto?",
+    "Create one": "Jetzt erstellen",
+    "Protected by industry-standard encryption. Demo only — no credentials are sent or stored.": "Geschützt durch branchenübliche Verschlüsselung. Nur Demo – es werden keine Zugangsdaten gesendet oder gespeichert.",
+    "Login or register": "Anmelden oder registrieren",
+    "Enter your username": "Benutzername eingeben",
+    "Enter your email": "E-Mail eingeben",
+    "Enter your password": "Passwort eingeben",
+    "Create Account": "Konto erstellen",
+    "Registration is a demo — no account was created.": "Registrierung ist nur eine Demo – es wurde kein Konto erstellt.",
+    "Login is a demo — no credentials were sent.": "Anmeldung ist nur eine Demo – es wurden keine Zugangsdaten gesendet.",
+    "Password reset is not connected yet.": "Passwort-Reset ist noch nicht angeschlossen.",
+    "Microsoft login is not connected yet.": "Microsoft-Anmeldung ist noch nicht angeschlossen.",
+    "Discord login is not connected yet.": "Discord-Anmeldung ist noch nicht angeschlossen."
+  };
+
+  function t(text) {
+    return currentLanguage === "de" ? translations[text] || text : text;
+  }
 
   function brand() {
-    return `<a href="index.html" class="brand" aria-label="Xperia Client home"><img src="assets/img/site-logo.svg" alt=""><span class="brand-copy"><span class="brand-name">Xperia <b>Client</b></span><span class="brand-sub">Minecraft Client</span></span></a>`;
+    return `<a href="index.html" class="brand" aria-label="${t("Xperia Client home")}"><img src="assets/img/site-logo.svg" alt=""><span class="brand-copy"><span class="brand-name">Xperia <b>Client</b></span><span class="brand-sub">${t("Minecraft Client")}</span></span></a>`;
+  }
+
+  function languageSwitch() {
+    return `<div class="language-switch" role="group" aria-label="${t("Language")}"><button data-lang="de" class="${currentLanguage === "de" ? "active" : ""}" aria-pressed="${currentLanguage === "de"}">DE</button><button data-lang="en" class="${currentLanguage === "en" ? "active" : ""}" aria-pressed="${currentLanguage === "en"}">EN</button></div>`;
   }
 
   function renderChrome() {
     const header = $("#site-header");
     if (header) {
       const links = [
-        ["index.html", "Home", page === "index.html"],
-        ["index.html#features", "Features", false],
-        ["showcase.html", "Showcase", page === "showcase.html"],
-        ["pricing.html", "Pricing", page === "pricing.html"],
-        ["index.html#download", "Download", false],
-        ["https://github.com/NevedONe/ADMINCLIENT/issues", "Support", false]
+        ["index.html", t("Home"), page === "index.html"],
+        ["index.html#features", t("Features"), false],
+        ["showcase.html", t("Showcase"), page === "showcase.html"],
+        ["pricing.html", t("Pricing"), page === "pricing.html"],
+        ["index.html#download", t("Download"), false],
+        ["https://github.com/NevedONe/ADMINCLIENT/issues", t("Support"), false]
       ];
-      header.innerHTML = `<div class="header-inner">${brand()}<button class="nav-toggle" aria-label="Menü öffnen" aria-expanded="false"><span></span></button><nav class="main-nav" aria-label="Hauptnavigation">${links.map(([href, label, active]) => `<a href="${href}" class="${active ? "active" : ""}" ${href.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>${label}</a>`).join("")}</nav><div class="header-actions"><a class="btn btn-ghost btn-sm" href="login.html">Login</a><a class="btn btn-primary btn-sm" href="index.html#download">Get Client</a></div></div>`;
+      header.innerHTML = `<div class="header-inner">${brand()}<button class="nav-toggle" aria-label="${t("Open menu")}" aria-expanded="false"><span></span></button><nav class="main-nav" aria-label="${t("Main navigation")}">${links.map(([href, label, active]) => `<a href="${href}" class="${active ? "active" : ""}" ${href.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>${label}</a>`).join("")}</nav><div class="header-actions">${languageSwitch()}<a class="btn btn-ghost btn-sm" href="login.html">${t("Login")}</a><a class="btn btn-primary btn-sm" href="index.html#download">${t("Get Client")}</a></div></div>`;
       const toggle = $(".nav-toggle", header);
       toggle.addEventListener("click", () => {
         const open = header.classList.toggle("menu-open");
         toggle.setAttribute("aria-expanded", String(open));
-        toggle.setAttribute("aria-label", open ? "Menü schließen" : "Menü öffnen");
+        toggle.setAttribute("aria-label", open ? t("Close menu") : t("Open menu"));
       });
       $$(".main-nav a", header).forEach((link) => link.addEventListener("click", () => header.classList.remove("menu-open")));
+      $$(".language-switch button", header).forEach((button) => button.addEventListener("click", () => {
+        if (button.dataset.lang === currentLanguage) return;
+        localStorage.setItem("xperia-lang", button.dataset.lang);
+        location.reload();
+      }));
     }
 
     const footer = $("#site-footer");
     if (footer) {
-      footer.innerHTML = `<div class="container"><div class="footer-grid"><div class="footer-brand">${brand()}<p>Your Minecraft, elevated. Log in to sync your config, access premium modules and continue where you left off.</p><p class="footer-slogan">Play Different.</p></div><div class="footer-col"><h4>Product</h4><a href="index.html#features">Features</a><a href="showcase.html">Showcase</a><a href="pricing.html">Pricing</a><a href="index.html#download">Download</a></div><div class="footer-col"><h4>Account</h4><a href="login.html">Login</a><a href="login.html">Register</a></div><div class="footer-col"><h4>Support</h4><a href="https://github.com/NevedONe/ADMINCLIENT/issues" target="_blank" rel="noopener">GitHub Issues</a><a href="https://github.com/NevedONe/ADMINCLIENT" target="_blank" rel="noopener">Source Code</a></div></div><div class="footer-bottom"><span>© ${new Date().getFullYear()} Xperia Client. Not affiliated with Mojang or Microsoft.</span><div class="footer-legal"><a href="#" data-demo="Privacy Policy is not available yet.">Privacy Policy</a><a href="#" data-demo="Terms of Service are not available yet.">Terms of Service</a><a href="https://github.com/NevedONe/ADMINCLIENT/issues" target="_blank" rel="noopener">Contact</a></div></div></div>`;
+      footer.innerHTML = `<div class="container"><div class="footer-grid"><div class="footer-brand">${brand()}<p>${t("Your Minecraft, elevated. Log in to sync your config, access premium modules and continue where you left off.")}</p><p class="footer-slogan">${t("Play Different.")}</p></div><div class="footer-col"><h4>${t("Product")}</h4><a href="index.html#features">${t("Features")}</a><a href="showcase.html">${t("Showcase")}</a><a href="pricing.html">${t("Pricing")}</a><a href="index.html#download">${t("Download")}</a></div><div class="footer-col"><h4>${t("Account")}</h4><a href="login.html">${t("Login")}</a><a href="login.html">${t("Register")}</a></div><div class="footer-col"><h4>${t("Support")}</h4><a href="https://github.com/NevedONe/ADMINCLIENT/issues" target="_blank" rel="noopener">${t("GitHub Issues")}</a><a href="https://github.com/NevedONe/ADMINCLIENT" target="_blank" rel="noopener">${t("Source Code")}</a></div></div><div class="footer-bottom"><span>© ${new Date().getFullYear()} Xperia Client. ${t("Not affiliated with Mojang or Microsoft.")}</span><div class="footer-legal"><a href="#" data-demo="${t("Privacy Policy is not available yet.")}">${t("Privacy Policy")}</a><a href="#" data-demo="${t("Terms of Service are not available yet.")}">${t("Terms of Service")}</a><a href="https://github.com/NevedONe/ADMINCLIENT/issues" target="_blank" rel="noopener">${t("Contact")}</a></div></div></div>`;
     }
 
     const onScroll = () => header?.classList.toggle("scrolled", window.scrollY > 12);
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
+  }
+
+  function applyTranslations() {
+    document.documentElement.lang = currentLanguage;
+    document.title = t(originalTitle);
+    const description = $("meta[name='description']");
+    if (description) description.content = t(originalDescription);
+    if (currentLanguage !== "de") return;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        return node.parentElement?.closest("script, style, noscript") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach((node) => {
+      const value = node.nodeValue;
+      const match = value.match(/^(\s*)([\s\S]*?)(\s*)$/);
+      const core = match[2];
+      const translated = t(core);
+      if (translated !== core) node.nodeValue = match[1] + translated + match[3];
+    });
+    $$("[placeholder], [aria-label], [title], [alt], [data-demo]").forEach((element) => {
+      ["placeholder", "aria-label", "title", "alt", "data-demo"].forEach((attribute) => {
+        const value = element.getAttribute(attribute);
+        if (value) element.setAttribute(attribute, t(value));
+      });
+    });
   }
 
   function toast(message) {
@@ -57,7 +288,7 @@
   function initDemoButtons() {
     $$("[data-demo]").forEach((element) => element.addEventListener("click", (event) => {
       if (element.tagName === "A") event.preventDefault();
-      toast(element.dataset.demo);
+      toast(t(element.dataset.demo));
     }));
   }
 
@@ -66,17 +297,19 @@
     if (!main) return;
     const label = $("#download-label");
     const meta = $("#download-meta");
+    const minecraft = $("#minecraft-select");
     const osCards = $$(".os-card[data-href]");
     osCards.forEach((card) => card.addEventListener("click", () => {
       osCards.forEach((item) => item.classList.remove("active"));
       card.classList.add("active");
-      label.textContent = `Download for ${card.dataset.os}`;
+      label.textContent = `${t("Download for")} ${card.dataset.os}`;
       main.href = card.dataset.href;
       main.setAttribute("download", card.dataset.download);
-      meta.textContent = `${card.dataset.file} · ${card.dataset.meta}`;
+      meta.textContent = `${card.dataset.file} · ${t(card.dataset.meta)}`;
     }));
-    $("#minecraft-select")?.addEventListener("change", (event) => {
-      meta.textContent = `XperiaClient-Setup · Minecraft ${event.target.value} · ${label.textContent.replace("Download for ", "")}`;
+    minecraft?.addEventListener("change", (event) => {
+      const os = $(".os-card.active")?.dataset.os || "Windows";
+      meta.textContent = `XperiaClient-Setup · Minecraft ${event.target.value} · ${t(os)}`;
     });
   }
 
@@ -94,7 +327,9 @@
       let visible = 0;
       cards.forEach((card) => {
         const matchesFilter = filter === "all" || card.dataset.category === filter;
-        const matchesSearch = !query || card.dataset.title.toLowerCase().includes(query) || card.dataset.category.includes(query);
+        const title = card.querySelector("h3")?.textContent || card.dataset.title;
+        const tag = card.querySelector(".shot-tag")?.textContent || card.dataset.category;
+        const matchesSearch = !query || title.toLowerCase().includes(query) || tag.toLowerCase().includes(query) || card.dataset.category.includes(query);
         const show = matchesFilter && matchesSearch;
         card.hidden = !show;
         if (show) visible += 1;
@@ -109,7 +344,7 @@
       apply();
     }));
     search.addEventListener("input", apply);
-    $("#load-more")?.addEventListener("click", () => toast("More screenshots are coming soon."));
+    $("#load-more")?.addEventListener("click", () => toast(t("More screenshots are coming soon.")));
   }
 
   function initAuth() {
@@ -129,7 +364,9 @@
       });
       emailField.hidden = mode !== "register";
       emailField.querySelector("input").required = mode === "register";
-      submit.textContent = mode === "register" ? "Create Account" : "Login";
+      submit.textContent = t(mode === "register" ? "Create Account" : "Login");
+      const switchButton = $("#switch-register");
+      if (switchButton) switchButton.textContent = t(mode === "login" ? "Create one" : "Login");
     }
 
     tabs.forEach((tab) => tab.addEventListener("click", () => setMode(tab.dataset.mode)));
@@ -137,12 +374,13 @@
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       if (!form.reportValidity()) return;
-      toast(mode === "register" ? "Registration is a demo — no account was created." : "Login is a demo — no credentials were sent.");
+      toast(t(mode === "register" ? "Registration is a demo — no account was created." : "Login is a demo — no credentials were sent."));
     });
   }
 
   function boot() {
     renderChrome();
+    applyTranslations();
     initDemoButtons();
     initDownload();
     initGallery();
