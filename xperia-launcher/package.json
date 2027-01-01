@@ -28,8 +28,10 @@
     "files": [
       "main.js",
       "skin-manager.js",
+      "mod-manager.js",
       "preload.js",
       "renderer/**/*",
+      "resources/**/*",
       "icon.ico",
       "icon.png"
     ],

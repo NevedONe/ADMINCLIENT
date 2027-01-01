@@ -1,5 +1,6 @@
 const { app, BrowserWindow, ipcMain, shell, dialog } = require('electron');
 const { createSkinManager } = require('./skin-manager');
+const { createModManager } = require('./mod-manager');
 const path = require('path');
 const fs = require('fs');
 const fsp = fs.promises;
@@ -16,6 +17,12 @@ function dataDir() {
 }
 
 let skinManager;
+let modManager;
+
+function getModManager() {
+  if (!modManager) modManager = createModManager({ dataDir: dataDir(), log });
+  return modManager;
+}
 
 function getSkinManager() {
   if (!skinManager) skinManager = createSkinManager({ dataDir: dataDir(), dialog, log });
@@ -170,6 +177,7 @@ ipcMain.handle('launch', async (_event, name, mcVersion) => {
   try {
     const root = path.join(dataDir(), 'minecraft');
     await fsp.mkdir(root, { recursive: true });
+    await getModManager().ensureMods(root, version);
     const customId = await ensureFabricProfile(root, version);
     const javaPath = await ensureJava();
     if (getSkinManager().hasActiveSkin()) await getSkinManager().applySkin(root, clean, version);
