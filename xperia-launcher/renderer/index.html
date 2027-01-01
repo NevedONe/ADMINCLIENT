@@ -7,22 +7,74 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="launcher">
-    <header>
-      <img src="icon.png" alt="">
-      <div><h1>Xperia <span>Client</span></h1><p>Minecraft Launcher</p></div>
-    </header>
-    <section class="panel">
-      <label>Player name<input id="player-name" maxlength="16" value="Player" autocomplete="off"></label>
-      <label>Minecraft version
-        <select id="mc-version"><option value="26.2">26.2</option><option value="26.3">26.3</option></select>
-      </label>
-      <button id="play">Play</button>
-      <div class="progress"><i id="progress-bar"></i></div>
-      <p id="status">Ready.</p>
-      <pre id="log"></pre>
-    </section>
-  </main>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#launch" aria-label="Xperia Client home">
+        <img src="assets/logo.svg" alt="">
+        <span class="brand-copy"><strong>Xperia <b>Client</b></strong><small>Minecraft launcher</small></span>
+      </a>
+      <nav class="side-nav" aria-label="Launcher navigation">
+        <button class="nav-item active" type="button" data-scroll="launch"><span class="nav-icon">▶</span><span>Play</span></button>
+        <button class="nav-item" type="button" data-scroll="skin"><span class="nav-icon">◇</span><span>Skin &amp; profile</span></button>
+        <button class="nav-item" type="button" data-scroll="discover"><span class="nav-icon">✦</span><span>Discover</span></button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="loader-state"><i></i><span><b>Xperia is ready</b><small>Fabric · Java runtime</small></span></div>
+        <button class="website-link" type="button" data-open-website><span>Xperia website</span><span>↗</span></button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div><p class="eyebrow">Your Minecraft, elevated</p><h1>Ready to play?</h1></div>
+        <div class="topbar-meta"><span class="version-chip">v1.0.0</span><span class="online-chip"><i></i> Launcher online</span></div>
+      </header>
+
+      <div class="content">
+        <section class="hero" id="launch">
+          <div class="hero-copy">
+            <span class="hero-kicker">Xperia / Minecraft 26.2–26.3</span>
+            <h2>Play different.<br><span>Play Xperia.</span></h2>
+            <p>Your own space to launch Minecraft, make your profile feel like you and discover what is next.</p>
+            <div class="hero-tags"><span>Fabric</span><span>Java runtime</span><span>Local profile</span></div>
+          </div>
+          <div class="hero-visual" aria-hidden="true"><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><img src="assets/logo.svg" alt=""><span class="visual-label">Xperia / 01</span></div>
+        </section>
+
+        <div class="dashboard-grid">
+          <section class="panel launch-panel" aria-labelledby="launch-title">
+            <div class="panel-heading"><div><p class="section-kicker">Quick start</p><h2 id="launch-title">Launch Minecraft</h2></div><span class="badge">Fabric</span></div>
+            <div class="form-grid">
+              <label>Player name<input id="player-name" maxlength="16" value="Player" autocomplete="off"></label>
+              <label>Minecraft version<select id="mc-version"><option value="26.2">26.2</option><option value="26.3">26.3</option></select></label>
+            </div>
+            <button id="play" class="play-button" type="button"><span class="play-icon">▶</span><span class="play-copy"><b>Play</b><small>Launch with Xperia Client</small></span><span class="button-arrow">→</span></button>
+            <div class="progress" aria-hidden="true"><i id="progress-bar"></i></div>
+            <div class="status-line"><p id="status">Ready.</p><span id="progress-label">Waiting for player</span></div>
+            <pre id="log" aria-live="polite"></pre>
+          </section>
+
+          <aside class="panel profile-panel" id="skin" aria-labelledby="skin-title">
+            <div class="panel-heading"><div><p class="section-kicker">Player profile</p><h2 id="skin-title">Your skin</h2></div><span class="badge">Local</span></div>
+            <div class="skin-stage"><span class="skin-halo"></span><canvas id="skin-preview" width="220" height="310" aria-label="Player skin preview">Your browser does not support canvas.</canvas><span class="skin-caption" id="skin-name">Player</span></div>
+            <div class="skin-actions"><label class="secondary-button" for="skin-upload">Upload PNG</label><input id="skin-upload" type="file" accept="image/png" hidden><button id="reset-skin" class="icon-button" type="button">Reset</button></div>
+            <p class="hint">Classic Minecraft skin · preview saved on this device. In-game skin follows your Minecraft account.</p>
+          </aside>
+        </div>
+
+        <section class="discover" id="discover" aria-labelledby="discover-title">
+          <div class="section-heading"><div><p class="section-kicker">Xperia spotlight</p><h2 id="discover-title">More than a launcher.</h2></div><button class="text-button" type="button" data-open-website>Visit website <span>↗</span></button></div>
+          <div class="card-grid">
+            <article class="info-card accent-card"><span class="card-number">01</span><h3>Your game, tuned.</h3><p>Start with a ready-to-use Fabric profile and a managed Java runtime.</p><button type="button" data-scroll="launch">Start playing <span>→</span></button></article>
+            <article class="info-card"><span class="card-number">02</span><h3>Make it yours.</h3><p>Try a PNG skin in your local profile preview and find your look.</p><button type="button" data-scroll="skin">Customize skin <span>→</span></button></article>
+            <article class="info-card"><span class="card-number">03</span><h3>Stay in the loop.</h3><p>Trailers, news and the full Xperia Client experience live on our website.</p><button type="button" data-open-website>Explore Xperia <span>↗</span></button></article>
+          </div>
+        </section>
+        <footer class="launcher-footer"><span>© Xperia Client</span><span>Not affiliated with Mojang or Microsoft.</span></footer>
+      </div>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="renderer.js"></script>
 </body>
 </html>

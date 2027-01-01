@@ -28,7 +28,8 @@
       "main.js",
       "preload.js",
       "renderer/**/*",
-      "icon.ico"
+      "icon.ico",
+      "icon.png"
     ],
     "win": {
       "target": [
