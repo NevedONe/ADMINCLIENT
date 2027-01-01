@@ -21,6 +21,9 @@
     "Open menu": "Menü öffnen",
     "Close menu": "Menü schließen",
     "Language": "Sprache",
+    "Trailer": "Trailer",
+    "Watch trailer": "Trailer ansehen",
+    "Close trailer": "Trailer schließen",
     "Main navigation": "Hauptnavigation",
     "Xperia Client home": "Xperia Client Startseite",
     "Product": "Produkt",
@@ -207,6 +210,10 @@
     return `<div class="language-switch" role="group" aria-label="${t("Language")}"><button data-lang="de" class="${currentLanguage === "de" ? "active" : ""}" aria-pressed="${currentLanguage === "de"}">DE</button><button data-lang="en" class="${currentLanguage === "en" ? "active" : ""}" aria-pressed="${currentLanguage === "en"}">EN</button></div>`;
   }
 
+  function trailerButton() {
+    return `<button class="btn btn-ghost btn-sm trailer-open" type="button" aria-haspopup="dialog" aria-controls="trailer-modal">${t("Trailer")}</button>`;
+  }
+
   function renderChrome() {
     const header = $("#site-header");
     if (header) {
@@ -218,7 +225,7 @@
         ["index.html#download", t("Download"), false],
         ["https://github.com/NevedONe/ADMINCLIENT/issues", t("Support"), false]
       ];
-      header.innerHTML = `<div class="header-inner">${brand()}<button class="nav-toggle" aria-label="${t("Open menu")}" aria-expanded="false"><span></span></button><nav class="main-nav" aria-label="${t("Main navigation")}">${links.map(([href, label, active]) => `<a href="${href}" class="${active ? "active" : ""}" ${href.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>${label}</a>`).join("")}</nav><div class="header-actions">${languageSwitch()}<a class="btn btn-ghost btn-sm" href="login.html">${t("Login")}</a><a class="btn btn-primary btn-sm" href="index.html#download">${t("Get Client")}</a></div></div>`;
+      header.innerHTML = `<div class="header-inner">${brand()}<button class="nav-toggle" aria-label="${t("Open menu")}" aria-expanded="false"><span></span></button><nav class="main-nav" aria-label="${t("Main navigation")}">${links.map(([href, label, active]) => `<a href="${href}" class="${active ? "active" : ""}" ${href.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>${label}</a>`).join("")}</nav><div class="header-actions">${trailerButton()}${languageSwitch()}<a class="btn btn-ghost btn-sm" href="login.html">${t("Login")}</a><a class="btn btn-primary btn-sm" href="index.html#download">${t("Get Client")}</a></div></div>`;
       const toggle = $(".nav-toggle", header);
       toggle.addEventListener("click", () => {
         const open = header.classList.toggle("menu-open");
@@ -378,6 +385,39 @@
     });
   }
 
+  function initTrailer() {
+    let modal = $("#trailer-modal");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "trailer-modal";
+      modal.className = "trailer-modal";
+      modal.hidden = true;
+      modal.innerHTML = `<div class="trailer-backdrop" data-trailer-close></div><div class="trailer-dialog" role="dialog" aria-modal="true" aria-label="${t("Trailer")}"><button class="trailer-close" type="button" data-trailer-close aria-label="${t("Close trailer")}">×</button><video id="trailer-video" controls playsinline preload="metadata" src="assets/video/adminclient-tiktok-ad-1.mp4"></video></div>`;
+      document.body.appendChild(modal);
+    }
+    const video = $("#trailer-video", modal);
+    const open = () => {
+      modal.hidden = false;
+      document.body.classList.add("trailer-active");
+      video.currentTime = 0;
+      if (typeof video.play === "function") {
+        const promise = video.play();
+        if (promise?.catch) promise.catch(() => {});
+      }
+      $(".trailer-close", modal)?.focus();
+    };
+    const close = () => {
+      modal.hidden = true;
+      document.body.classList.remove("trailer-active");
+      if (typeof video.pause === "function") video.pause();
+    };
+    $$(".trailer-open").forEach((button) => button.addEventListener("click", open));
+    $$("[data-trailer-close]", modal).forEach((element) => element.addEventListener("click", close));
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !modal.hidden) close();
+    });
+  }
+
   function boot() {
     renderChrome();
     applyTranslations();
@@ -385,6 +425,7 @@
     initDownload();
     initGallery();
     initAuth();
+    initTrailer();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
