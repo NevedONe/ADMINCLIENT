@@ -73,7 +73,7 @@
     const page = (location.pathname.split("/").pop() || "index.html").replace(".html", "");
     const links = [
       ["index", "Home"], ["store", "Store"], ["features", "Features"],
-      ["updates", "Updates"], ["download", "Download"], ["faq", "FAQ"], ["support", "Support"]
+      ["updates", "Updates"], ["faq", "FAQ"], ["support", "Support"]
     ];
     return links.map(([id, label]) =>
       `<a href="${id}.html" class="${page === id ? "active" : ""}">${label}</a>`).join("");
@@ -97,7 +97,6 @@
               <img src="assets/img/logo-mark.svg" alt="">
             </a>
             <a class="btn btn-ghost btn-sm store-btn" href="store.html">${ICONS.bag}Store</a>
-            <a class="btn btn-primary btn-sm" href="download.html">Download</a>
           </div>
         </div>`;
       const toggle = $(".nav-toggle", header);
@@ -129,7 +128,6 @@
               <h4>Product</h4>
               <a href="features.html">Client Features</a>
               <a href="store.html">Cosmetics Store</a>
-              <a href="download.html">Download</a>
               <a href="updates.html">Changelog</a>
             </div>
             <div class="footer-col">
